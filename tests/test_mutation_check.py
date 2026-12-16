@@ -1,6 +1,6 @@
 import pytest
 
-from mutation_check import classify_mutant_result
+from scripts.mutation_check import classify_mutant_result
 
 
 @pytest.mark.parametrize(

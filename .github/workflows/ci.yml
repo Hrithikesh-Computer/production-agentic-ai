@@ -39,13 +39,13 @@ jobs:
           --cov-fail-under=90
 
       - name: Generate coverage JSON
-        run: python -m coverage json -o coverage.json
+        run: python -m coverage json -o docs/coverage.json
 
       - name: Check per-file protocol coverage
-        run: python scripts/check_coverage_per_file.py coverage.json
+        run: python scripts/check_coverage_per_file.py docs/coverage.json
 
       - name: Run mutation checks
-        run: python mutation_check.py
+        run: python scripts/mutation_check.py
 
       - name: Audit locked dependencies
         run: python -m pip_audit

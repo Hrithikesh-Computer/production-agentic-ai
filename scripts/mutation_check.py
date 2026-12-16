@@ -2,7 +2,7 @@
 """Mutation check for authority, NDJSON, and approval-workflow behavior.
 
 Usage (from the repository root):
-    python mutation_check.py --impl 04-reference-implementation --tests tests
+    python scripts/mutation_check.py --impl 04-reference-implementation --tests tests
 
 Each mutant makes one small change to the implementation. A mutant counts as
 KILLED when the test suite then fails, SURVIVED when it still passes.
@@ -418,6 +418,7 @@ def run_module(
             support_scripts = (
                 "check_crm_validation_evidence.py",
                 "check_fault_injection_approval_audit.py",
+                "mutation_check.py",
             )
             for script_name in support_scripts:
                 support_script = scripts_dir / script_name

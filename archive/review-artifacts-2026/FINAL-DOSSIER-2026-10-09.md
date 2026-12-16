@@ -116,7 +116,7 @@ The process-exit row uses child-process `os._exit(87)`, verified at [extended sc
 
 ## 9. Topology Generalization Summary
 
-Detailed discussion and falsifiable tests are in [TOPOLOGY-GENERALIZATION-NOTE.md](../../TOPOLOGY-GENERALIZATION-NOTE.md). **INFERENCE, medium confidence:**
+Detailed discussion and falsifiable tests are in [TOPOLOGY-GENERALIZATION-NOTE.md](../../docs/TOPOLOGY-GENERALIZATION-NOTE.md). **INFERENCE, medium confidence:**
 
 | Topology | I1a | I1b | Decision/use condition | Falsifiable pre-adoption test |
 |---|---|---|---|---|

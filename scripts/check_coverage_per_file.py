@@ -16,7 +16,9 @@ THRESHOLDS: dict[str, tuple[float, float]] = {
 
 
 def main() -> int:
-    report_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("coverage.json")
+    report_path = (
+        Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/coverage.json")
+    )
     report: dict[str, Any] = json.loads(report_path.read_text(encoding="utf-8"))
     timestamp_text = report.get("meta", {}).get("timestamp")
     try:
