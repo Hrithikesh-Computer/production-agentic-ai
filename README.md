@@ -1,8 +1,8 @@
-# Production Agentic AI
+# Agentic AI Reliability Handbook
 
-[![Security](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
-[![CI](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg?job=codeql)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
+[![Security](https://github.com/Hrithikesh-Computer/agentic-ai-reliability-handbook/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/agentic-ai-reliability-handbook/actions/workflows/security.yml)
+[![CI](https://github.com/Hrithikesh-Computer/agentic-ai-reliability-handbook/actions/workflows/ci.yml/badge.svg)](https://github.com/Hrithikesh-Computer/agentic-ai-reliability-handbook/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Hrithikesh-Computer/agentic-ai-reliability-handbook/actions/workflows/security.yml/badge.svg?job=codeql)](https://github.com/Hrithikesh-Computer/agentic-ai-reliability-handbook/actions/workflows/security.yml)
 
 A research-oriented handbook and local reference workspace for reliability in agentic AI systems.
 

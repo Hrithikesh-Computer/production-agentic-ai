@@ -1,4 +1,4 @@
-# Evidence ledger — production-agentic-ai
+# Evidence ledger — Agentic AI Reliability Handbook
 
 Maturity levels describe the checked-in evidence for each scoped claim, not
 production readiness: **L0** proposed; **L1** implemented local slice; **L2**
