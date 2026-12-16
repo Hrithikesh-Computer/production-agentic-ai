@@ -137,3 +137,11 @@ evidence and preserve the repository's scope and privacy boundaries.
 Use semantic versions (`MAJOR.MINOR.PATCH`) and matching `vX.Y.Z` Git tags for
 releases. Update [CHANGELOG.md](./CHANGELOG.md) from verified changes, and tag
 only a reviewed, clean commit. A review tag is not a semantic-version release.
+
+## Good first issues
+
+Start with an issue labeled `good-first-issue` that has a bounded documentation,
+test, or local-reference scope. Read `docs/PRINCIPLES.md`, `ROADMAP.md`, and
+the relevant evidence artifact before proposing a change. The issue should
+identify whether work is conceptual, local, measured, or deployed and name
+the command that verifies it.

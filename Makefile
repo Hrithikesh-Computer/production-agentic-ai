@@ -1,7 +1,7 @@
 UV ?= uv
 PYTHON ?= uv run --no-project --no-sync python
 
-.PHONY: setup test lint audit eval
+.PHONY: setup test lint audit eval demo evidence
 
 setup:
 	$(UV) venv --allow-existing
@@ -18,3 +18,9 @@ audit:
 
 eval:
 	$(PYTHON) scripts/check_crm_validation_evidence.py
+
+demo:
+	$(PYTHON) 04-reference-implementation/adaptive-response-filter/demo.py
+
+evidence:
+	$(PYTHON) scripts/update_evidence.py

@@ -1,5 +1,9 @@
 # Production Agentic AI
 
+[![Security](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
+[![CI](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg?job=codeql)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
+
 A research-oriented engineering handbook for designing and validating reliable production AI systems.
 
 ## What this is
@@ -32,15 +36,20 @@ Source: [`docs/architecture.mmd`](docs/architecture.mmd). See the [proposed solu
 
 ```mermaid
 flowchart LR
-    subgraph people["Employee and reviewer trust boundary"]
-        employee["Employee"]
+    subgraph untrusted["UNTRUSTED INPUTS AND RESULTS"]
+        employee["Employee request"]
+        model_output["Model output / proposed action"]
+        tool_result["CRM/tool results"]
+        provider_reply["Third-party API responses"]
+    end
+    subgraph people["Human review boundary"]
         reviewer["Authorized human reviewer"]
     end
-    subgraph app["Proposed CRM copilot application boundary"]
+    subgraph proposed["PROPOSED CRM COPILOT — NOT AN IMPLEMENTED SERVICE"]
         orchestrator["Agent orchestration"]
         policy["Identity-bound read policy"]
         read["Read connector"]
-        context["Authorized task-scoped context"]
+        context["Task-scoped context"]
         proposal["Structured action proposal"]
         approval["Approval workflow"]
         recheck["Authority and current-state recheck"]
@@ -49,9 +58,11 @@ flowchart LR
         employee --> orchestrator
         orchestrator --> policy
         policy --> read
-        read --> context
+        read --> tool_result
+        tool_result --> context
         context --> orchestrator
         orchestrator --> proposal
+        model_output --> orchestrator
         proposal --> reviewer
         reviewer --> approval
         approval --> recheck
@@ -61,7 +72,7 @@ flowchart LR
         recheck --> audit
         write --> audit
     end
-    subgraph external["Customer and provider trust boundaries"]
+    subgraph third_party["THIRD-PARTY TRUST BOUNDARIES"]
         identity["Enterprise identity provider"]
         crm["Customer CRM"]
         model["Model provider"]
@@ -70,19 +81,52 @@ flowchart LR
     identity --> policy
     read --> crm
     orchestrator --> model
-    model --> orchestrator
+    model --> provider_reply
+    provider_reply --> model_output
     write --> crm
-    audit --> auditstore
-    subgraph local["Separate local evidence slices"]
-        filter["Adaptive response-filter reference"]
+    audit -->|"proposed audit events"| auditstore
+    subgraph local["Separate implemented local evidence slices"]
+        filter["Response-filter reference"]
         authority["Bounded authority evaluator"]
-        sqlite["SQLite CRM validation baseline"]
+        sqlite["SQLite CRM validation variants"]
         tests["Local tests and evidence"]
         filter --> tests
         authority --> tests
         sqlite --> tests
     end
 ```
+
+### Deliberately Not Built
+
+- **A deployed end-to-end agent or CRM integration:** the CRM architecture is
+  a proposal; local reference slices are separate and do not form that system.
+- **General-purpose persistent agent memory:** cross-session memory is deferred
+  until representative workflows, data ownership, retention, and deletion
+  requirements exist.
+- **A portable signed approval token or production audit guarantee:** the
+  proposal favors server-side, action-bound approval and live policy checks;
+  local SQLite tests do not establish deployment durability or tamper resistance.
+
+### How This Fails
+
+The proposed CRM workflow below is not implemented. The “next” column describes
+the safety response the design calls for; it is not evidence that a deployed
+service performs it.
+
+| Failure mode | Detection | What happens next |
+|---|---|---|
+| A requester or reviewer is spoofed, revoked, out of scope, or no longer authorized. | Local identity/authority prototypes test scope, expiry, and current-policy checks; production identity integration is absent. | Deny the action and refer to an authorized human/identity owner. Do not infer identity from model output. |
+| Prompt injection or a model proposes an unauthorized action. | There is no model runtime in the local CRM examples, so this threat has no runtime test here. | Treat model output as untrusted; require action-bound human approval and a fresh authority check before any write. Escalate unresolved ambiguity. |
+| Approval is stale, replayed, or no longer matches the current CRM record. | Local SQLite variants test expiry, conditional claims, record-version checks, replay, and approval/audit recovery. | Keep execution blocked; require a fresh review after state changes. These local checks do not prove behavior against a live CRM. |
+| Approval/audit persistence fails or the shared local database is corrupt. | Fault-injection tests classify recoverable pending state and unavailable/corrupt state; the current and fixed variants differ in rollback/recovery behavior. | Fail closed: do not execute the write; use the variant's explicit recovery path or escalate to a designated operator once ownership is assigned. Production recovery ownership remains undefined. |
+| A response stream is truncated, malformed, or has invalid integrity metadata. | Local envelope/decoder tests exercise size, ordering, digest, and malformed-record cases; synthetic browser evidence is separate. | Reject incomplete/corrupt output and use only bounded caller-driven retry/fallback where the reference protocol supports it; no CRM client integration is claimed. |
+
+### Decision Records
+
+The canonical ADR catalog contains five records, including alternatives and
+trade-offs. Start with [ADR-001: response delivery](architecture/02-decisions/ADR-001-response-delivery.md),
+[ADR-002: approval evidence and signing](architecture/02-decisions/ADR-002-approval-signing.md),
+and [ADR-003: context lifecycle deferral](architecture/02-decisions/ADR-003-context-lifecycle-deferral.md).
 
 ## Limitations and Non-Goals
 
@@ -94,6 +138,17 @@ flowchart LR
 ## Security
 
 See [SECURITY.md](SECURITY.md) for private vulnerability reporting, [the repository threat model](docs/threat-model.md) for implemented local controls and gaps, and the [proposed CRM STRIDE model](architecture/04-threat-model.md) for discovery risks that are not claims about implemented services.
+See the [current evidence ledger](docs/EVIDENCE.md) for a concise claim-to-evidence map and the latest local verification status.
+
+### Security Checks
+
+| Attack or probe | Expected defense | Result |
+|---|---|---|
+| Oversized or malformed protocol records | Reject records that exceed decoder/envelope limits or violate structure and integrity. | Covered by [`test_envelope.py`](04-reference-implementation/adaptive-response-filter/test_envelope.py) and [`test_reassembler.py`](04-reference-implementation/adaptive-response-filter/test_reassembler.py); local CI includes these tests. |
+| Stale, replayed, or unauthorized approval | Fail closed before writes; recheck current authority and record state. | Covered by [`test_approval_workflow.py`](prototypes/crm_operational_copilot/test_approval_workflow.py) and [`test_execution_service.py`](prototypes/crm_operational_copilot/test_execution_service.py) for local variants only. |
+| Prompt injection or model-output tampering | Not applicable to the implemented slices: there is no model runtime. | The proposed CRM design still requires untrusted-output handling; no runtime defense is claimed. |
+| Secret-like values in repository history | Scan commits with Gitleaks. | Workflow configured; remote execution has not yet been verified. |
+| Vulnerable dependencies | Run `pip-audit` against the hash-locked development environment. | Pass locally: no known vulnerabilities after updating affected lockfile packages; see [`requirements-dev.lock`](requirements-dev.lock) and [`docs/EVIDENCE.md`](docs/EVIDENCE.md). Remote workflow execution is unverified. |
 
 ## Research Trail and Evidence Levels
 
@@ -334,6 +389,10 @@ Following this rule keeps the articles, architecture notes, and Python implement
 
 ## Lessons Learned / Trade-offs
 
+- A regeneration check initially compared local CRM scenarios against
+  environment metadata whose source snapshot was stale after repository edits.
+  I treated that as evidence drift and updated the snapshot plus committed
+  artifacts instead of weakening the check.
 - Architecture narratives are useful only when readers can distinguish
   proposed components from the bounded code that exists locally.
 - A local contract suite can verify a narrow control without proving
@@ -342,14 +401,15 @@ Following this rule keeps the articles, architecture notes, and Python implement
   defers topics that do not strengthen its Agentic AI engineering scope.
 
 See [Engineering Principles](./docs/engineering-principles.md) for review and
-release standards, the existing [ROADMAP.md](./ROADMAP.md) for milestones, and
+release standards, [Principles](./docs/PRINCIPLES.md) for decision and trade-off
+guidance, the existing [ROADMAP.md](./ROADMAP.md) for milestones, and
 [CHANGELOG.md](./CHANGELOG.md) for unreleased changes.
 
 ## Related Projects
 
 - [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) documents a separate Pólya-based approach to structured algorithm problem solving.
 - [median-two-sorted-arrays-polya](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya) is a focused study of algorithm contracts, invariants, and reference testing.
-- **llm-api-resilience** is a separate local proof of concept for LLM API boundaries; it is not a runtime dependency and has no public repository link yet.
+- [llm-api-resilience](https://github.com/Hrithikesh-Computer/llm-api-resilience) is a separate public proof of concept for LLM API boundaries; it is not a runtime dependency of this repository.
 
 ## License
 

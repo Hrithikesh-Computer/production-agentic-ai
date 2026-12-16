@@ -1,13 +1,18 @@
 flowchart LR
-    subgraph people["Employee and reviewer trust boundary"]
-        employee["Employee"]
+    subgraph untrusted["UNTRUSTED INPUTS AND RESULTS"]
+        employee["Employee request"]
+        model_output["Model output / proposed action"]
+        tool_result["CRM/tool results"]
+        provider_reply["Third-party API responses"]
+    end
+    subgraph people["Human review boundary"]
         reviewer["Authorized human reviewer"]
     end
-    subgraph app["Proposed CRM copilot application boundary"]
+    subgraph proposed["PROPOSED CRM COPILOT — NOT AN IMPLEMENTED SERVICE"]
         orchestrator["Agent orchestration"]
         policy["Identity-bound read policy"]
         read["Read connector"]
-        context["Authorized task-scoped context"]
+        context["Task-scoped context"]
         proposal["Structured action proposal"]
         approval["Approval workflow"]
         recheck["Authority and current-state recheck"]
@@ -16,9 +21,11 @@ flowchart LR
         employee --> orchestrator
         orchestrator --> policy
         policy --> read
-        read --> context
+        read --> tool_result
+        tool_result --> context
         context --> orchestrator
         orchestrator --> proposal
+        model_output --> orchestrator
         proposal --> reviewer
         reviewer --> approval
         approval --> recheck
@@ -28,7 +35,7 @@ flowchart LR
         recheck --> audit
         write --> audit
     end
-    subgraph external["Customer and provider trust boundaries"]
+    subgraph third_party["THIRD-PARTY TRUST BOUNDARIES"]
         identity["Enterprise identity provider"]
         crm["Customer CRM"]
         model["Model provider"]
@@ -37,13 +44,14 @@ flowchart LR
     identity --> policy
     read --> crm
     orchestrator --> model
-    model --> orchestrator
+    model --> provider_reply
+    provider_reply --> model_output
     write --> crm
-    audit --> auditstore
-    subgraph local["Separate local evidence slices"]
-        filter["Adaptive response-filter reference"]
+    audit -->|"proposed audit events"| auditstore
+    subgraph local["Separate implemented local evidence slices"]
+        filter["Response-filter reference"]
         authority["Bounded authority evaluator"]
-        sqlite["SQLite CRM validation baseline"]
+        sqlite["SQLite CRM validation variants"]
         tests["Local tests and evidence"]
         filter --> tests
         authority --> tests

@@ -15,3 +15,10 @@ Describe the engineering question and the bounded change.
 - [ ] Benchmarks state what they measure and their limitations.
 - [ ] No client-identifying data, secrets, private prompts, or proprietary
       workflows are included.
+
+## Risk and review
+
+- [ ] Conceptual, local, measured, and deployed claims are distinguished.
+- [ ] Authority, audit, recovery, and failure modes are explicit.
+- [ ] Cost or latency claims include the measurement method and limitations.
+- [ ] The change does not imply production or customer validation.

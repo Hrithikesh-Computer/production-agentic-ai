@@ -9,6 +9,8 @@
   keys, tags, limits, or callback text.
 - Receiver outcome sink failures are now discarded without changing protocol
   control flow; original exceptions and retained state continue unchanged.
+- Added canonical principles and stronger PR/issue evidence and risk
+  checklists, with a short good-first-issue onboarding path.
 - The manager's aggregate active-memory cap now includes a conservative
   96-byte charge for each retained chunk; per-message payload limits are
   unchanged.

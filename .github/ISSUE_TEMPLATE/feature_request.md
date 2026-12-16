@@ -24,3 +24,10 @@ conceptual, local, or measured; do not imply deployment.
 
 Confirm that the proposal contains no client-identifying data, secrets, or
 proprietary workflows.
+
+## Risk and evidence
+
+- [ ] Failure modes and detection paths are stated.
+- [ ] Human review or authority boundaries are identified when relevant.
+- [ ] The evidence state is conceptual, local, measured, or deployed.
+- [ ] The proposal has no unbounded production claims.

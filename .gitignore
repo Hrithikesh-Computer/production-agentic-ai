@@ -111,6 +111,7 @@ archive/review-artifacts-2026/*
 docs/
 !docs/
 docs/*
+!docs/EVIDENCE.md
 !docs/architecture.mmd
 !docs/threat-model.md
 !docs/evaluations.md

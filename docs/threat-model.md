@@ -32,6 +32,23 @@
 | Audit logging | Local JSONL/SQLite evidence paths are tested; no production audit guarantee is claimed. |
 | Redaction | Not implemented or tested as a reusable control. Avoid logging or committing sensitive values. |
 
+## OWASP Top 10 for LLM Applications (2026)
+
+The CRM agent architecture is proposed, not implemented. This mapping describes the current repository evidence and must not be read as a control assessment of a deployed agent.
+
+| OWASP risk | Applicability and evidence | Remaining gap |
+|---|---|---|
+| LLM01 Prompt Injection | No model runtime is present; local tests do not exercise prompt injection. | The proposed agent has no prompt-injection defense or adversarial model evaluation. |
+| LLM02 Sensitive Information Disclosure | No live provider path; examples use local/mock data. | No prompt/response redaction, production secret manager, or provider data controls. |
+| LLM03 Excessive Agency | Proposed CRM actions require human review and authority rechecks; local authority/approval variants test bounded rules. | No model-connected tool runtime or production authorization system exists. |
+| LLM04 Supply Chain | Dependency risk is applicable; the current local lock-file audit found no known vulnerabilities, and the security workflow is configured to create an SBOM. | Remote security workflow and SBOM results are not verified. |
+| LLM05 Data and Model Poisoning | Not applicable to current implementation; no training or model/data ingestion pipeline. | No model/data provenance controls. |
+| LLM06 Unbounded Consumption | No LLM request path; local decoders and response handling enforce bounded input sizes and retry counts in tested slices. | No general service-level rate, token, or cost budget. |
+| LLM07 Misinformation | No model output is produced by repository code. | No factuality evaluation for a future model integration. |
+| LLM08 Hidden Context Exposure | No model context is implemented. | Reassess before integrating a provider or persistent context. |
+| LLM09 Vector and Embedding Weaknesses | No vector database, embeddings, or retrieval path is implemented. | Reassess if retrieval is added. |
+| LLM10 Improper Output Handling | No model-output path exists; local parsers validate bounded protocol envelopes and CRM proposals are subject to approval checks. | No model-output schema or semantic validation is implemented. |
+
 ## Operating guidance
 
 - Treat model output, if integrated later, as untrusted data and never as authorization.
