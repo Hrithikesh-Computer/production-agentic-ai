@@ -41,6 +41,30 @@ class Approval:
     reviewed_at: int | None = None
 
 
+def _approval_from_row(row: sqlite3.Row) -> Approval:
+    values = dict(row)
+    return Approval(
+        approval_id=values["approval_id"],
+        proposal_id=values["proposal_id"],
+        requester_id=values["requester_id"],
+        reviewer_id=values["reviewer_id"],
+        customer_id=values["customer_id"],
+        field_name=values["field_name"],
+        proposed_value=values["proposed_value"],
+        previous_value=values["previous_value"],
+        record_version=values["record_version"],
+        policy_hash=values["policy_hash"],
+        created_at=values["created_at"],
+        expires_at=values["expires_at"],
+        approved_at=values["approved_at"],
+        state=values["state"],
+        reason=values["reason"],
+        execution_id=values["execution_id"],
+        approval_version=values["approval_version"],
+        reviewed_at=values["reviewed_at"],
+    )
+
+
 class ApprovalsStore:
     """Own one SQLite connection for the approvals database file."""
 
@@ -135,7 +159,7 @@ class ApprovalsStore:
         ).fetchone()
         if row is None:
             return None
-        return Approval(**dict(row))
+        return _approval_from_row(row)
 
     def unresolved(self) -> list[Approval]:
         rows = self.connection.execute(
@@ -143,7 +167,7 @@ class ApprovalsStore:
 WHERE state IN ('EXECUTING', 'AUDIT_PENDING')
 ORDER BY approval_id"""
         ).fetchall()
-        return [Approval(**dict(row)) for row in rows]
+        return [_approval_from_row(row) for row in rows]
 
     def set_review(
         self, approval_id: str, reviewer_id: str, at: int, approve: bool

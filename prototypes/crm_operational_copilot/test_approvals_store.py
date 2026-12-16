@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from dataclasses import replace
 
 import pytest
 from approvals_store import Approval, ApprovalsStore
@@ -44,6 +45,23 @@ def test_claim_requires_approved_state_and_strictly_future_expiry(tmp_path) -> N
         assert not store.claim("approval-1", "at-expiry", 200)
         assert store.set_state("approval-1", "PENDING")
         assert not store.claim("approval-1", "pending", 100)
+
+
+def test_get_ignores_future_sqlite_columns(tmp_path) -> None:
+    with ApprovalsStore(tmp_path / "approvals.sqlite") as store:
+        store.create(_approval())
+        store.connection.execute(
+            "ALTER TABLE approvals ADD COLUMN future_column TEXT NULL"
+        )
+        store.connection.commit()
+
+        approval = store.get("approval-1")
+
+        assert approval == _approval()
+        assert store.set_state("approval-1", "EXECUTING")
+        assert store.unresolved() == [
+            replace(_approval(), state="EXECUTING", approval_version=2)
+        ]
 
 
 def test_schema_checks_state_reason_and_execution_id_uniqueness(tmp_path) -> None:
