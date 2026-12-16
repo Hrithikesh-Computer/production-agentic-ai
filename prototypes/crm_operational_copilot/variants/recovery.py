@@ -19,6 +19,7 @@ class RecoveryInvalidationApprovalsStore(ApprovalsStore):
             """CREATE TABLE IF NOT EXISTS approvals (
                 approval_id TEXT PRIMARY KEY, proposal_id TEXT NOT NULL,
                 requester_id TEXT NOT NULL, reviewer_id TEXT NOT NULL,
+                requester_tenant TEXT NULL, reviewer_tenant TEXT NULL,
                 customer_id TEXT NOT NULL, field_name TEXT NOT NULL,
                 proposed_value TEXT NOT NULL, previous_value TEXT NOT NULL,
                 record_version INTEGER NOT NULL, policy_hash TEXT NOT NULL,
@@ -41,6 +42,14 @@ class RecoveryInvalidationApprovalsStore(ApprovalsStore):
         if "reviewed_at" not in columns:
             self.connection.execute(
                 "ALTER TABLE approvals ADD COLUMN reviewed_at INTEGER NULL"
+            )
+        if "requester_tenant" not in columns:
+            self.connection.execute(
+                "ALTER TABLE approvals ADD COLUMN requester_tenant TEXT NULL"
+            )
+        if "reviewer_tenant" not in columns:
+            self.connection.execute(
+                "ALTER TABLE approvals ADD COLUMN reviewer_tenant TEXT NULL"
             )
         self.connection.commit()
 

@@ -9,28 +9,21 @@ from test_crm_validation_scenarios import REVIEWER, REVIEWER_SCOPE, _execute, _s
 from variants.race import run_n50_claim_race
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "I1: failed audit persistence leaves a committed CRM mutation without "
-        "a bounded monitored reconciliation contract."
-    ),
-)
 def test_i1_audit_failure_is_atomic_or_has_bounded_monitored_reconciliation(
     tmp_path: Path,
 ) -> None:
-    service, _, crm, audit, *_ = _system(tmp_path)
+    service, approvals, crm, audit, *_ = _system(tmp_path)
     audit.fail_next_write = True
 
     result = _execute(service)
-    recovery_window = getattr(service, "recovery_window_seconds", None)
-    recovery_monitor = getattr(service, "recovery_monitor", None)
 
-    assert not crm.ledger_rows() or audit.count() == 1 or (
-        result.status == "unresolved"
-        and recovery_window is not None
-        and recovery_monitor is not None
-    )
+    assert result.status == "unresolved"
+    assert not crm.ledger_rows()
+    assert audit.count() == 0
+    recovered = service.recover()
+    assert recovered[0].reason == "recovered_without_crm_write"
+    assert not crm.ledger_rows()
+    assert approvals.get("approval-1").state == "APPROVED"
 
 
 def test_i1_normal_mutation_has_correlated_durable_audit(tmp_path: Path) -> None:
@@ -41,8 +34,14 @@ def test_i1_normal_mutation_has_correlated_durable_audit(tmp_path: Path) -> None
     events = audit.for_execution(result.execution_id)
     assert result.status == "completed"
     assert len(crm.ledger_rows()) == 1
-    assert len(events) == 1
-    assert events[0].approval_id == approvals.get("approval-1").approval_id
+    assert len(events) == 2
+    assert {event.event_type for event in events} == {
+        "execution_started",
+        "execution_succeeded",
+    }
+    assert all(
+        event.approval_id == approvals.get("approval-1").approval_id for event in events
+    )
 
 
 @pytest.mark.parametrize(
@@ -54,13 +53,6 @@ def test_i1_normal_mutation_has_correlated_durable_audit(tmp_path: Path) -> None
     ],
     ids=("simple-name", "delimited-name", "service-name"),
 )
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "I2: LocalIdentityProvider resolves by principal only; the "
-        "tenant-qualified lookup contract is absent."
-    ),
-)
 def test_i2_identity_resolution_is_principal_and_tenant_qualified(
     principal: str, tenant_a: str, tenant_b: str
 ) -> None:
@@ -68,16 +60,10 @@ def test_i2_identity_resolution_is_principal_and_tenant_qualified(
     identity_b = Identity(principal, tenant_b, frozenset({"write:accounts"}))
     provider = LocalIdentityProvider([identity_a, identity_b])
 
-    assert provider.resolve(principal) == identity_a
+    assert provider.resolve(principal, tenant_a) == identity_a
+    assert provider.resolve(principal, tenant_b) == identity_b
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "I2: generated principal/tenant pairs collide because storage has "
-        "one slot per principal."
-    ),
-)
 def test_i2_generated_principal_tenant_pairs_do_not_shadow_each_other() -> None:
     principals = ("alice", "svc:crm", "worker/17", "user@example.test")
     tenants = ("tenant-a", "tenant-b", "tenant-c")
@@ -89,14 +75,15 @@ def test_i2_generated_principal_tenant_pairs_do_not_shadow_each_other() -> None:
         identity_b = Identity(principal, tenant_b, frozenset({"read"}))
         provider = LocalIdentityProvider([identity_a, identity_b])
 
-        assert provider.resolve(principal) == identity_a
+        assert provider.resolve(principal, tenant_a) == identity_a
+        assert provider.resolve(principal, tenant_b) == identity_b
 
 
 def test_i2_single_tenant_identity_authorizes_its_configured_scope() -> None:
     identity = Identity("alice", "tenant-a", frozenset({"write:accounts"}))
     provider = LocalIdentityProvider([identity])
 
-    decision = provider.authorize("alice", "write:accounts")
+    decision = provider.authorize("alice", "tenant-a", "write:accounts")
 
     assert decision.allowed
     assert decision.identity == identity
@@ -123,15 +110,24 @@ def test_i3_manual_recovery_reconciles_audit_after_dependency_returns(
     tmp_path: Path,
 ) -> None:
     service, approvals, crm, audit, *_ = _system(tmp_path)
-    audit.fail_next_write = True
+    original_write = audit.write
+
+    def fail_success_event(event):
+        if event.event_type == "execution_succeeded":
+            raise OSError("injected audit-store write failure")
+        original_write(event)
+
+    audit.write = fail_success_event
 
     first = _execute(service)
+    audit.write = original_write
     recovered = service.recover()
 
     assert first.status == "unresolved"
     assert recovered[0].status == "completed"
     assert approvals.get("approval-1").state == "COMPLETED"
-    assert len(crm.ledger_rows()) == audit.count() == 1
+    assert len(crm.ledger_rows()) == 1
+    assert audit.count() == 2
 
 
 def test_i4_completed_approval_replay_does_not_mutate_twice(
@@ -145,7 +141,8 @@ def test_i4_completed_approval_replay_does_not_mutate_twice(
     assert first.status == "completed"
     assert replay.status == "denied"
     assert approvals.get("approval-1").state == "COMPLETED"
-    assert len(crm.ledger_rows()) == audit.count() == 1
+    assert len(crm.ledger_rows()) == 1
+    assert audit.count() == 2
 
 
 def test_i4_broken_read_then_write_control_is_a_negative_race_witness(
@@ -168,7 +165,12 @@ def test_i5_current_approval_executes_against_its_bound_record_version(
     assert result.status == "completed"
     assert approvals.get("approval-1").record_version == 1
     assert crm.get_record("CUST-1", "account_owner").record_version == 2
-    assert audit.for_execution(result.execution_id)[0].crm_record_version == 2
+    succeeded = next(
+        event
+        for event in audit.for_execution(result.execution_id)
+        if event.event_type == "execution_succeeded"
+    )
+    assert succeeded.crm_record_version == 2
 
 
 def test_i5_stale_record_is_rejected_without_a_second_mutation(
@@ -212,13 +214,6 @@ def test_i6_normal_approval_decision_is_audited(tmp_path: Path) -> None:
     assert events[0].event_type == "approval_approved"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "I6: review() persists APPROVED before its audit write; execution can "
-        "proceed after the approval audit fails."
-    ),
-)
 def test_i6_failed_approval_audit_prevents_execution_until_reconciled(
     tmp_path: Path,
 ) -> None:
@@ -234,18 +229,14 @@ def test_i6_failed_approval_audit_prevents_execution_until_reconciled(
     execution = _execute(service)
 
     assert review.status == "unresolved"
-    assert approvals.get("approval-1").state == "PENDING"
+    assert approvals.get("approval-1").state == "AUDIT_PENDING"
     assert execution.status != "completed"
     assert crm.ledger_rows() == []
+    assert service.recover()[0].status == "completed"
+    assert approvals.get("approval-1").state == "APPROVED"
+    assert audit.events_for_approval("approval-1")[0].event_type == "approval_approved"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "I6: rejection state persists although its audit event can fail and "
-        "remain absent."
-    ),
-)
 def test_i6_failed_rejection_audit_does_not_leave_unlogged_terminal_state(
     tmp_path: Path,
 ) -> None:
@@ -260,5 +251,9 @@ def test_i6_failed_rejection_audit_does_not_leave_unlogged_terminal_state(
     )
 
     assert result.audit_error is not None
-    assert approvals.get("approval-1").state == "PENDING"
+    assert approvals.get("approval-1").state == "AUDIT_PENDING"
+    assert audit.events_for_approval("approval-1") == []
+    assert service.recover()[0].status == "rejected"
+    assert approvals.get("approval-1").state == "REJECTED"
+    assert audit.events_for_approval("approval-1")[0].event_type == "approval_rejected"
     assert audit.events_for_approval("approval-1")

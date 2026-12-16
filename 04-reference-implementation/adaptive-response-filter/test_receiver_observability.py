@@ -232,6 +232,20 @@ def _invoke_outcome_with_sink(sink, outcome):
     reassembler_module.emit_receiver_outcome(outcome, sink=sink)
 
 
+def test_outcome_sink_failure_is_logged_without_request_data(caplog):
+    def fail_sink(_payload):
+        raise RuntimeError("sensitive sink details")
+
+    with caplog.at_level("ERROR", logger="receiver_outcomes"):
+        metrics.emit_receiver_outcome(
+            metrics.ReceiverOutcome.AUTHENTICATION_REJECTED,
+            sink=fail_sink,
+        )
+
+    assert "receiver outcome sink failed" in caplog.text
+    assert "sensitive sink details" not in caplog.text
+
+
 def test_outcome_sink_failures_preserve_original_control_flow_and_state(monkeypatch):
     def fail_sink(_payload):
         raise RuntimeError("sink failed")
@@ -271,8 +285,7 @@ def test_outcome_sink_failures_preserve_original_control_flow_and_state(monkeypa
     assert noop_state["tombstones"] == failing_sink_state["tombstones"]
     assert noop_state["session_activity"] == failing_sink_state["session_activity"]
     assert (
-        noop_state["active_memory_bytes"]
-        == failing_sink_state["active_memory_bytes"]
+        noop_state["active_memory_bytes"] == failing_sink_state["active_memory_bytes"]
     )
 
     def _state_for_session_cap(manager):

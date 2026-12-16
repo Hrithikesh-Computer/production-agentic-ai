@@ -28,4 +28,7 @@ def test_s10_no_write_recovery_invalidates_and_requires_fresh_review(
         assert approval.reason == "crash_no_write"
         assert approval.execution_id is None
         assert crm.ledger_rows() == []
-        assert audit.count() == 0
+        assert audit.count() == 1
+        assert (
+            audit.events_for_approval("approval-1")[0].event_type == "execution_aborted"
+        )

@@ -31,6 +31,8 @@ def run_n50_claim_race(variant: str, path: Path) -> dict[str, Any]:
                 proposal_id="proposal-race",
                 requester_id="requester",
                 reviewer_id="reviewer",
+                requester_tenant="tenant-a",
+                reviewer_tenant="tenant-a",
                 customer_id="customer",
                 field_name="owner",
                 proposed_value="new",
