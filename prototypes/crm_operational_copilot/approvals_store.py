@@ -33,6 +33,8 @@ class Approval:
     policy_hash: str
     created_at: int
     expires_at: int
+    requester_tenant: str | None = None
+    reviewer_tenant: str | None = None
     approved_at: int | None = None
     state: ApprovalState = "PENDING"
     reason: InvalidationReason | None = None
@@ -56,6 +58,8 @@ def _approval_from_row(row: sqlite3.Row) -> Approval:
         policy_hash=values["policy_hash"],
         created_at=values["created_at"],
         expires_at=values["expires_at"],
+        requester_tenant=values["requester_tenant"],
+        reviewer_tenant=values["reviewer_tenant"],
         approved_at=values["approved_at"],
         state=values["state"],
         reason=values["reason"],
@@ -79,6 +83,8 @@ class ApprovalsStore:
                 proposal_id TEXT NOT NULL,
                 requester_id TEXT NOT NULL,
                 reviewer_id TEXT NOT NULL,
+                requester_tenant TEXT NULL,
+                reviewer_tenant TEXT NULL,
                 customer_id TEXT NOT NULL,
                 field_name TEXT NOT NULL,
                 proposed_value TEXT NOT NULL,
@@ -109,6 +115,14 @@ class ApprovalsStore:
             self.connection.execute(
                 "ALTER TABLE approvals ADD COLUMN reviewed_at INTEGER NULL"
             )
+        if "requester_tenant" not in columns:
+            self.connection.execute(
+                "ALTER TABLE approvals ADD COLUMN requester_tenant TEXT NULL"
+            )
+        if "reviewer_tenant" not in columns:
+            self.connection.execute(
+                "ALTER TABLE approvals ADD COLUMN reviewer_tenant TEXT NULL"
+            )
         self.connection.commit()
 
     def close(self) -> None:
@@ -124,17 +138,20 @@ class ApprovalsStore:
         self.connection.execute(
             """
             INSERT INTO approvals (
-                approval_id, proposal_id, requester_id, reviewer_id, customer_id,
+                approval_id, proposal_id, requester_id, reviewer_id,
+                requester_tenant, reviewer_tenant, customer_id,
                 field_name, proposed_value, previous_value, record_version,
                 policy_hash, created_at, expires_at, approved_at, state, reason,
                 execution_id, approval_version, reviewed_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 approval.approval_id,
                 approval.proposal_id,
                 approval.requester_id,
                 approval.reviewer_id,
+                approval.requester_tenant,
+                approval.reviewer_tenant,
                 approval.customer_id,
                 approval.field_name,
                 approval.proposed_value,

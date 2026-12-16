@@ -79,18 +79,17 @@ class CRMExecutionService:
     ) -> ExecutionResult:
         at = self.clock()
 
-        requester_identity = self.identities.authorize(
-            requester_id, requester_scope, at=at
-        )
-        reviewer_identity = self.identities.authorize(
-            reviewer_id, reviewer_scope, at=at
-        )
-
         approval = self.approvals.get(approval_id)
         if approval is None:
             return self._result("missing", "approval_missing", approval_id)
         if approval.requester_id != requester_id or approval.reviewer_id != reviewer_id:
             return self._result("denied", "identity_mismatch", approval_id)
+        requester_identity = self.identities.authorize(
+            requester_id, approval.requester_tenant, requester_scope, at=at
+        )
+        reviewer_identity = self.identities.authorize(
+            reviewer_id, approval.reviewer_tenant, reviewer_scope, at=at
+        )
         if not requester_identity.allowed or not reviewer_identity.allowed:
             reason = (
                 "revoked"
@@ -100,9 +99,7 @@ class CRMExecutionService:
             return self._invalidate(approval, reason, at)
         if approval.state in {"EXECUTING", "AUDIT_PENDING"}:
             if approval.execution_id is not None:
-                ledger = self.crm.ledger_result(
-                    approval.execution_id, approval.state
-                )
+                ledger = self.crm.ledger_result(approval.execution_id, approval.state)
                 if ledger is not None:
                     return self._result(
                         "unresolved",
@@ -183,6 +180,27 @@ class CRMExecutionService:
             )
 
         try:
+            self.audit.write(
+                self._audit_event(
+                    approval,
+                    execution_id,
+                    at,
+                    event_type="execution_started",
+                    state_before="APPROVED",
+                    state_after="EXECUTING",
+                    crm_record_version=approval.record_version,
+                )
+            )
+        except Exception as error:
+            return self._result(
+                "unresolved",
+                "audit_pending_before_crm_write",
+                approval_id,
+                execution_id,
+                audit_error=str(error),
+            )
+
+        try:
             ledger = self.crm.execute_write(
                 execution_id=execution_id,
                 approval_id=approval_id,
@@ -198,6 +216,28 @@ class CRMExecutionService:
                 "unresolved", f"crm_store_failure:{error}", approval_id, execution_id
             )
         if ledger is None:
+            try:
+                self.audit.write(
+                    self._audit_event(
+                        approval,
+                        execution_id,
+                        at,
+                        event_type="execution_aborted",
+                        state_before="EXECUTING",
+                        state_after="INVALIDATED",
+                        crm_record_version=approval.record_version,
+                        reason="stale",
+                        reconciled=True,
+                    )
+                )
+            except Exception as error:
+                return self._result(
+                    "unresolved",
+                    "audit_pending_before_invalidation",
+                    approval_id,
+                    execution_id,
+                    audit_error=str(error),
+                )
             self._invalidate(approval, "stale", at)
             return self._result("invalidated", "stale", approval_id, execution_id)
 
@@ -253,7 +293,9 @@ class CRMExecutionService:
         if approval is None:
             return self._result("missing", "approval_missing", approval_id)
         at = max(self.clock(), approval.created_at)
-        identity = self.identities.authorize(reviewer_id, reviewer_scope, at=at)
+        identity = self.identities.authorize(
+            reviewer_id, approval.reviewer_tenant, reviewer_scope, at=at
+        )
         if not identity.allowed:
             return self._result("denied", identity.reason, approval_id)
         if reviewer_id == approval.requester_id:
@@ -370,9 +412,34 @@ class CRMExecutionService:
 
             ledger = self.crm.ledger_result(execution_id, approval.state)
             if ledger is None:
-                if approval.state == "EXECUTING" and self.approvals.return_to_approved(
-                    approval.approval_id
-                ):
+                if approval.state == "EXECUTING":
+                    try:
+                        self.audit.write(
+                            self._audit_event(
+                                approval,
+                                execution_id,
+                                at,
+                                event_type="execution_aborted",
+                                state_before="EXECUTING",
+                                state_after="NO_CRM_WRITE",
+                                crm_record_version=approval.record_version,
+                                reason="crm_write_not_committed",
+                                reconciled=True,
+                            )
+                        )
+                        if not self.approvals.return_to_approved(approval.approval_id):
+                            raise OSError("approval could not be returned to approved")
+                    except Exception as error:
+                        outcomes.append(
+                            self._result(
+                                "unresolved",
+                                "recovery_without_crm_write_pending",
+                                approval.approval_id,
+                                execution_id,
+                                audit_error=str(error),
+                            )
+                        )
+                        continue
                     outcomes.append(
                         self._result(
                             "pending",
@@ -393,8 +460,13 @@ class CRMExecutionService:
                 continue
 
             existing_events = self.audit.for_execution(execution_id)
+            success_events = [
+                event
+                for event in existing_events
+                if event.event_type == "execution_succeeded"
+            ]
             try:
-                if not existing_events:
+                if not success_events:
                     self.audit.write(
                         self._audit_event(
                             approval,
@@ -407,9 +479,9 @@ class CRMExecutionService:
                             reconciled=True,
                         )
                     )
-                else:
-                    for event in existing_events:
-                        self.audit.mark_reconciled(event.audit_id)
+                for event in existing_events:
+                    if not self.audit.mark_reconciled(event.audit_id):
+                        raise OSError("existing audit event could not be reconciled")
                 if not self.approvals.set_state(approval.approval_id, "COMPLETED"):
                     raise OSError("approval state could not be marked completed")
             except Exception as error:
@@ -439,9 +511,7 @@ class CRMExecutionService:
             )
         return outcomes
 
-    def _invalidate(
-        self, approval: Approval, reason: str, at: int
-    ) -> ExecutionResult:
+    def _invalidate(self, approval: Approval, reason: str, at: int) -> ExecutionResult:
         audit_error = None
         try:
             self.approvals.set_state(approval.approval_id, "INVALIDATED", reason=reason)  # type: ignore[arg-type]

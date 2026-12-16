@@ -36,7 +36,7 @@ class LocalIdentityProvider:
         *,
         clock: Callable[[], int] = lambda: int(time.time()),
     ) -> None:
-        self._identities: dict[str, Identity] = {}
+        self._identities: dict[tuple[str, str], Identity] = {}
         self._clock = clock
         for identity in identities or []:
             self.put(identity)
@@ -48,15 +48,17 @@ class LocalIdentityProvider:
             raise ValueError("tenant must be non-empty")
         if identity.status not in {"active", "revoked", "suspended"}:
             raise ValueError("unsupported identity status")
-        self._identities[identity.principal] = identity
+        self._identities[(identity.principal, identity.tenant)] = identity
 
-    def resolve(self, principal: str) -> Identity | None:
-        return self._identities.get(principal)
+    def resolve(self, principal: str, tenant: str | None) -> Identity | None:
+        if not principal or not tenant:
+            return None
+        return self._identities.get((principal, tenant))
 
     def authorize(
-        self, principal: str, scope: str, *, at: int | None = None
+        self, principal: str, tenant: str | None, scope: str, *, at: int | None = None
     ) -> IdentityDecision:
-        identity = self.resolve(principal)
+        identity = self.resolve(principal, tenant)
         if identity is None:
             return IdentityDecision(None, False, "identity_missing")
         current = self._clock() if at is None else at

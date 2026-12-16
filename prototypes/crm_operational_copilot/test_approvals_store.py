@@ -13,6 +13,8 @@ def _approval(approval_id: str = "approval-1") -> Approval:
         proposal_id=f"proposal-{approval_id}",
         requester_id="requester",
         reviewer_id="reviewer",
+        requester_tenant="tenant-a",
+        reviewer_tenant="tenant-a",
         customer_id="CUST-1001",
         field_name="account_owner",
         proposed_value="M. Chen",
@@ -82,3 +84,19 @@ def test_schema_checks_state_reason_and_execution_id_uniqueness(tmp_path) -> Non
         store.create(_approval("approval-2"))
         with pytest.raises(sqlite3.IntegrityError):
             store.claim("approval-2", "shared-execution", 150)
+
+
+def test_store_migrates_legacy_rows_without_tenant_columns(tmp_path) -> None:
+    path = tmp_path / "approvals.sqlite"
+    with ApprovalsStore(path) as store:
+        store.create(_approval())
+        store.connection.execute("ALTER TABLE approvals DROP COLUMN requester_tenant")
+        store.connection.execute("ALTER TABLE approvals DROP COLUMN reviewer_tenant")
+        store.connection.commit()
+
+    with ApprovalsStore(path) as store:
+        legacy = store.get("approval-1")
+
+    assert legacy is not None
+    assert legacy.requester_tenant is None
+    assert legacy.reviewer_tenant is None

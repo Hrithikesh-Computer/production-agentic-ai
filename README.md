@@ -1,4 +1,4 @@
-# Production Agentic AI
+# Agentic AI Reliability Research
 
 [![Security](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
 [![CI](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml)
@@ -102,6 +102,7 @@ For focused CRM checks, use `python -m pytest -q prototypes/crm_operational_copi
 
 - The repository is a research handbook with bounded local references, not a production platform, framework, or runtime.
 - The CRM architecture is proposed. Real identity, CRM, model-provider, approval, and audit integrations are absent.
+- The local CRM slice binds approval identities to tenant-qualified lookups and records execution intent before a CRM mutation. Recovery is on-demand only; no scheduler, operational owner, or RTO is implemented.
 - Local tests and SQLite experiments do not establish distributed consistency, availability, tamper-resistant audit, or operational recovery.
 - No production deployment, customer outcome, or L3+ environment validation is claimed. Maturity applies only to individual evidence slices.
 - Historical design sketches, evaluations, and review records are retained in [`archive/`](archive/) and are not current project guidance.

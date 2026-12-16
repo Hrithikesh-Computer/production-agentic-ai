@@ -372,7 +372,7 @@ NDJSON_STRICT = {
 }
 RECEIVER_OUTCOMES = {
     "receiver outcomes: guard removed": (
-        "    try:\n        sink(ReceiverOutcomeEvent(outcome).as_dict())\n    except Exception:\n        pass\n",
+        '    try:\n        sink(ReceiverOutcomeEvent(outcome).as_dict())\n    except Exception:\n        logging.getLogger(__name__).error("receiver outcome sink failed")\n',
         "    sink(ReceiverOutcomeEvent(outcome).as_dict())\n",
     ),
     "receiver outcomes: guard widened to BaseException": (
