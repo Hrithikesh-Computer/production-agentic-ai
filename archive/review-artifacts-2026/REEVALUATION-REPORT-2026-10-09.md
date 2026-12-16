@@ -3,7 +3,7 @@
 Date: 2026-10-09
 Scope: evidence-first audit of the prior dossier and its strongest operational claims, without treating prior outputs as ground truth.
 
-**Latest verification update:** the extended six-point campaign was regenerated as `durability-20261009-repair-03` after adding the review outbox state and invoking `recover()` for staged decisions. Current and fixed local variants each classify three review-failure points as `RECOVERABLE_FAIL_CLOSED`, with zero `FAIL-OPEN`; writer-side timestamp backdating remains `FAIL-SILENT`, service-clock rollback is `INVARIANT_HELD`, and shared-database corruption remains `UNAVAILABLE_UNRECOVERED`. See [EVIDENCE.md](EVIDENCE.md) and the campaign CSV for exact records.
+**Latest verification update:** the extended six-point campaign was regenerated as `durability-20261009-repair-03` after adding the review outbox state and invoking `recover()` for staged decisions. Current and fixed local variants each classify three review-failure points as `RECOVERABLE_FAIL_CLOSED`, with zero `FAIL-OPEN`; writer-side timestamp backdating remains `FAIL-SILENT`, service-clock rollback is `INVARIANT_HELD`, and shared-database corruption remains `UNAVAILABLE_UNRECOVERED`. See [EVIDENCE.md](../../EVIDENCE.md) and the campaign CSV for exact records.
 
 ## 1. Method and evidentiary standard
 
@@ -15,7 +15,7 @@ The standard applied was strict:
 - Downgrade or falsify when fresh evidence contradicts the prior claim or when the claim is broader than the tested boundary.
 - Treat research or local prototype claims as structurally different from production-readiness claims.
 
-The repo itself states the primary boundary clearly in [README.md](README.md): it is a research/reference implementation, not a production platform. That boundary was respected throughout this audit.
+The repo itself states the primary boundary clearly in [README.md](../../README.md): it is a research/reference implementation, not a production platform. That boundary was respected throughout this audit.
 
 ## 2. Executive conclusion
 
@@ -33,13 +33,13 @@ The strongest revised position is:
 
 | Claim / issue | Status | Fresh evidence | Assessment |
 |---|---|---|---|
-| Repo is a research/reference implementation, not a production platform | Confirmed | [README.md](README.md) and the surrounding architecture docs | This is consistent with the codebase scope and was not contradicted by fresh evidence. |
-| The fixed review-path variant closes the narrow I1b approval-accounting bug in the local prototype | Partially confirmed | [tests/test_variant_review_coverage_fixed.py](tests/test_variant_review_coverage_fixed.py); fixed review code in [prototypes/crm_operational_copilot/variants/store_layout_fixed.py](prototypes/crm_operational_copilot/variants/store_layout_fixed.py) | The focused test passes and confirms a specific local fix for review-stage sequencing. However, it does not establish end-to-end crash safety or deployment readiness. |
-| The fixed variant fully resolves all failure modes under crash/kill conditions | Falsified / overstated | Fresh campaign `durability-20261009-repair-03` from [scripts/fault_injection_approval_audit_extended.py](scripts/fault_injection_approval_audit_extended.py) | Three tested fixed-variant commit failures recover by review retry, but shared database corruption is unrecovered and post-normalization audit-writer backdating remains fail-silent. No power-loss test was performed. |
+| Repo is a research/reference implementation, not a production platform | Confirmed | [README.md](../../README.md) and the surrounding architecture docs | This is consistent with the codebase scope and was not contradicted by fresh evidence. |
+| The fixed review-path variant closes the narrow I1b approval-accounting bug in the local prototype | Partially confirmed | [tests/test_variant_review_coverage_fixed.py](../../tests/test_variant_review_coverage_fixed.py); fixed review code in [prototypes/crm_operational_copilot/variants/store_layout_fixed.py](../../prototypes/crm_operational_copilot/variants/store_layout_fixed.py) | The focused test passes and confirms a specific local fix for review-stage sequencing. However, it does not establish end-to-end crash safety or deployment readiness. |
+| The fixed variant fully resolves all failure modes under crash/kill conditions | Falsified / overstated | Fresh campaign `durability-20261009-repair-03` from [scripts/fault_injection_approval_audit_extended.py](../../scripts/fault_injection_approval_audit_extended.py) | Three tested fixed-variant commit failures recover by review retry, but shared database corruption is unrecovered and post-normalization audit-writer backdating remains fail-silent. No power-loss test was performed. |
 | D9 durability is effectively solved | Partially confirmed | Fresh six-point run of the extended durability harness | Current and fixed: 3 recoverable fail-closed, 1 fail-silent, 1 invariant-held, 1 unavailable-unrecovered; zero fail-open in these injected points. This is a local review transaction result, not a general durability guarantee. |
 | D10 artifacts are deterministic and byte-stable across runs | Partially confirmed at best | Local artifact generation checks and the repo’s LF-normalization fix; no broad multi-platform evidence | The prior drift issue was likely mitigated in this workspace, but the claim remains too strong without broader platform verification. |
-| D11 temporal ordering is fixed under service-clock skew | Confirmed locally for the stated invariant | [tests/test_audit_temporal_ordering.py](tests/test_audit_temporal_ordering.py) and campaign `durability-20261009-repair-03` | Both variants persist `approved_at` and the approval audit `event_ts` no earlier than `created_at` when the service clock reports 90 and `created_at` is 100. This does not protect against a writer that changes the event after service normalization. |
-| The approval contract suite is broadly satisfied across invariants | Partially confirmed | [tests/test_crm_decision_contracts.py](tests/test_crm_decision_contracts.py) | The relevant combined suite now reports 20 passed and 8 xfailed. The retained xfails cover other current-variant, identity, and recovery contract gaps; this is not full conformance. |
+| D11 temporal ordering is fixed under service-clock skew | Confirmed locally for the stated invariant | [tests/test_audit_temporal_ordering.py](../../tests/test_audit_temporal_ordering.py) and campaign `durability-20261009-repair-03` | Both variants persist `approved_at` and the approval audit `event_ts` no earlier than `created_at` when the service clock reports 90 and `created_at` is 100. This does not protect against a writer that changes the event after service normalization. |
+| The approval contract suite is broadly satisfied across invariants | Partially confirmed | [tests/test_crm_decision_contracts.py](../../tests/test_crm_decision_contracts.py) | The relevant combined suite now reports 20 passed and 8 xfailed. The retained xfails cover other current-variant, identity, and recovery contract gaps; this is not full conformance. |
 | Pre-existing worktree changes were preserved | Confirmed | Initial and final `git status --short` | Pre-existing modified and untracked files remain. The repair added only the service, fixed-variant, test, harness, and requested evidence/documentation changes; it did not revert unrelated changes. |
 | The dossier is ready for operational deployment or non-research use | Unverified / unsupported | No live-system or production evidence was produced | This claim is outside the supported evidence boundary and should be treated as unverified. |
 
@@ -47,11 +47,11 @@ The strongest revised position is:
 
 ### 4.1 Research boundary is valid and important
 
-The repo’s framing in [README.md](README.md) is consistent with the working evidence. This matters because several prior claims about durability and operational control were interpreted as if they were production-grade certifications. They were not.
+The repo’s framing in [README.md](../../README.md) is consistent with the working evidence. This matters because several prior claims about durability and operational control were interpreted as if they were production-grade certifications. They were not.
 
 ### 4.2 Local review fix is real, but limited
 
-The most credible improvement in the local prototype is the fixed review-path logic in [prototypes/crm_operational_copilot/variants/store_layout_fixed.py](prototypes/crm_operational_copilot/variants/store_layout_fixed.py). The fixed review coverage suite in [tests/test_variant_review_coverage_fixed.py](tests/test_variant_review_coverage_fixed.py) is a meaningful signal that the narrow I1b sequencing bug is addressed in the prototype environment.
+The most credible improvement in the local prototype is the fixed review-path logic in [prototypes/crm_operational_copilot/variants/store_layout_fixed.py](../../prototypes/crm_operational_copilot/variants/store_layout_fixed.py). The fixed review coverage suite in [tests/test_variant_review_coverage_fixed.py](../../tests/test_variant_review_coverage_fixed.py) is a meaningful signal that the narrow I1b sequencing bug is addressed in the prototype environment.
 
 However, this does not imply:
 
@@ -117,14 +117,14 @@ The primary takeaway is straightforward: the repo contains a credible prototype 
 
 ## 8. Evidence list
 
-- [README.md](README.md)
-- [EVIDENCE.md](EVIDENCE.md)
-- [scripts/fault_injection_approval_audit_extended.py](scripts/fault_injection_approval_audit_extended.py)
-- [tests/test_variant_review_coverage_fixed.py](tests/test_variant_review_coverage_fixed.py)
-- [tests/test_audit_temporal_ordering.py](tests/test_audit_temporal_ordering.py)
-- [tests/test_crm_decision_contracts.py](tests/test_crm_decision_contracts.py)
-- [prototypes/crm_operational_copilot/variants/store_layout_fixed.py](prototypes/crm_operational_copilot/variants/store_layout_fixed.py)
-- [prototypes/crm_operational_copilot/variants/store_layout.py](prototypes/crm_operational_copilot/variants/store_layout.py)
-- [artifacts/fault-injection-approval-audit.csv](artifacts/fault-injection-approval-audit.csv) (ignored local evidence; final campaign `durability-20261009-repair-03`)
+- [README.md](../../README.md)
+- [EVIDENCE.md](../../EVIDENCE.md)
+- [scripts/fault_injection_approval_audit_extended.py](../../scripts/fault_injection_approval_audit_extended.py)
+- [tests/test_variant_review_coverage_fixed.py](../../tests/test_variant_review_coverage_fixed.py)
+- [tests/test_audit_temporal_ordering.py](../../tests/test_audit_temporal_ordering.py)
+- [tests/test_crm_decision_contracts.py](../../tests/test_crm_decision_contracts.py)
+- [prototypes/crm_operational_copilot/variants/store_layout_fixed.py](../../prototypes/crm_operational_copilot/variants/store_layout_fixed.py)
+- [prototypes/crm_operational_copilot/variants/store_layout.py](../../prototypes/crm_operational_copilot/variants/store_layout.py)
+- [artifacts/fault-injection-approval-audit.csv](../../artifacts/fault-injection-approval-audit.csv) (ignored local evidence; final campaign `durability-20261009-repair-03`)
 
 This re-evaluation report is intentionally narrow, evidence-led, and limited to what the fresh verification can support.

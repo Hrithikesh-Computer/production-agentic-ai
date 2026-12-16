@@ -77,7 +77,7 @@ The response-delivery README cites 300 KB medians/maxima: full build 1.69/2.92 m
 
 ## Mutation And Coverage Evidence
 
-The custom `mutation_check.py` uses temporary copies. It killed 36/36 applicable authority mutants (one was not applicable because its source pattern had changed), 14/14 NDJSON mutants, and 15/15 workflow mutants. With the two new field-guard tests deselected, 13/15 workflow mutants were killed and both allowlist mutants survived; with those tests present, both mutants were killed. Tests and custom mutants were developed in the same round, so this is sensitivity evidence, not independent mutation evidence.
+The custom [`scripts/mutation_check.py`](../scripts/mutation_check.py) uses temporary copies. It killed 36/36 applicable authority mutants (one was not applicable because its source pattern had changed), 14/14 NDJSON mutants, and 15/15 workflow mutants. With the two new field-guard tests deselected, 13/15 workflow mutants were killed and both allowlist mutants survived; with those tests present, both mutants were killed. Tests and custom mutants were developed in the same round, so this is sensitivity evidence, not independent mutation evidence.
 
 Full-suite branch coverage for the selected modules:
 

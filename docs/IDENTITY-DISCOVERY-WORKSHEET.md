@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-**No production writes.** This worksheet resolves the identity and tenancy facts required before a non-production CRM integration. The local provider currently stores identities keyed only by principal and its resolve/authorize methods do not take tenant context: [identity_provider.py](prototypes/crm_operational_copilot/identity_provider.py#L39). This is local code evidence, not proof of a production identity collision.
+**No production writes.** This worksheet resolves the identity and tenancy facts required before a non-production CRM integration. The local provider currently stores identities keyed only by principal and its resolve/authorize methods do not take tenant context: [identity_provider.py](../prototypes/crm_operational_copilot/identity_provider.py#L39). This is local code evidence, not proof of a production identity collision.
 
 ## 2. Questions for the Identity Owner
 

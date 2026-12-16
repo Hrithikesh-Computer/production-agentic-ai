@@ -25,10 +25,10 @@ Defer general-purpose persistent agent memory and context summarization. The fir
 - The initial design cannot promise cross-session personalization or long-term conversational recall.
 - Request-scoped data still needs minimization, access controls, logging policy, and deletion behavior.
 - Before adding memory, select a real workflow, identify testimonial versus derivable information, define retention/deletion and conflict rules, and evaluate retrieval/summary quality.
-- This decision aligns with the repository's [context lifecycle decision](../../CONTEXT-LIFECYCLE-DECISION.md), but applying it to the CRM target remains a proposed design choice.
+- This decision aligns with the repository's [context lifecycle decision](../../docs/CONTEXT-LIFECYCLE-DECISION.md), but applying it to the CRM target remains a proposed design choice.
 
 ## Evidence and gaps
 
 - [Context lifecycle research note](../../02-context-and-memory/01-beyond-token-windows.md).
-- [Repository deferral rationale](../../CONTEXT-LIFECYCLE-DECISION.md).
+- [Repository deferral rationale](../../docs/CONTEXT-LIFECYCLE-DECISION.md).
 - Customer retention policy, legal hold, deletion SLA, permitted model-provider data use, and representative multi-turn CRM tasks: **not found in repo; discovery required**.

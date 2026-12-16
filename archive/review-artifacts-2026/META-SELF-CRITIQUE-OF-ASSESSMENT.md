@@ -4,7 +4,7 @@
 
 | Claim in the assessment lineage | Strongest counter-argument | Correction and confidence |
 |---|---|---|
-| D1 tenant collision must be the first risk. | The target could be single-tenant; no business context was supplied. | **Downgrade to conditional, medium confidence:** D1 leads only if product/identity owners confirm multi-tenancy (Q1 in [identity worksheet](../../IDENTITY-DISCOVERY-WORKSHEET.md)). |
+| D1 tenant collision must be the first risk. | The target could be single-tenant; no business context was supplied. | **Downgrade to conditional, medium confidence:** D1 leads only if product/identity owners confirm multi-tenancy (Q1 in [identity worksheet](../../docs/IDENTITY-DISCOVERY-WORKSHEET.md)). |
 | D9 is an authorization bypass. | Every review witness uses a configured valid reviewer; no unauthorized reviewer was shown. | **Retract bypass wording.** It is approval-state/audit evidence inconsistency: approval remains executable without its approval event. High confidence locally; production authorization exposure UNKNOWN. |
 | Shared deferred commit is a production transaction solution. | It is one SQLite connection. It cannot enlist arbitrary remote CRM or audit services and does not establish power-loss durability. | **Narrow to a design input, low external confidence.** Run topology-specific non-production tests before any service claim. |
 

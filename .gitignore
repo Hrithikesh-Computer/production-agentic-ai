@@ -104,6 +104,7 @@ archive/review-artifacts-2026/*
 !archive/review-artifacts-2026/DIRECTIONS-EXECUTION-REPORT-2026-10-09.md
 !archive/review-artifacts-2026/EXECUTIVE-BRIEF-2026-10-09.md
 !archive/review-artifacts-2026/FINAL-DOSSIER-2026-10-09.md
+!archive/review-artifacts-2026/REEVALUATION-REPORT-2026-10-09.md
 !archive/review-artifacts-2026/META-SELF-CRITIQUE-OF-ASSESSMENT.md
 !archive/review-artifacts-2026/META-SELF-CRITIQUE.md
 !archive/review-artifacts-2026/REVIEW-A-verify.md
@@ -121,3 +122,10 @@ docs/*
 !docs/adr/**
 !docs/repo-evaluation-v2.md
 !docs/review-evidence-2026-10-04.md
+!docs/CONTEXT-LIFECYCLE-DECISION.md
+!docs/D11-RISK-ROW.md
+!docs/IDENTITY-DISCOVERY-WORKSHEET.md
+!docs/NON-PRODUCTION-INTEGRATION-PLAN-OUTBOX.md
+!docs/reading-guide.md
+!docs/TOPOLOGY-GENERALIZATION-NOTE.md
+!docs/coverage.json

@@ -137,7 +137,7 @@ README diff: no diff was required because [README.md](../../README.md) did not c
 
 Historical records list:
 
-- [REEVALUATION-REPORT-2026-10-09.md](../../REEVALUATION-REPORT-2026-10-09.md) — historical record; retained as an audit artifact.
+- [REEVALUATION-REPORT-2026-10-09.md](REEVALUATION-REPORT-2026-10-09.md) — historical record; retained as an audit artifact.
 
 ## 7. Step 6 result: full suite, durability, artifacts, comparison to baseline
 
