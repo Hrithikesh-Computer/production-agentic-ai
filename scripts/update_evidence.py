@@ -105,10 +105,11 @@ def main() -> int:
             if (ROOT / "requirements-dev.lock").is_file():
                 audit_command.extend(["--requirement", "requirements-dev.lock"])
             audit_result = run(audit_command)
-            audit_status = "PASS"
+            python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            audit_status = f"PASS (Python {python_version})"
             if audit_result.returncode:
                 audit_status = (
-                    f"FAIL ({failure_detail(audit_result)})"
+                    f"FAIL (Python {python_version}; {failure_detail(audit_result)})"
                 )
 
     rows = [

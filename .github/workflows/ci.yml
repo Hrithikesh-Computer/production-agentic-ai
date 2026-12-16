@@ -44,6 +44,7 @@ jobs:
         run: python scripts/check_crm_variants.py
 
       - name: Audit locked dependencies
+        if: matrix.python-version == '3.14'
         run: python -m pip_audit
 
       - name: Run tests with protocol coverage gate
