@@ -188,12 +188,12 @@ PROTOCOL_REASSEMBLER = {
         "",
     ),
     "manager: skip aggregate byte cap": (
-        "        if (\n            active_memory_bytes + added_bytes + chunk_overhead_bytes\n            > self.max_total_bytes\n        ):\n",
+        "        if (\n            active_memory_bytes\n            + added_bytes\n            + chunk_overhead_bytes\n            + session_id_bytes\n            > self.max_total_bytes\n        ):\n",
         "        if False:\n",
     ),
     "manager: drop overhead from aggregate total": (
-        "active_memory_bytes + added_bytes + chunk_overhead_bytes",
-        "active_memory_bytes + added_bytes",
+        "active_memory_bytes\n            + added_bytes\n            + chunk_overhead_bytes\n            + session_id_bytes",
+        "active_memory_bytes\n            + added_bytes\n            + session_id_bytes",
     ),
     "manager: overhead constant is zero": (
         "OVERHEAD_PER_CHUNK = 96",
@@ -347,8 +347,8 @@ CRM_EXECUTION = {
         "if False:",
     ),
     "crm review: change denial on audit failure": (
-        '"rejected" if not approve else "unresolved",',
-        '"unresolved",',
+        '"unresolved",\n                "approval_audit_pending",\n                approval_id,\n                audit_error=str(error),',
+        '"rejected" if not approve else "unresolved",\n                "approval_audit_pending",\n                approval_id,\n                audit_error=str(error),',
     ),
 }
 CRM_MUTATION_GROUPS = {
