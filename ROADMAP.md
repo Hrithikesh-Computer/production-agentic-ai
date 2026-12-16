@@ -2,7 +2,7 @@
 
 **Subtitle:** Building Reliable Agentic AI Systems
 
-This document defines the scope, standards, and operating discipline for the `agentic-ai-reliability-handbook` repository. It exists to protect the repository from two failure modes that are common in engineering-focused public work: scope that grows faster than the work itself, and publication that stalls indefinitely in the name of getting things right. Everything below is written to prevent both.
+This document defines the scope, standards, and operating discipline for the `production-agentic-ai` repository. It exists to protect the repository from two failure modes that are common in engineering-focused public work: scope that grows faster than the work itself, and publication that stalls indefinitely in the name of getting things right. Everything below is written to prevent both.
 
 ---
 
@@ -152,7 +152,7 @@ These topics may appear inside an article only when necessary to explain a speci
 ## Repository Structure
 
 ```
-agentic-ai-reliability-handbook/
+production-agentic-ai/
 
 README.md
 ROADMAP.md

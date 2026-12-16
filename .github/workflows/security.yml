@@ -44,5 +44,5 @@ jobs:
           path: .
           format: spdx-json
           output-file: sbom.spdx.json
-          artifact-name: agentic-ai-reliability-handbook-sbom
+          artifact-name: production-agentic-ai-sbom
           upload-artifact: true
