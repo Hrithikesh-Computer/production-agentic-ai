@@ -60,6 +60,21 @@ def test_source_snapshot_digest_changes_when_a_validation_input_changes(
     assert validation_harness.source_snapshot_sha256() != first_digest
 
 
+def test_source_snapshot_digest_is_line_ending_independent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "input.py"
+    monkeypatch.setattr(validation_harness, "ROOT", tmp_path)
+    monkeypatch.setattr(validation_harness, "VALIDATION_INPUTS", ("input.py",))
+
+    source.write_bytes(b"first\nsecond\n")
+    lf_digest = validation_harness.source_snapshot_sha256()
+
+    source.write_bytes(b"first\r\nsecond\r\n")
+
+    assert validation_harness.source_snapshot_sha256() == lf_digest
+
+
 def test_environment_checker_rejects_stale_source_snapshot(tmp_path: Path) -> None:
     environment = {
         "commit": "0" * 40,

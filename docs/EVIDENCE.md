@@ -9,11 +9,11 @@ non-production systems. Higher levels are not claimed here.
 |---|---|---:|---|
 | The repository contains bounded local response-delivery, authority, stream-decoding, and CRM approval/audit evidence slices, not a deployed end-to-end agent. | [implementation boundary](../README.md#evidence-snapshot), [existing evidence map](../EVIDENCE.md), [CI workflow](../.github/workflows/ci.yml) | L2 | 2026-12-16; scope and evidence links reviewed |
 | The CRM approval/audit variants exercise local recovery and fault cases, while downstream writer integrity, distributed coordination, and external integrations remain unverified. | [CRM evidence map](../EVIDENCE.md#crm-approvalaudit-repair-verification-2026-10-09), [CRM tests](../prototypes/crm_operational_copilot/), [CI evidence checks](../.github/workflows/ci.yml) | L2 | 2026-12-16; claims and limits reviewed |
-| CI runs tests, coverage gates, dependency audit, Markdown-link checks, and type checks. | [CI workflow](../.github/workflows/ci.yml), [development lock](../requirements-dev.lock) | L2 | 2026-12-16; workflow configuration reviewed |
+| CI runs tests, coverage gates, a Python 3.14 dependency audit, Markdown-link checks, and type checks. | [CI workflow](../.github/workflows/ci.yml), [development lock](../requirements-dev.lock) | L2 | 2026-12-17; workflow configuration reviewed |
 | The main CRM diagram marks user, model, tool-result, and third-party data as untrusted and distinguishes the proposed architecture from separate local evidence slices. | [architecture source](architecture.mmd), [README architecture](../README.md#architecture), [repository threat model](threat-model.md) | L0 | 2026-12-16; conceptual design, not an implemented service |
 | The README states the proposed CRM design and its implementation boundary. | [scope and limitations](../README.md#scope-and-limitations), [CRM tests](../prototypes/crm_operational_copilot/), [fault-injection evidence](../EVIDENCE.md) | L2 | 2026-12-16; local evidence paths reviewed; design actions remain proposals |
 | Canonical ADRs record response-delivery, approval, context-lifecycle, envelope, and process-local-state decisions with alternatives and explicit limits. | [ADR index](../architecture/02-decisions/README.md), [README architecture](../README.md#architecture) | L0 | 2026-12-16; decisions are proposals/local references, not deployment proof |
-| The local test suite, Ruff, mypy, and `pip-audit` pass against the current development lock; three previously vulnerable dependency pins were upgraded. | [CI workflow](../.github/workflows/ci.yml), [security workflow](../.github/workflows/security.yml), [development lock](../requirements-dev.lock) | L2 | 2026-12-16; 311 passed, 8 xfailed, Ruff/mypy/audit passed |
+| The Python 3.14 development environment passes `pip-audit`. Python 3.10 still resolves `filelock==4.1.0` through the development-only `cachecontrol` dependency because fixed `filelock` releases require Python 3.11 or newer; the project has no runtime dependencies. | [CI workflow](../.github/workflows/ci.yml), [development lock](../requirements-dev.lock), [project metadata](../pyproject.toml) | L2 | 2026-12-17; audit scoped to Python 3.14, Python 3.10 limitation documented |
 | The security workflow configures Gitleaks, CodeQL, and SPDX SBOM generation with pinned actions. | [security workflow](../.github/workflows/security.yml) | L1 | 2026-12-16; configuration reviewed, remote execution not verified |
 | The offline CRM contract eval is reproducible and compares 17 regenerated scenario outputs with committed evidence artifacts, including a source snapshot. | [evaluation report](evaluations.md), [check script](../scripts/check_crm_validation_evidence.py), [committed artifacts](../artifacts/crm-validation/) | L2 | 2026-12-16; 17/17 regenerated scenarios passed |
 | The offline response-filter demo and human-review CRM approval simulation provide deterministic local demonstrations; no model provider or live CRM is connected. | [Makefile](../Makefile), [response demo](../04-reference-implementation/adaptive-response-filter/demo.py), [approval workflow](../prototypes/crm_operational_copilot/approval_workflow.py), [observability boundary](observability.md) | L2 | 2026-12-16; demo and 311-test suite passed locally |
@@ -29,8 +29,8 @@ production availability, or customer outcomes.
 <!-- evidence-status:start -->
 | Check | Result | Last verified |
 |---|---|---|
-| Tests | 311 passed, 8 xfailed, 111 warnings in 61.25s (0:01:01) | 2026-12-16 |
-| Coverage | 90.17% statement coverage | 2026-12-16 |
-| Ruff | PASS | 2026-12-16 |
-| Dependency audit | PASS | 2026-12-16 |
+| Tests | 315 passed, 8 xfailed, 111 warnings in 59.14s | 2026-12-17 |
+| Coverage | 79.28% statement coverage | 2026-12-17 |
+| Ruff | PASS | 2026-12-17 |
+| Dependency audit | PASS (Python 3.14) | 2026-12-17 |
 <!-- evidence-status:end -->
