@@ -21,6 +21,34 @@ def tracked_markdown(root: Path) -> list[Path]:
     return [root / name for name in result.stdout.splitlines()]
 
 
+def git_visible_paths(root: Path) -> set[Path]:
+    result = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    return {Path(name) for name in result.stdout.split("\0") if name}
+
+
+def link_target_is_available(
+    root: Path, target: Path, visible_paths: set[Path]
+) -> bool:
+    if not target.exists():
+        return False
+    try:
+        relative_target = target.relative_to(root)
+    except ValueError:
+        return False
+    if relative_target in visible_paths:
+        return True
+    return target.is_dir() and any(
+        relative_target in path.parents for path in visible_paths
+    )
+
+
 def markdown_links(content: str) -> list[str]:
     content = re.sub(r"```.*?```", "", content, flags=re.DOTALL)
     content = re.sub(r"`[^`\n]*`", "", content)
@@ -31,6 +59,7 @@ def main() -> int:
     root = Path(__file__).resolve().parents[1]
     problems: list[str] = []
     checked = 0
+    visible_paths = git_visible_paths(root)
 
     for document in tracked_markdown(root):
         if not document.is_file():
@@ -43,14 +72,13 @@ def main() -> int:
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
             target = (document.parent / unquote(parsed.path)).resolve()
-            if not target.exists():
+            if not link_target_is_available(root, target, visible_paths):
                 relative_document = document.relative_to(root)
                 problems.append(f"{relative_document}: {destination}")
 
     if problems:
         print(
-            f"Found {len(problems)} broken relative Markdown links "
-            f"in {checked} files:"
+            f"Found {len(problems)} broken relative Markdown links in {checked} files:"
         )
         print("\n".join(problems))
         return 1

@@ -109,6 +109,10 @@ archive/review-artifacts-2026/*
 !archive/review-artifacts-2026/META-SELF-CRITIQUE.md
 !archive/review-artifacts-2026/REVIEW-A-verify.md
 !archive/review-artifacts-2026/REVIEW-B-invariants.md
+!archive/design-sketches-2026/
+archive/design-sketches-2026/*
+!archive/design-sketches-2026/04-fintech-governance-risk-agentic-platform.md
+!archive/design-sketches-2026/09-crm-operational-copilot-salesforce-agentforce-poc.md
 docs/
 !docs/
 docs/*
@@ -128,4 +132,8 @@ docs/*
 !docs/NON-PRODUCTION-INTEGRATION-PLAN-OUTBOX.md
 !docs/reading-guide.md
 !docs/TOPOLOGY-GENERALIZATION-NOTE.md
+!docs/engineering-principles.md
+!docs/D10-SCOPE-NOTE.md
+!docs/LANGUAGE-CONTRACT-2026-10-09.md
+!docs/PRINCIPLES.md
 !docs/coverage.json

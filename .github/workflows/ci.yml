@@ -28,6 +28,24 @@ jobs:
       - name: Lint with Ruff
         run: python -m ruff check .
 
+      - name: Check Markdown links
+        run: python scripts/check_markdown_links.py
+
+      - name: Check response-delivery evidence figures
+        run: python scripts/check_response_delivery_evidence.py
+
+      - name: Check CRM validation evidence
+        run: python scripts/check_crm_validation_evidence.py
+
+      - name: Check fault-injection audit evidence
+        run: python scripts/check_fault_injection_approval_audit.py
+
+      - name: Check CRM variant evidence
+        run: python scripts/check_crm_variants.py
+
+      - name: Audit locked dependencies
+        run: python -m pip_audit
+
       - name: Run tests with protocol coverage gate
         run: >-
           python -m pytest -q
@@ -44,27 +62,6 @@ jobs:
       - name: Check per-file protocol coverage
         run: python scripts/check_coverage_per_file.py docs/coverage.json
 
-      - name: Run mutation checks
-        run: python scripts/mutation_check.py
-
-      - name: Audit locked dependencies
-        run: python -m pip_audit
-
-      - name: Check Markdown links
-        run: python scripts/check_markdown_links.py
-
-      - name: Check response-delivery evidence figures
-        run: python scripts/check_response_delivery_evidence.py
-
-      - name: Check CRM validation evidence
-        run: python scripts/check_crm_validation_evidence.py
-
-      - name: Check fault-injection audit evidence
-        run: python scripts/check_fault_injection_approval_audit.py
-
-      - name: Check CRM variant evidence
-        run: python scripts/check_crm_variants.py
-
       - name: Type check with mypy
         env:
           MYPYPATH: 04-reference-implementation:prototypes/crm_operational_copilot
@@ -79,3 +76,7 @@ jobs:
 
       - name: Execute Reference Demo
         run: python 04-reference-implementation/adaptive-response-filter/demo.py
+
+      - name: Run mutation checks
+        if: matrix.python-version == '3.14'
+        run: python scripts/mutation_check.py
