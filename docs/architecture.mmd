@@ -1,0 +1,51 @@
+flowchart LR
+    subgraph people["Employee and reviewer trust boundary"]
+        employee["Employee"]
+        reviewer["Authorized human reviewer"]
+    end
+    subgraph app["Proposed CRM copilot application boundary"]
+        orchestrator["Agent orchestration"]
+        policy["Identity-bound read policy"]
+        read["Read connector"]
+        context["Authorized task-scoped context"]
+        proposal["Structured action proposal"]
+        approval["Approval workflow"]
+        recheck["Authority and current-state recheck"]
+        write["Controlled write connector"]
+        audit["Correlated decision and outcome events"]
+        employee --> orchestrator
+        orchestrator --> policy
+        policy --> read
+        read --> context
+        context --> orchestrator
+        orchestrator --> proposal
+        proposal --> reviewer
+        reviewer --> approval
+        approval --> recheck
+        recheck --> write
+        policy --> audit
+        approval --> audit
+        recheck --> audit
+        write --> audit
+    end
+    subgraph external["Customer and provider trust boundaries"]
+        identity["Enterprise identity provider"]
+        crm["Customer CRM"]
+        model["Model provider"]
+        auditstore["Customer-controlled audit service"]
+    end
+    identity --> policy
+    read --> crm
+    orchestrator --> model
+    model --> orchestrator
+    write --> crm
+    audit --> auditstore
+    subgraph local["Separate local evidence slices"]
+        filter["Adaptive response-filter reference"]
+        authority["Bounded authority evaluator"]
+        sqlite["SQLite CRM validation baseline"]
+        tests["Local tests and evidence"]
+        filter --> tests
+        authority --> tests
+        sqlite --> tests
+    end
