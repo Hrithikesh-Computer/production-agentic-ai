@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Architecture, security, evaluation, observability, reliability, and
+  engineering-principles documentation now links claims to the local evidence
+  boundary.
 - Receiver outcome events use a fixed vocabulary and contain no payloads, IDs,
   keys, tags, limits, or callback text.
 - Receiver outcome sink failures are now discarded without changing protocol

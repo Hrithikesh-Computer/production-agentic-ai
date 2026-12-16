@@ -56,9 +56,9 @@ Added [test_crm_decision_contracts.py](../../tests/test_crm_decision_contracts.p
 
 ```text
 ============================= test session starts =============================
-platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\HP\Documents\GitHub\production-agentic-ai\.venv\Scripts\python.exe
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- <python executable>
 cachedir: .pytest_cache
-rootdir: C:\Users\HP\Documents\GitHub\production-agentic-ai
+rootdir: <repository root>
 configfile: pyproject.toml
 plugins: platformdirs-4.12.3, cov-7.1.0
 collected 16 items

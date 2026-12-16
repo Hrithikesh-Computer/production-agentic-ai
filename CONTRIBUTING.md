@@ -127,3 +127,13 @@ Reviews prioritize whether the standard was met over stylistic preference. Two c
 ## Questions
 
 Open an issue. If it's a question about whether something fits the repository's scope, say so explicitly — those get answered quickly, since a clear scope boundary is what keeps this repository useful.
+
+## Engineering principles and releases
+
+Follow [the engineering principles](./docs/engineering-principles.md) and
+existing [roadmap](./ROADMAP.md). Keep article claims aligned with local
+evidence and preserve the repository's scope and privacy boundaries.
+
+Use semantic versions (`MAJOR.MINOR.PATCH`) and matching `vX.Y.Z` Git tags for
+releases. Update [CHANGELOG.md](./CHANGELOG.md) from verified changes, and tag
+only a reviewed, clean commit. A review tag is not a semantic-version release.

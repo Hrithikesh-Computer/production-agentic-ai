@@ -193,8 +193,8 @@ No deployment-verified tier applies. The D11 witness was first run unmarked and 
 ### Commands Run This Turn
 
 ```text
-& 'C:\Users\HP\Documents\GitHub\production-agentic-ai\.venv\Scripts\python.exe' -m pytest -v tests/test_audit_temporal_ordering.py
-& 'C:\Users\HP\Documents\GitHub\production-agentic-ai\.venv\Scripts\python.exe' -m pytest -v tests/test_audit_temporal_ordering.py
+python -m pytest -v tests/test_audit_temporal_ordering.py
+python -m pytest -v tests/test_audit_temporal_ordering.py
 ```
 
 The first command ran before the strict xfail marker; the second ran after. No production/runtime source was changed. Only the seven requested files were created in this turn.

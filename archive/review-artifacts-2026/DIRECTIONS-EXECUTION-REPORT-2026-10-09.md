@@ -53,7 +53,7 @@ summary[current]: fail_open=2 fail_closed=2 fail_silent=1
 summary[fixed]: fail_open=0 fail_closed=4 fail_silent=1
 campaign_id=durability-20261009-01
 appended_rows=10
-csv_path=C:\Users\HP\Documents\GitHub\production-agentic-ai\artifacts\fault-injection-approval-audit.csv
+csv_path=artifacts/fault-injection-approval-audit.csv
 RUN_RC=0
 ```
 

@@ -24,6 +24,77 @@ The implemented slices include a local authenticated-envelope/reassembly protoco
 
 The active runtime and dependency boundary is documented once in [ROADMAP.md](./ROADMAP.md#systemic-dependencies--future-research-context) and [04-reference-implementation/README.md](./04-reference-implementation/README.md).
 
+## Architecture
+
+The CRM diagram is a proposed target: employee identity, CRM authorization, model access, approval, and audit all cross explicit trust boundaries. It is not a map of deployed services. The repository separately contains local response-filter, authority-evaluator, and CRM approval/audit validation slices; they do not form a deployed end-to-end agent.
+
+Source: [`docs/architecture.mmd`](docs/architecture.mmd). See the [proposed solution overview](./architecture/00-solution-overview.md), [container view](./architecture/01-context-and-containers.md), [threat model](./architecture/04-threat-model.md), and [ADR catalog](./docs/adr/README.md).
+
+```mermaid
+flowchart LR
+    subgraph people["Employee and reviewer trust boundary"]
+        employee["Employee"]
+        reviewer["Authorized human reviewer"]
+    end
+    subgraph app["Proposed CRM copilot application boundary"]
+        orchestrator["Agent orchestration"]
+        policy["Identity-bound read policy"]
+        read["Read connector"]
+        context["Authorized task-scoped context"]
+        proposal["Structured action proposal"]
+        approval["Approval workflow"]
+        recheck["Authority and current-state recheck"]
+        write["Controlled write connector"]
+        audit["Correlated decision and outcome events"]
+        employee --> orchestrator
+        orchestrator --> policy
+        policy --> read
+        read --> context
+        context --> orchestrator
+        orchestrator --> proposal
+        proposal --> reviewer
+        reviewer --> approval
+        approval --> recheck
+        recheck --> write
+        policy --> audit
+        approval --> audit
+        recheck --> audit
+        write --> audit
+    end
+    subgraph external["Customer and provider trust boundaries"]
+        identity["Enterprise identity provider"]
+        crm["Customer CRM"]
+        model["Model provider"]
+        auditstore["Customer-controlled audit service"]
+    end
+    identity --> policy
+    read --> crm
+    orchestrator --> model
+    model --> orchestrator
+    write --> crm
+    audit --> auditstore
+    subgraph local["Separate local evidence slices"]
+        filter["Adaptive response-filter reference"]
+        authority["Bounded authority evaluator"]
+        sqlite["SQLite CRM validation baseline"]
+        tests["Local tests and evidence"]
+        filter --> tests
+        authority --> tests
+        sqlite --> tests
+    end
+```
+
+## Limitations and Non-Goals
+
+- The repository is a research handbook with narrow local reference slices, not a production agent platform or live CRM integration.
+- The CRM architecture is proposed. Real identity, CRM, model-provider, approval, and audit integrations are not present or customer-validated.
+- Local tests and SQLite contention experiments do not establish distributed consistency, production availability, tamper-resistant audit, or operational recovery.
+- No production deployment, customer outcome, or L3+ environment validation is claimed; maturity applies to individual evidence slices only.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting, [the repository threat model](docs/threat-model.md) for implemented local controls and gaps, and the [proposed CRM STRIDE model](architecture/04-threat-model.md) for discovery risks that are not claims about implemented services.
+
 ## Research Trail and Evidence Levels
 
 Each investigation should connect the engineering question to its architecture, decision, executable slice, tests or benchmark, evidence record, known limits, and next validation. These levels describe the strongest evidence currently present for a specific slice; they do not rate production readiness.
@@ -87,6 +158,8 @@ For deeper discovery, see the [NFR and sizing worksheet](./architecture/05-nfr-a
 - [README.md](./README.md) — short overview and entry point
 - [ROADMAP.md](./ROADMAP.md) — repository scope, standards, and publishing approach
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — contribution process
+- [docs/engineering-principles.md](./docs/engineering-principles.md) — evidence and review principles
+- [CHANGELOG.md](./CHANGELOG.md) — unreleased changes
 - [03-production-lessons/](./03-production-lessons/) — production investigations and engineering case studies
 - [04-reference-implementation/](./04-reference-implementation/) — code that supports the articles
 - [benchmarks/](./benchmarks/) — bounded local experiments and their evidence limits
@@ -97,17 +170,22 @@ For deeper discovery, see the [NFR and sizing worksheet](./architecture/05-nfr-a
 - [tests/](./tests/) — protocol, authority, and CRM contract tests
 - [archive/](./archive/) — historical design sketches, internal evaluations, and review artifacts
 
+## Modern Engineering Evidence
+
+- [CRM workflow evaluation](docs/evaluations.md) reports deterministic local contract scenarios, not LLM quality.
+- [Observability](docs/observability.md) describes local metrics, fixed-cardinality outcomes, and the absence of production tracing.
+- [Reliability](docs/reliability.md) links tested human approval, replay protection, recovery, and explicit runtime gaps.
+- Use `make setup`, `make test`, `make lint`, `make audit`, or `make eval`. Setup uses the hash-locked development requirements.
+
 ## Quick Start
 
 ```bash
-# Install development dependencies
-python -m pip install -e ".[dev]"
-
-# Run tests (pytest testpaths are configured in pyproject.toml)
-python -m pytest -q
-
-# Run lint
-python -m ruff check .
+# Requires GNU Make and uv; creates a local .venv from requirements-dev.lock.
+make setup
+make test
+make lint
+make audit
+make eval
 
 # Run type checks
 python -m mypy 04-reference-implementation/adaptive-response-filter 04-reference-implementation/authority_policy.py tests/test_authority_policy.py
@@ -253,6 +331,25 @@ Examples from this repo:
 - The CRM prototype under [prototypes/crm_operational_copilot](./prototypes/crm_operational_copilot) is documented as a local mock and is not treated as a live CRM system or deployment path.
 
 Following this rule keeps the articles, architecture notes, and Python implementation in the same evidence boundary instead of letting the narrative drift ahead of the checked-in code.
+
+## Lessons Learned / Trade-offs
+
+- Architecture narratives are useful only when readers can distinguish
+  proposed components from the bounded code that exists locally.
+- A local contract suite can verify a narrow control without proving
+  end-to-end agent quality, deployment readiness, or provider behavior.
+- Evidence depth is more valuable than coverage breadth here; the repository
+  defers topics that do not strengthen its Agentic AI engineering scope.
+
+See [Engineering Principles](./docs/engineering-principles.md) for review and
+release standards, the existing [ROADMAP.md](./ROADMAP.md) for milestones, and
+[CHANGELOG.md](./CHANGELOG.md) for unreleased changes.
+
+## Related Projects
+
+- [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) documents a separate Pólya-based approach to structured algorithm problem solving.
+- [median-two-sorted-arrays-polya](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya) is a focused study of algorithm contracts, invariants, and reference testing.
+- **llm-api-resilience** is a separate local proof of concept for LLM API boundaries; it is not a runtime dependency and has no public repository link yet.
 
 ## License
 
