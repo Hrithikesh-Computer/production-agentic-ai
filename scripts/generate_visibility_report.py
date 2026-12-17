@@ -6,8 +6,6 @@ It reports repository activity and creates an approval checklist for human revie
 """
 
 from __future__ import annotations
-
-import os
 import subprocess
 from datetime import datetime
 from pathlib import Path
