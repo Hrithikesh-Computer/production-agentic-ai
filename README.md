@@ -99,14 +99,6 @@ for details and current local verification.
 - **L4 — Operational:** deployed with telemetry, failure handling, and named operational ownership.
 - **L5 — Production validated:** evidence from an actual production or customer setting, with scope and conditions recorded.
 
-| Slice | Evidence present | Boundary |
-|---|---|---|
-| Response delivery | Local envelope/reassembly code, tests, demo, and synthetic browser experiments ([implementation](04-reference-implementation/adaptive-response-filter/), [benchmark evidence](benchmarks/response-delivery/browser-matrix-evidence.md)) | Synthetic and runtime-dependent; no production-network or customer measurements. |
-| Authority policy | Deterministic bounded evaluator and local tests ([code](04-reference-implementation/authority_policy.py), [tests](tests/test_authority_policy.py)) | Does not establish authenticated identity or semantic alignment. |
-| NDJSON decoding | Incremental decoder and malformed/size/failure-guard tests ([code](04-reference-implementation/ndjson_stream.py), [tests](tests/test_ndjson_stream.py)) | A local parser slice, not a deployed transport or client integration. |
-| CRM approval and audit | In-memory workflow plus a separate SQLite validation baseline and comparison variants, contract tests, and evidence checks ([prototype](prototypes/crm_operational_copilot/), [evidence](EVIDENCE.md)) | No live CRM, identity provider, model runtime, distributed coordination, or production audit guarantee. |
-| Context lifecycle | Research hypothesis and explicit deferral ([research note](02-context-and-memory/01-beyond-token-windows.md), [decision](docs/CONTEXT-LIFECYCLE-DECISION.md)) | No local context-lifecycle implementation or benchmark. |
-
 ### Decision Records
 
 No current investigation demonstrates L3 or higher environment validation. The
@@ -135,15 +127,6 @@ For focused CRM checks, use `python -m pytest -q prototypes/crm_operational_copi
 - [Architecture and decisions](architecture/README.md) — proposed CRM design and its alternatives.
 - [Evidence ledger](docs/EVIDENCE.md) and [evidence record](EVIDENCE.md) — claims, verification, and explicit limits.
 - [Engineering principles](docs/engineering-principles.md), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md).
-- [Benchmarks](benchmarks/README.md) — bounded local measurements and their limitations.
-
-### Further Reading
-
-- [Roadmap](ROADMAP.md) and [repository map](REPO-MAP.md) — current scope and directory inventory.
-- [Architecture and decisions](architecture/README.md) — proposed CRM design and its alternatives.
-- [Evidence ledger](docs/EVIDENCE.md) and [evidence record](EVIDENCE.md) — claims, verification, and explicit limits.
-- [Capability traceability](docs/EVIDENCE.md#capability-traceability) — problem, decision, implementation, tests, limitations, and open questions.
-- [Engineering principles](ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md).
 - [Benchmarks](benchmarks/README.md) — bounded local measurements and their limitations.
 
 ## Research Trail and Evidence Levels
