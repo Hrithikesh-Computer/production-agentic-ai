@@ -96,7 +96,7 @@ class CRMExecutionService:
             reviewer_id, approval.reviewer_tenant, reviewer_scope, at=at
         )
         if not requester_identity.allowed or not reviewer_identity.allowed:
-            reason = (
+            reason: InvalidationReason = (
                 "revoked"
                 if "revoked" in {requester_identity.reason, reviewer_identity.reason}
                 else "scope"
@@ -129,7 +129,7 @@ class CRMExecutionService:
             reviewer_id, approval.reviewer_tenant, reviewer_scope, at=at
         )
         if not requester_identity.allowed or not reviewer_identity.allowed:
-            reason: InvalidationReason = (
+            reason = (
                 "revoked"
                 if "revoked" in {requester_identity.reason, reviewer_identity.reason}
                 else "scope"
