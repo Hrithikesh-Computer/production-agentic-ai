@@ -1,0 +1,64 @@
+name: Weekly Research Visibility Review
+
+on:
+  schedule:
+    # 10:07 AM Asia/Kolkata every Monday (04:37 UTC).
+    # Avoid the top of the hour, when scheduled runs are more likely to be delayed.
+    - cron: "37 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-research-visibility
+  cancel-in-progress: false
+
+jobs:
+  prepare-review:
+    name: Prepare research visibility review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Kolkata
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate weekly evidence-based review packet
+        run: python3 scripts/generate_visibility_report.py
+
+      - name: Upload review packet
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-research-visibility-review
+          path: weekly-visibility-review.md
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Create one approval issue for this review date
+        shell: bash
+        run: |
+          set -euo pipefail
+          review_date="$(date +%F)"
+          title="Weekly research visibility review — ${review_date}"
+
+          existing_count="$(gh issue list \
+            --state all \
+            --search "\"Weekly research visibility review — ${review_date}\" in:title" \
+            --json number \
+            --jq 'length')"
+
+          if [[ "$existing_count" -gt 0 ]]; then
+            echo "A review issue already exists for ${review_date}; not creating a duplicate."
+            exit 0
+          fi
+
+          gh issue create \
+            --title "$title" \
+            --body-file weekly-visibility-review.md
