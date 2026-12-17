@@ -123,14 +123,6 @@ class ApprovalsStore:
             self.connection.execute(
                 "ALTER TABLE approvals ADD COLUMN reviewed_at INTEGER NULL"
             )
-        if "requester_tenant" not in columns:
-            self.connection.execute(
-                "ALTER TABLE approvals ADD COLUMN requester_tenant TEXT NULL"
-            )
-        if "reviewer_tenant" not in columns:
-            self.connection.execute(
-                "ALTER TABLE approvals ADD COLUMN reviewer_tenant TEXT NULL"
-            )
         self.connection.commit()
 
     def close(self) -> None:

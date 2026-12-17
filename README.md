@@ -105,7 +105,7 @@ for details and current local verification.
 | Authority policy | Deterministic bounded evaluator and local tests ([code](04-reference-implementation/authority_policy.py), [tests](tests/test_authority_policy.py)) | Does not establish authenticated identity or semantic alignment. |
 | NDJSON decoding | Incremental decoder and malformed/size/failure-guard tests ([code](04-reference-implementation/ndjson_stream.py), [tests](tests/test_ndjson_stream.py)) | A local parser slice, not a deployed transport or client integration. |
 | CRM approval and audit | In-memory workflow plus a separate SQLite validation baseline and comparison variants, contract tests, and evidence checks ([prototype](prototypes/crm_operational_copilot/), [evidence](EVIDENCE.md)) | No live CRM, identity provider, model runtime, distributed coordination, or production audit guarantee. |
-| Context lifecycle | Research hypothesis and explicit deferral ([research note](02-context-and-memory/01-beyond-token-windows.md), [decision](CONTEXT-LIFECYCLE-DECISION.md)) | No local context-lifecycle implementation or benchmark. |
+| Context lifecycle | Research hypothesis and explicit deferral ([research note](02-context-and-memory/01-beyond-token-windows.md), [decision](docs/CONTEXT-LIFECYCLE-DECISION.md)) | No local context-lifecycle implementation or benchmark. |
 
 ### Decision Records
 
