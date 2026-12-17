@@ -16,9 +16,10 @@ non-production systems. Higher levels are not claimed here.
 | The README defines evidence levels and states that no current investigation demonstrates L3 or higher environment validation. | [evidence levels](../README.md#evidence-levels), [evidence map](../REPO-MAP.md), [CRM tests](../prototypes/crm_operational_copilot/) | L2 | 2026-12-17; local evidence paths reviewed |
 | Canonical ADRs record response-delivery, approval, context-lifecycle, envelope, and process-local-state decisions with alternatives and explicit limits. | [ADR index](../architecture/02-decisions/README.md), [README architecture](../README.md#architecture) | L0 | 2026-12-16; decisions are proposals/local references, not deployment proof |
 | The Python 3.14 development environment passes `pip-audit`; the project declares no runtime dependencies and supports Python 3.11 or newer. | [CI workflow](../.github/workflows/ci.yml), [development lock](../requirements-dev.lock), [project metadata](../pyproject.toml) | L2 | 2026-12-17; audit scoped to Python 3.14 |
+| CI run #72 and #73 have recorded failures in the Python 3.14 mutation-check step after all preceding 3.14 checks passed. The separate 3.11, 3.12, 3.13, and 3.15 jobs pass; this is not treated as a green matrix. | [CI run #72](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/runs/50051041450), [CI run #73](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/runs/50054484798), [mutation runner](../scripts/mutation_check.py) | L2 | 2026-12-17; hosted run status and local reproduction being recorded |
 | The security workflow configures Gitleaks, CodeQL, and SPDX SBOM generation with pinned actions. | [security workflow](../.github/workflows/security.yml) | L1 | 2026-12-16; configuration reviewed, remote execution not verified |
 | The offline CRM contract eval is reproducible and compares 17 regenerated scenario outputs with committed evidence artifacts, including a source snapshot. | [evaluation report](evaluations.md), [check script](../scripts/check_crm_validation_evidence.py), [committed artifacts](../artifacts/crm-validation/) | L2 | 2026-12-17; 17/17 regenerated scenarios passed after the contract wording update |
-| The offline response-filter demo and human-review CRM approval simulation provide deterministic local demonstrations; no model provider or live CRM is connected. | [Makefile](../Makefile), [response demo](../04-reference-implementation/adaptive-response-filter/demo.py), [approval workflow](../prototypes/crm_operational_copilot/approval_workflow.py), [observability boundary](observability.md) | L2 | 2026-12-17; 347 passed, 1 xfailed, 0 warnings |
+| The offline response-filter demo and human-review CRM approval simulation provide deterministic local demonstrations; no model provider or live CRM is connected. | [Makefile](../Makefile), [response demo](../04-reference-implementation/adaptive-response-filter/demo.py), [approval workflow](../prototypes/crm_operational_copilot/approval_workflow.py), [observability boundary](observability.md) | L2 | 2026-12-17; 352 passed, 1 xfailed in the latest full-suite rerun |
 | The repository defines Agentic AI-specific decision, review, test, and trade-off principles plus PR/issue evidence and risk checklists and a bounded onboarding path. | [roadmap](../ROADMAP.md), [contributing](../CONTRIBUTING.md), [PR template](../.github/PULL_REQUEST_TEMPLATE.md), [issue templates](../.github/ISSUE_TEMPLATE/) | L1 | 2026-12-16; artifacts reviewed locally |
 | Related-project navigation links the reasoning and contract repositories and preserves the explicit boundary that the public LLM POC is not integrated with this repository. | [Related Projects](../README.md#related-projects) | L1 | 2026-12-16; README links and repository boundaries reviewed |
 
@@ -56,8 +57,8 @@ production availability, or customer outcomes.
 <!-- evidence-status:start -->
 | Check | Result | Last verified |
 |---|---|---|
-| Tests | 347 passed, 1 xfailed in 60.14s (0:01:00) | 2026-12-17 |
-| Coverage | 80.32% statement coverage | 2026-12-17 |
+| Tests | 352 passed, 1 xfailed in 57.19s | 2026-12-17 |
+| Coverage | 80.32% statement coverage from the 347-test historical run; separate scope and run | 2026-12-17 |
 | Ruff | PASS | 2026-12-17 |
 | Dependency audit | PASS (Python 3.14) | 2026-12-17 |
 <!-- evidence-status:end -->
@@ -71,6 +72,15 @@ The test setup helpers now register store cleanup in
 [test_execution_service.py](../prototypes/crm_operational_copilot/test_execution_service.py)
 and [test_crm_validation_scenarios.py](../tests/test_crm_validation_scenarios.py).
 The final warning-as-error run reported zero warnings.
+
+### Mutation-check finding
+
+The local mutation reproduction found one surviving authority mutant:
+removing the positive-TTL guard could still produce a `ValueError` from the
+`Ticket` constructor, so the original test only asserted an exception and did
+not distinguish the invalid-TTL contract. The test now asserts the exact
+`"ttl must be positive"` error, preserving a separate API-level guard. This is
+a test-quality gap, not evidence of a runtime or coverage failure.
 
 Command:
 `python -m pytest -q -W error --cov=envelope --cov=reassembler --cov=ndjson_stream --cov-branch --cov-report=term-missing --cov-fail-under=90`

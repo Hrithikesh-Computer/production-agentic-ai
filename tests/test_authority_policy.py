@@ -608,7 +608,7 @@ def test_session_individual_denial_takes_precedence() -> None:
 
 
 def test_ticket_ttl_must_be_positive() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="ttl must be positive"):
         issue_ticket(
             grant=_grant(),
             principal="agent-1",
