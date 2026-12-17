@@ -41,6 +41,34 @@ The educational wire contract is intentionally narrow. It is designed to make pr
 
 Those choices are deliberate and should be treated as part of the teaching model, not as a gap in the implementation of an unbuilt system.
 
+## Delivery lifecycle and progressive rendering
+
+The local lifecycle starts with an already-built Python response; no agent logic
+is connected to this filter. `filter_response()` serializes the whole response
+and constructs all envelopes before yielding the first mapping. The receiver
+returns no partial response: `Reassembler.add_chunk()` returns `None` until all
+declared chunks have been accepted, then returns the reconstructed bytes.
+Therefore the envelope reference divides a complete payload into pieces; it
+does not itself provide progressive rendering.
+
+The separate browser benchmark demonstrates progressive display for synthetic,
+ordered NDJSON records. It does not use this envelope protocol or a CRM client.
+No browser-side envelope reconstruction or progressive UI is included.
+
+The public helper paths also have different full-mode shapes:
+`AdaptiveResponseFilter.build()` returns the original string with no chunks
+below its threshold, while `filter_response()` emits one authenticated envelope
+even below threshold. Neither path is a drop-in HTTP endpoint or a compatibility
+adapter for an existing plain-JSON API.
+
+Chunked top-level JSON objects are reconstructed by parsing and re-serializing
+their fields, so JSON meaning is preserved but original whitespace/byte
+formatting is not. Non-object JSON and ambiguous duplicate-key JSON use
+byte-concatenation chunks; UTF-8 code points are not split. The producer rejects
+messages beyond the receiver's total payload and chunk-count limits. The
+authenticated whole-response digest is bound across chunks but is not
+recomputed by the receiver after reconstruction.
+
 ## How to run
 
 From the repository root:

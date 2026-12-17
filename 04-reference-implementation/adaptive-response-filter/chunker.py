@@ -17,45 +17,91 @@ class UnsplittableValueError(ValueError):
     """Raised when a semantic JSON value cannot fit within the chunk cap."""
 
 
-def is_json_object(payload: bytes) -> bool:
-    """Return whether UTF-8 payload is a JSON object, not another JSON type."""
+class DuplicateObjectKeyError(ValueError):
+    """Raised when a JSON object contains a repeated key."""
+
+
+class ChunkCountLimitError(ValueError):
+    """Raised when splitting would exceed the protocol chunk-count limit."""
+
+
+def _object_from_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise DuplicateObjectKeyError(f"duplicate JSON object key: {key!r}")
+        result[key] = value
+    return result
+
+
+def parse_json_object(payload: bytes) -> dict[str, object] | None:
+    """Parse a JSON object with unique names, or return None for other input."""
     try:
-        return isinstance(json.loads(payload), dict)
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return False
+        parsed = json.loads(payload, object_pairs_hook=_object_from_pairs)
+    except (DuplicateObjectKeyError, json.JSONDecodeError, UnicodeDecodeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
-def semantic_split(payload: bytes, max_chunk_bytes: int) -> list[bytes]:
+def is_json_object(payload: bytes) -> bool:
+    """Return whether UTF-8 payload is an unambiguous JSON object."""
+    return parse_json_object(payload) is not None
+
+
+def semantic_split(
+    payload: bytes,
+    max_chunk_bytes: int,
+    *,
+    max_chunks: int | None = None,
+) -> list[bytes]:
     if isinstance(max_chunk_bytes, bool) or not isinstance(max_chunk_bytes, int):
         raise TypeError("max_chunk_bytes must be an integer")
     if max_chunk_bytes <= 0:
         raise ValueError("max_chunk_bytes must be positive")
+    if max_chunks is not None:
+        if isinstance(max_chunks, bool) or not isinstance(max_chunks, int):
+            raise TypeError("max_chunks must be an integer")
+        if max_chunks <= 0:
+            raise ValueError("max_chunks must be positive")
 
     try:
-        parsed = json.loads(payload)
+        parsed = json.loads(payload, object_pairs_hook=_object_from_pairs)
+    except DuplicateObjectKeyError:
+        return _fixed_size_split(payload, max_chunk_bytes, max_chunks)
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return _fixed_size_split(payload, max_chunk_bytes)
+        return _fixed_size_split(payload, max_chunk_bytes, max_chunks)
 
     if isinstance(parsed, dict):
         json_boundary_error = None
         try:
-            chunks = _split_by_top_level_keys(parsed, max_chunk_bytes)
+            chunks = _split_by_top_level_keys(parsed, max_chunk_bytes, max_chunks)
         except UnsplittableValueError as error:
             json_boundary_error = error
             chunks = []
         if chunks:
             return chunks
 
-        tool_chunks = _split_by_tool_boundaries(parsed, max_chunk_bytes)
+        tool_chunks = _split_by_tool_boundaries(parsed, max_chunk_bytes, max_chunks)
         if tool_chunks:
             return tool_chunks
         if json_boundary_error is not None:
             raise json_boundary_error
 
-    return _fixed_size_split(payload, max_chunk_bytes)
+    return _fixed_size_split(payload, max_chunk_bytes, max_chunks)
 
 
-def _split_by_top_level_keys(obj: dict, max_chunk_bytes: int) -> list[bytes]:
+def _check_chunk_count(chunks: list[bytes], max_chunks: int | None) -> None:
+    if max_chunks is not None and len(chunks) > max_chunks:
+        raise ChunkCountLimitError(
+            f"total_chunks exceeds protocol maximum of {max_chunks}"
+        )
+
+
+def _split_by_top_level_keys(
+    obj: dict,
+    max_chunk_bytes: int,
+    max_chunks: int | None,
+) -> list[bytes]:
     """
     Pack top-level keys into chunks up to max_chunk_bytes, never
     splitting inside a single key's value (a tool result, a citation
@@ -92,6 +138,7 @@ def _split_by_top_level_keys(obj: dict, max_chunk_bytes: int) -> list[bytes]:
                 json.dumps(current, ensure_ascii=False, separators=(",", ":"))
                 .encode("utf-8")
             )
+            _check_chunk_count(chunks, max_chunks)
             current = {}
             current_size = 2
 
@@ -103,6 +150,7 @@ def _split_by_top_level_keys(obj: dict, max_chunk_bytes: int) -> list[bytes]:
             json.dumps(current, ensure_ascii=False, separators=(",", ":"))
             .encode("utf-8")
         )
+        _check_chunk_count(chunks, max_chunks)
 
     return chunks
 
@@ -110,6 +158,7 @@ def _split_by_top_level_keys(obj: dict, max_chunk_bytes: int) -> list[bytes]:
 def _split_by_tool_boundaries(
     obj: dict,
     max_chunk_bytes: int,
+    max_chunks: int | None,
 ) -> list[bytes] | None:
     """Split an oversized tool_calls list only between complete tool records.
 
@@ -158,16 +207,22 @@ def _split_by_tool_boundaries(
     for unit in units:
         if current and len(current) + len(unit) > max_chunk_bytes:
             chunks.append(bytes(current))
+            _check_chunk_count(chunks, max_chunks)
             current.clear()
         current.extend(unit)
     if current:
         chunks.append(bytes(current))
+        _check_chunk_count(chunks, max_chunks)
     if len(chunks) < 2:
         return None
     return chunks
 
 
-def _fixed_size_split(payload: bytes, max_chunk_bytes: int) -> list[bytes]:
+def _fixed_size_split(
+    payload: bytes,
+    max_chunk_bytes: int,
+    max_chunks: int | None = None,
+) -> list[bytes]:
     try:
         text = payload.decode("utf-8")
     except UnicodeDecodeError as error:
@@ -188,6 +243,7 @@ def _fixed_size_split(payload: bytes, max_chunk_bytes: int) -> list[bytes]:
 
         if current_characters and current_size + character_size > max_chunk_bytes:
             chunks.append("".join(current_characters).encode("utf-8"))
+            _check_chunk_count(chunks, max_chunks)
             current_characters = []
             current_size = 0
 
@@ -198,5 +254,6 @@ def _fixed_size_split(payload: bytes, max_chunk_bytes: int) -> list[bytes]:
         chunks.append("".join(current_characters).encode("utf-8"))
     elif not chunks:
         chunks.append(b"")
+    _check_chunk_count(chunks, max_chunks)
 
     return chunks

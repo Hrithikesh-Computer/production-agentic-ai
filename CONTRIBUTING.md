@@ -97,7 +97,7 @@ A PR missing any of these will be sent back with specific feedback rather than m
 
 ## Architecture Decision Records
 
-If your contribution involves a non-obvious engineering decision in the reference implementation, include an ADR alongside it using the template in [`ROADMAP.md`](./ROADMAP.md#architecture-decision-records): Context, Problem, Options Considered, Decision, Trade-offs, Consequences. ADRs live next to the article and implementation they belong to, not in a separate top-level folder.
+If your contribution involves a non-obvious engineering decision, add an ADR using the template in [`ROADMAP.md`](./ROADMAP.md#architecture-decision-records): Context, Problem, Options Considered, Decision, Trade-offs, Consequences. Store canonical ADRs in [`architecture/02-decisions/`](./architecture/02-decisions/) and add or update the index in [`docs/adr/README.md`](./docs/adr/README.md). Link the ADR from the relevant article or implementation.
 
 ---
 
@@ -130,8 +130,8 @@ Open an issue. If it's a question about whether something fits the repository's 
 
 ## Engineering principles and releases
 
-Follow [the engineering principles](./docs/engineering-principles.md) and
-existing [roadmap](./ROADMAP.md). Keep article claims aligned with local
+Follow the [roadmap](./ROADMAP.md) and
+the evidence and scope guidance in this file. Keep article claims aligned with local
 evidence and preserve the repository's scope and privacy boundaries.
 
 Use semantic versions (`MAJOR.MINOR.PATCH`) and matching `vX.Y.Z` Git tags for
@@ -141,7 +141,7 @@ only a reviewed, clean commit. A review tag is not a semantic-version release.
 ## Good first issues
 
 Start with an issue labeled `good-first-issue` that has a bounded documentation,
-test, or local-reference scope. Read `docs/PRINCIPLES.md`, `ROADMAP.md`, and
+test, or local-reference scope. Read `ROADMAP.md` and
 the relevant evidence artifact before proposing a change. The issue should
 identify whether work is conceptual, local, measured, or deployed and name
 the command that verifies it.

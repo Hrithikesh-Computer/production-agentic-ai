@@ -18,17 +18,13 @@ Whenever this roadmap starts expanding in themes, folders, or deliverables, remo
 
 ## The North Star
 
-Become recognized as an engineer who explains, measures, and improves the reliability of production Agentic AI systems.
+Investigate how agentic AI systems behave under architectural constraints and failure, and document reliable choices through bounded implementations and reproducible evidence.
 
-Every article should answer one engineering question. Every implementation should demonstrate one architectural principle. Every benchmark should validate or challenge one engineering assumption.
+Every article should answer an engineering question. Every implementation should make a bounded behavior inspectable. Every benchmark should validate or challenge a stated assumption.
 
-Everything published should strengthen one reputation:
+The work ultimately traces back to one question:
 
-> This engineer understands why LLM systems work in demonstrations but fail in production.
-
-Everything ultimately traces back to one question:
-
-> Why do production Agentic AI systems fail, and how can they be made reliable?
+> How should agentic AI systems be designed and evaluated so their behavior remains reliable under failure?
 
 ---
 
@@ -75,13 +71,11 @@ Protecting scope is more important than expanding coverage. When in doubt, the c
 
 ## Repository Scope
 
-This repository focuses on two and a half themes. Nothing else is added as a standalone category during this iteration of the repository.
-
-The half-theme is deliberate rather than an oversight. Failure modes are treated as a lens applied to the other two themes rather than a third full category, because failure modes documented in isolation — a list of ways agents can go wrong, detached from the architecture that produced them — are far less useful to a reader than the same failures documented as part of the specific design decision that caused them. A reader trying to decide between two routing strategies is better served by seeing the failure inside the router article than by cross-referencing a separate failure catalog.
+Research is organized around three connected concerns: agent architecture and authority, context lifecycle, and reliability evidence. Failure analysis cuts across all three rather than forming a detached catalog.
 
 ### 1. Agent Architecture
 
-Understanding how autonomous agents are designed, coordinated, and orchestrated in production systems.
+Understanding how agents are designed, coordinated, authorized, and constrained in proposed and implemented systems.
 
 Representative topics include:
 
@@ -116,17 +110,11 @@ Representative topics include:
 - Instruction hierarchy
 - Prompt versioning
 
-### 3. Failure Modes (Half Theme)
+### 3. Reliability and Evidence
 
-Failure modes are not a standalone category with its own separate articles. Instead, every article in the two themes above is required to address, as part of its own narrative:
+Study how system behavior changes under failure and how engineering claims can be tested. Relevant questions include state transitions, approval and audit boundaries, response delivery, retries, recovery, and reproducibility.
 
-- what failed
-- why it failed
-- how the failure was detected
-- how it was addressed
-- what trade-offs were introduced by the fix
-
-Reliability is woven through every topic rather than isolated into its own section. This is deliberate: failure modes divorced from the architecture that produced them are far less useful than failure modes documented in context.
+Articles should connect each failure to the architecture that permits it, describe how it is detected, and state what evidence supports any proposed mitigation.
 
 ---
 
@@ -160,6 +148,12 @@ CONTRIBUTING.md
 LICENSE
 STYLE_GUIDE.md
 CONTEXT-LIFECYCLE-DECISION.md
+architecture/
+  00-solution-overview.md
+  02-decisions/               # canonical ADRs
+docs/
+  EVIDENCE.md
+  adr/README.md                # ADR index
 EVIDENCE.md
 REPO-MAP.md
 
@@ -168,8 +162,8 @@ REPO-MAP.md
 03-production-lessons/
 04-reference-implementation/
 05-field-notes/
-benchmarks/
 prototypes/
+benchmarks/
 archive/
 
 diagrams/
@@ -178,7 +172,7 @@ prompts/
 .github/
 ```
 
-Active content stays deliberately small. Historical design sketches, evaluations, and dated review artifacts belong under `archive/`, not in the active article tree.
+The research articles, proposed architecture, local reference slices, and CRM prototype have separate evidence boundaries. Historical design sketches, evaluations, and dated review artifacts belong under `archive/`, not in current project guidance.
 
 ---
 
@@ -223,7 +217,7 @@ At the moment, the local implementation includes:
 - an incremental bounded NDJSON decoder with strict JSON-object validation
 - a local SQLite CRM approval workflow prototype with conditional claims, live authority/policy checks, audit recovery, and fault-injection validation; it has no live CRM or identity-provider integration
 
-This local implementation is deliberately not a full runtime stack. It does not require FastAPI, Pydantic, Redis, Postgres, a browser client, or a TypeScript service to run the tests and demo in this repository. The checked-in pytest suite and demo run against the local Python implementation only; no database, queue, HTTP service, or external transport layer is required for the current execution boundary.
+This local implementation is deliberately not a full runtime stack. It does not require FastAPI, Pydantic, Redis, Postgres, a browser client, or a TypeScript service to run the tests and demo in this repository. The checked-in pytest suite and demo run against local Python code; the CRM tests create local SQLite databases, but no externally managed database service, queue, HTTP service, or external transport layer is required.
 
 ---
 
@@ -403,18 +397,25 @@ Representative examples:
 - Memory architecture
 - Tool selection policy
 
-Architecture Decision Records live alongside the article that produced them rather than in a separate top-level folder. Their purpose is to explain why a decision was made, in a form that remains useful even after the decision itself is revisited.
+Architecture Decision Records are maintained canonically in `architecture/02-decisions/`; `docs/adr/README.md` is an index. Link an ADR to the relevant article or implementation rather than duplicating it beside either.
 
 ---
 
 ## Reference Implementation
 
-The repository maintains a small, checked-in reference implementation rather than a collection of unrelated demos.
+The repository maintains bounded, separately scoped local reference slices rather than an integrated agent runtime.
 
 ```
 04-reference-implementation/
-└── adaptive-response-filter/
+├── adaptive-response-filter/
+├── authority_policy.py
+└── ndjson_stream.py
+
+prototypes/
+└── crm_operational_copilot/
 ```
+
+The CRM prototype contains a separate in-memory simulation and SQLite-backed validation baseline; neither is a live CRM integration.
 
 **Intended ecosystem for future reference modules (not the current installed stack):**
 
@@ -432,17 +433,17 @@ These are technologies that future modules may evaluate where an article needs t
 
 Each module in the reference implementation demonstrates one engineering lesson and is added in the same publication cycle as the article that motivates it — the implementation is never a separate, multi-month build phase disconnected from the writing.
 
-Every module must solve one documented production problem drawn from the article it accompanies. A concept demonstration that cannot be measured against a before-and-after benchmark is not sufficient for inclusion.
+Every module must address a documented engineering question and state its evidence boundary. Use focused tests or reproducible measurements appropriate to the claim; quantitative performance claims require a benchmark, but a benchmark is not a prerequisite for every reference slice.
 
 ## Systemic Dependencies & Future Research Context
 
-This repository contains engineering articles and a small executable reference slice; it is not currently a production service or a deployed runtime. Use the checked-in package configuration and CI workflow as the source of truth for what can be run today.
+This repository contains engineering articles and bounded executable reference slices; it is not a production service or deployed runtime. Use the checked-in package configuration and CI workflow as the source of truth for what can be run today.
 
 ### Implemented locally
 
-- The checked-in runtime code is the standard-library Python module under `04-reference-implementation/adaptive-response-filter/`. `pyproject.toml` declares Python `>=3.10` and no runtime package dependencies.
-- The optional `dev` extra supplies pytest, Ruff, and mypy. Setuptools builds the project metadata; it does not turn the flat reference files into a production service package.
-- GitHub Actions runs on Ubuntu with Python 3.10 and 3.14, installs hash-locked development dependencies, then runs Ruff, pytest with coverage gates, per-file coverage checks, mutation checks, dependency auditing, Markdown/evidence checks, mypy, and the standalone demo.
+- The checked-in Python slices, including the response filter, authority evaluator, NDJSON decoder, and CRM validation prototype, use the standard library at runtime. `pyproject.toml` declares Python `>=3.11` and no runtime package dependencies.
+- The optional `dev` extra and development lock declare the test, lint, type-checking, coverage, and security-audit tools. Setuptools builds project metadata; it does not turn the reference files into a production service package.
+- GitHub Actions runs on Ubuntu with Python 3.11 through 3.15, installs hash-locked development dependencies, then runs Ruff, pytest with coverage gates, per-file coverage checks, mutation checks, dependency auditing, Markdown/evidence checks, mypy, and the standalone demo.
 - Articles and diagrams are Markdown and Mermaid source. They do not require local database, model-serving, or transport services.
 
 ### Not active local dependencies
@@ -566,18 +567,14 @@ Any case study drawn from real production experience is rewritten with different
 
 ## Success Metrics
 
-Vanity metrics are not tracked as indicators of progress. The following are tracked instead:
+Assess the work through verifiable research outputs:
 
-- Articles published on the two-week schedule
-- Articles that pass the publishing gate without exception
-- Reproducible experiments completed
-- Benchmarks completed and, where relevant, re-validated
-- Improvements made to the reference implementation
-- Repeat readers returning to new content
-- Substantive engineering discussion generated by published work
-- Overall repository quality as judged by internal review against these standards
+- Each active investigation states a question, decision or hypothesis, and evidence boundary.
+- Implemented behavior links to focused tests or reproducible measurements.
+- Quantitative claims can be reproduced from the documented command and inputs.
+- Limitations and the next unresolved question are recorded alongside conclusions.
 
-Recruiter outreach and interview invitations are tracked as well, but are treated explicitly as lagging indicators. They are evidence that the underlying discipline has been sustained for long enough to be noticed externally — they are not expected to move in response to any single article, and their absence in early cycles is not a signal that the work is off track. GitHub stars are welcome when they occur but are not an objective of the work.
+Readership, recruiter interest, and repository stars are not evidence that a technical claim is correct.
 
 ## Architecture & Presales Evaluation
 
@@ -603,7 +600,7 @@ The following ideas are intentionally postponed until the repository has matured
 - A standalone personal website
 - Conference talks
 - A newsletter
-- Additional engineering themes beyond the two and a half defined above
+- Additional standalone themes beyond the scope defined above
 - Book-length reading lists
 - Broader AI engineering topics outside production Agentic AI
 

@@ -9,7 +9,9 @@
 
 ## Limits
 
-These are local reference signals, not an operational observability backend. There is no distributed tracing, cross-service correlation, deployment telemetry, or production alerting. The response-filter event sink is best-effort and suppresses sink exceptions. CRM audit persistence is local and is not claimed to be tamper-resistant. No prompt or CRM-data redaction layer is provided.
+These are local reference signals, not an operational observability backend. There is no distributed tracing, cross-service correlation, deployment telemetry, or production alerting. The receiver-outcome sink is best-effort: sink exceptions are logged without request data and are not propagated into protocol control flow. CRM audit persistence is local and is not claimed to be tamper-resistant. No prompt or CRM-data redaction layer is provided.
+
+Execution-time invalidation audit failures are returned to the caller but are not reconstructed by on-demand CRM recovery.
 
 ## Failure taxonomy
 

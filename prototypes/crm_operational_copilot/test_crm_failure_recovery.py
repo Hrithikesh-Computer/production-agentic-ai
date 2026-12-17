@@ -48,6 +48,8 @@ def _service(tmp_path):
             proposal_id="proposal-1",
             requester_id=REQUESTER,
             reviewer_id=REVIEWER,
+            requester_tenant="tenant-a",
+            reviewer_tenant="tenant-a",
             customer_id="CUST-1",
             field_name="account_owner",
             proposed_value="M. Chen",
@@ -70,7 +72,7 @@ def _service(tmp_path):
         aggregation_constraints=constraints,
         clock=lambda: 150,
         execution_id_factory=lambda: "execution-1",
-        audit_id_factory=lambda: "audit-1",
+        audit_id_factory=lambda: f"audit-{audit.count() + 1}",
     )
     return service, approvals, crm, audit
 
@@ -106,7 +108,7 @@ END;"""
         assert approval is not None and approval.state == "EXECUTING"
         assert record is not None and record.record_version == 1
         assert crm.ledger_rows() == []
-        assert audit.count() == 0
+        assert audit.count() == 1
 
         crm.connection.execute("DROP TRIGGER fail_ledger_insert")
         crm.connection.commit()
@@ -118,7 +120,7 @@ END;"""
         assert approval.execution_id is None
         assert crm.get_record("CUST-1").record_version == 1
         assert crm.ledger_rows() == []
-        assert audit.count() == 0
+        assert audit.count() == 2
     finally:
         approvals.close()
         crm.close()

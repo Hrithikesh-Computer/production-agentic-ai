@@ -25,7 +25,7 @@ If later requirements demand portable approval evidence across independently ope
 ## Consequences
 
 - A local deterministic SQLite prototype now implements persisted approval state, conditional execution claims, expiry checks, replay protection, and recovery across separate approval, CRM-ledger, and audit stores. Review state remains `AUDIT_PENDING` and non-executable until its audit event is durable; execution recovery is also explicitly tested. This is a validation baseline only: it is not a production approval service, does not establish cross-host availability or tamper-resistant audit, and does not replace deployment-specific concurrency and recovery design.
-- A changed target record or changed proposed values invalidate the approval and require review again.
+- The target contract requires a new review if the target record changes or a proposal is replaced. The local baseline binds proposed values into the approval and checks the CRM record version; it has no API for editing an approved proposal, so reapproval after a value edit is not independently exercised.
 - The CRM connector must not accept a model-originated action without the gateway's current execution authorization.
 - Audit records need an integrity/retention design. This ADR does not claim that ordinary append-only storage is tamper-proof.
 - The existing HMAC envelope remains a local protocol example, not the selected approval mechanism.

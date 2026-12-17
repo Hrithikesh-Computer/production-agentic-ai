@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 TESTS_DIR = Path(__file__).resolve().parents[3] / "tests"
 sys.path.insert(0, str(TESTS_DIR))
 import test_crm_validation_scenarios as baseline_scenarios  # noqa: E402
@@ -28,11 +30,14 @@ def _store_layout_system(tmp_path: Path):
 
 
 def test_s11_shared_transaction_rolls_back_after_approval_store_failure(
-    tmp_path: Path, monkeypatch,
+    tmp_path: Path, monkeypatch, request: pytest.FixtureRequest,
 ) -> None:
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     with _store_layout_system(tmp_path):
-        service, approvals, crm, audit, *_ = baseline_scenarios._system(tmp_path)
+        service, approvals, crm, audit, *_ = baseline_scenarios._system(
+            tmp_path, request=request
+        )
         original_set_state = approvals.set_state
 
         def fail_completed(approval_id: str, state: str, *, reason: str | None = None):
@@ -54,10 +59,14 @@ def test_s11_shared_transaction_rolls_back_after_approval_store_failure(
 
 def test_s12_shared_transaction_rolls_back_crm_and_ledger_on_audit_failure(
     tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> None:
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     with _store_layout_system(tmp_path):
-        service, approvals, crm, audit, *_ = baseline_scenarios._system(tmp_path)
+        service, approvals, crm, audit, *_ = baseline_scenarios._system(
+            tmp_path, request=request
+        )
         audit.fail_next_write = True
         result = baseline_scenarios._execute(service)
         approval = approvals.get("approval-1")

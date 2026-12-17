@@ -121,6 +121,23 @@ service performs it.
 | Approval/audit persistence fails or the shared local database is corrupt. | Fault-injection tests classify recoverable pending state and unavailable/corrupt state; the current and fixed variants differ in rollback/recovery behavior. | Fail closed: do not execute the write; use the variant's explicit recovery path or escalate to a designated operator once ownership is assigned. Production recovery ownership remains undefined. |
 | A response stream is truncated, malformed, or has invalid integrity metadata. | Local envelope/decoder tests exercise size, ordering, digest, and malformed-record cases; synthetic browser evidence is separate. | Reject incomplete/corrupt output and use only bounded caller-driven retry/fallback where the reference protocol supports it; no CRM client integration is claimed. |
 
+### Evidence levels
+
+- **L0 — Conceptual:** analysis, hypothesis, or proposed architecture; no executable behavior for the claim.
+- **L1 — Executable:** a local reference implementation exists.
+- **L2 — Reproducible:** local tests or benchmarks reproduce bounded behavior under stated conditions.
+- **L3 — Environment validated:** tested against representative external systems in a bounded non-production environment.
+- **L4 — Operational:** deployed with telemetry, failure handling, and named operational ownership.
+- **L5 — Production validated:** evidence from an actual production or customer setting, with scope and conditions recorded.
+
+| Slice | Evidence present | Boundary |
+|---|---|---|
+| Response delivery | Local envelope/reassembly code, tests, demo, and synthetic browser experiments ([implementation](04-reference-implementation/adaptive-response-filter/), [benchmark evidence](benchmarks/response-delivery/browser-matrix-evidence.md)) | Synthetic and runtime-dependent; no production-network or customer measurements. |
+| Authority policy | Deterministic bounded evaluator and local tests ([code](04-reference-implementation/authority_policy.py), [tests](tests/test_authority_policy.py)) | Does not establish authenticated identity or semantic alignment. |
+| NDJSON decoding | Incremental decoder and malformed/size/failure-guard tests ([code](04-reference-implementation/ndjson_stream.py), [tests](tests/test_ndjson_stream.py)) | A local parser slice, not a deployed transport or client integration. |
+| CRM approval and audit | In-memory workflow plus a separate SQLite validation baseline and comparison variants, contract tests, and evidence checks ([prototype](prototypes/crm_operational_copilot/), [evidence](EVIDENCE.md)) | No live CRM, identity provider, model runtime, distributed coordination, or production audit guarantee. |
+| Context lifecycle | Research hypothesis and explicit deferral ([research note](02-context-and-memory/01-beyond-token-windows.md), [decision](CONTEXT-LIFECYCLE-DECISION.md)) | No local context-lifecycle implementation or benchmark. |
+
 ### Decision Records
 
 The canonical ADR catalog contains five records, including alternatives and
@@ -132,6 +149,7 @@ and [ADR-003: context lifecycle deferral](architecture/02-decisions/ADR-003-cont
 
 - The repository is a research handbook with narrow local reference slices, not a production agent platform or live CRM integration.
 - The CRM architecture is proposed. Real identity, CRM, model-provider, approval, and audit integrations are not present or customer-validated.
+- The local CRM slice binds approval identities to tenant-qualified lookups and records execution intent before a CRM mutation. Recovery is on-demand only; no scheduler, operational owner, or RTO is implemented.
 - Local tests and SQLite contention experiments do not establish distributed consistency, production availability, tamper-resistant audit, or operational recovery.
 - No production deployment, customer outcome, or L3+ environment validation is claimed; maturity applies to individual evidence slices only.
 
@@ -149,6 +167,15 @@ See the [current evidence ledger](docs/EVIDENCE.md) for a concise claim-to-evide
 | Prompt injection or model-output tampering | Not applicable to the implemented slices: there is no model runtime. | The proposed CRM design still requires untrusted-output handling; no runtime defense is claimed. |
 | Secret-like values in repository history | Scan commits with Gitleaks. | Workflow configured; remote execution has not yet been verified. |
 | Vulnerable dependencies | Run `pip-audit` against the hash-locked development environment. | Pass locally: no known vulnerabilities after updating affected lockfile packages; see [`requirements-dev.lock`](requirements-dev.lock) and [`docs/EVIDENCE.md`](docs/EVIDENCE.md). Remote workflow execution is unverified. |
+
+### Further Reading
+
+- [Roadmap](ROADMAP.md) and [repository map](REPO-MAP.md) — current scope and directory inventory.
+- [Architecture and decisions](architecture/README.md) — proposed CRM design and its alternatives.
+- [Evidence ledger](docs/EVIDENCE.md) and [evidence record](EVIDENCE.md) — claims, verification, and explicit limits.
+- [Capability traceability](docs/EVIDENCE.md#capability-traceability) — problem, decision, implementation, tests, limitations, and open questions.
+- [Engineering principles](ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md).
+- [Benchmarks](benchmarks/README.md) — bounded local measurements and their limitations.
 
 ## Research Trail and Evidence Levels
 
@@ -213,7 +240,7 @@ For deeper discovery, see the [NFR and sizing worksheet](./architecture/05-nfr-a
 - [README.md](./README.md) — short overview and entry point
 - [ROADMAP.md](./ROADMAP.md) — repository scope, standards, and publishing approach
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — contribution process
-- [docs/engineering-principles.md](./docs/engineering-principles.md) — evidence and review principles
+- [ROADMAP.md](./ROADMAP.md) — evidence and review principles
 - [CHANGELOG.md](./CHANGELOG.md) — unreleased changes
 - [03-production-lessons/](./03-production-lessons/) — production investigations and engineering case studies
 - [04-reference-implementation/](./04-reference-implementation/) — code that supports the articles
@@ -400,9 +427,8 @@ Following this rule keeps the articles, architecture notes, and Python implement
 - Evidence depth is more valuable than coverage breadth here; the repository
   defers topics that do not strengthen its Agentic AI engineering scope.
 
-See [Engineering Principles](./docs/engineering-principles.md) for review and
-release standards, [Principles](./docs/PRINCIPLES.md) for decision and trade-off
-guidance, the existing [ROADMAP.md](./ROADMAP.md) for milestones, and
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for review standards and
+[ROADMAP.md](./ROADMAP.md) for decision and trade-off guidance, milestones, and
 [CHANGELOG.md](./CHANGELOG.md) for unreleased changes.
 
 ## Related Projects

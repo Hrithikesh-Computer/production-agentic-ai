@@ -18,7 +18,7 @@ This repository is a research handbook and local reference suite, not a producti
 - The base five-point campaign reports 4/5 current FAIL-OPEN and 0/5 fixed FAIL-OPEN; extended campaign is appended under `durability-20261009-01` in [campaign CSV](../../artifacts/fault-injection-approval-audit.csv#L12).
 - The extended campaign uses a real child process terminated by `os._exit(87)` after current approval state commit and before audit call; this is distinct from the earlier `SystemExit` injected in-process: [extended worker](../../scripts/fault_injection_approval_audit_extended.py#L87).
 - The writer now pins LF for matrix CSV and both JSON outputs: [run_experiment.py](../../prototypes/crm_operational_copilot/variants/run_experiment.py#L230). The regeneration script ran twice; the second run reported pre-regeneration equality, checker exit 0, and all three byte-equal results (raw output, Section 7).
-- S01–S17 passed after artifact regeneration: [captured test run](#raw-output-of-every-test-and-script-run-in-this-session).
+- S01–S17 passed after artifact regeneration: [captured test run](#raw-output-of-tests-and-scripts-run-in-this-session).
 
 ### Verified in prior run, not re-run here
 

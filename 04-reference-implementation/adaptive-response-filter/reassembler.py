@@ -9,10 +9,11 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Callable, Mapping
 
+from chunker import parse_json_object
 from envelope import (
     MAX_ENVELOPE_CHUNKS,
-    MAX_ENVELOPE_PAYLOAD_BYTES,
     MAX_MESSAGE_ID_BYTES,
+    MAX_MESSAGE_PAYLOAD_BYTES,
     MIN_AUTHENTICATION_KEY_BYTES,
     WireEnvelope,
     checksum,
@@ -21,7 +22,7 @@ from policy import DeliveryPolicy
 from receiver_outcomes import ReceiverOutcome, emit_receiver_outcome
 
 DEFAULT_MAX_CHUNKS = MAX_ENVELOPE_CHUNKS
-DEFAULT_MAX_PAYLOAD_BYTES = MAX_ENVELOPE_PAYLOAD_BYTES
+DEFAULT_MAX_PAYLOAD_BYTES = MAX_MESSAGE_PAYLOAD_BYTES
 DEFAULT_MAX_TOTAL_BYTES = 268_435_456
 OVERHEAD_PER_CHUNK = 96
 
@@ -36,6 +37,7 @@ class Reassembler:
     message_digest: str | None = field(default=None, init=False)
     max_chunks: int = DEFAULT_MAX_CHUNKS
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES
+    _json_object_keys: set[str] = field(default_factory=set, init=False, repr=False)
     _received_bytes: int = field(default=0, init=False, repr=False)
     _completed: bool = field(default=False, init=False, repr=False)
 
@@ -61,7 +63,7 @@ class Reassembler:
 
     def _prepare_chunk(
         self, chunk: WireEnvelope | Mapping[str, object]
-    ) -> tuple[WireEnvelope, bytes, int, bool]:
+    ) -> tuple[WireEnvelope, bytes, int, bool, set[str]]:
         if self._completed:
             raise ValueError(
                 "a Reassembler instance handles one message; create a new instance"
@@ -102,7 +104,20 @@ class Reassembler:
         if existing is not None:
             if existing != payload:
                 raise ValueError(f"conflicting duplicate chunk {sequence}")
-            return envelope, payload, 0, True
+            return envelope, payload, 0, True, set()
+
+        object_keys: set[str] = set()
+        if envelope.merge_mode == "json-object":
+            fragment = parse_json_object(payload)
+            if fragment is None:
+                raise ValueError("invalid JSON object fragment")
+            object_keys = set(fragment)
+            duplicate_keys = self._json_object_keys.intersection(object_keys)
+            if duplicate_keys:
+                raise ValueError(
+                    "duplicate JSON object key across chunks: "
+                    f"{sorted(duplicate_keys)[0]!r}"
+                )
 
         if self._received_bytes + len(payload) > self.max_payload_bytes:
             emit_receiver_outcome(ReceiverOutcome.MESSAGE_LIMIT_REJECTED)
@@ -111,12 +126,14 @@ class Reassembler:
                 f"{self.max_payload_bytes} bytes"
             )
 
-        return envelope, payload, len(payload), False
+        return envelope, payload, len(payload), False, object_keys
 
     def add_chunk(
         self, chunk: WireEnvelope | Mapping[str, object]
     ) -> bytes | None:
-        envelope, payload, added_bytes, duplicate = self._prepare_chunk(chunk)
+        envelope, payload, added_bytes, duplicate, object_keys = self._prepare_chunk(
+            chunk
+        )
         sequence = envelope.sequence
         if duplicate:
             if len(self.received) == self.total_chunks:
@@ -130,6 +147,7 @@ class Reassembler:
             self.message_digest = envelope.message_digest
         self.received[sequence] = payload
         self._received_bytes += added_bytes
+        self._json_object_keys.update(object_keys)
 
         if len(self.received) == self.total_chunks:
             assembled = self._reassemble()
@@ -381,7 +399,7 @@ class ReassemblySessionManager:
                 clock=self.clock,
             )
 
-        _, _, added_bytes, duplicate = session.reassembler._prepare_chunk(envelope)
+        _, _, added_bytes, duplicate, _ = session.reassembler._prepare_chunk(envelope)
         active_memory_bytes = sum(
             len(message_id.encode("utf-8"))
             + active.reassembler._received_bytes

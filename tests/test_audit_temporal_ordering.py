@@ -37,8 +37,10 @@ from variants.store_layout_fixed import (  # noqa: E402
 def test_approval_audit_timestamp_is_not_before_approval_creation(
     service_type: type,
     tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> None:
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with patch.multiple(
             scenarios,
@@ -48,7 +50,7 @@ def test_approval_audit_timestamp_is_not_before_approval_creation(
             CRMExecutionService=service_type,
         ):
             service, approvals, _, audit, *_ = scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
             service.clock = lambda: 90
 

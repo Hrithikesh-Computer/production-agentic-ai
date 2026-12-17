@@ -13,7 +13,7 @@
 5. Application services to approval queue and audit store.
 6. Agent/authority/connector service identities and private APIs inside the proposed application boundary.
 
-The original repository CRM CLI is static, deterministic, read-only, and mock-only. A separate deterministic approval simulation uses in-memory records and local audit output; neither includes a model, real CRM, authenticated reviewer, durable approval workflow, or production audit store. The controls below are proposed unless explicitly called out as locally demonstrated ([CRM evidence](../prototypes/crm_operational_copilot/EVIDENCE.md)).
+The original repository CRM CLI is static, deterministic, read-only, and mock-only. A separate approval simulation uses in-memory records and local audit output; another local validation baseline uses SQLite approval, CRM-ledger, and audit stores with explicit recovery. These are separate reference paths, not a live model, real CRM, enterprise identity integration, or operated production audit service. Local identity fixtures do not establish an authenticated reviewer. The controls below are proposed unless explicitly called out as locally demonstrated ([CRM evidence](../prototypes/crm_operational_copilot/EVIDENCE.md)).
 
 ## Data-flow inventory
 
@@ -60,7 +60,7 @@ These IDs name the relationships in the proposed [container diagram](diagrams/c4
 
 ## Repository controls versus proposed controls
 
-The original CRM CLI validates a customer-ID shape, checks a local read-scope allowlist, rejects unsupported actions, and logs JSONL. A separate local simulation exercises proposal, refer, reviewer approval, recheck, mock write, and audit. Its names are caller supplied and its state is in memory; it does not provide the production controls in this document. The authority evaluator checks principal/action/time bounds and allow/deny/refer policy outcomes. The reference envelope HMAC protects fields against parties without the shared key, but key provisioning, rotation, confidentiality, endpoint compromise, and denial of service remain outside its stated scope ([CRM evidence](../prototypes/crm_operational_copilot/EVIDENCE.md), [authority evaluator](../04-reference-implementation/authority_policy.py), [envelope evidence](../04-reference-implementation/adaptive-response-filter/EVIDENCE.md)).
+The original CRM CLI validates a customer-ID shape, checks a local read-scope allowlist, rejects unsupported actions, and logs JSONL. A separate in-memory simulation exercises proposal, refer, reviewer approval, recheck, mock write, and audit using caller-supplied names and in-memory state. The SQLite validation baseline separately exercises persisted approval/CRM/audit state and on-demand recovery; neither local path provides the production controls in this document. The authority evaluator checks principal/action/time bounds and allow/deny/refer policy outcomes. The reference envelope HMAC protects fields against parties without the shared key, but key provisioning, rotation, confidentiality, endpoint compromise, and denial of service remain outside its stated scope ([CRM evidence](../prototypes/crm_operational_copilot/EVIDENCE.md), [authority evaluator](../04-reference-implementation/authority_policy.py), [envelope evidence](../04-reference-implementation/adaptive-response-filter/EVIDENCE.md)).
 
 ## Required validation before a customer pilot
 

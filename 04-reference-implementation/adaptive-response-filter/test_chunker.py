@@ -56,6 +56,14 @@ def test_non_json_falls_back_to_fixed_size():
     assert all(len(c) <= 100 for c in chunks)
 
 
+def test_json_with_duplicate_keys_falls_back_without_losing_bytes():
+    payload = b'{"value":1,"value":2}'
+    chunks = semantic_split(payload, max_chunk_bytes=8)
+
+    assert b"".join(chunks) == payload
+    assert all(len(chunk) <= 8 for chunk in chunks)
+
+
 def test_oversized_single_value_respects_limit_or_fails():
     payload = json.dumps({"text": "x" * 100}).encode("utf-8")
 

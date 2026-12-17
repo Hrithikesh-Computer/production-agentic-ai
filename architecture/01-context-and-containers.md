@@ -18,7 +18,7 @@ The proposed application separates user interaction, orchestration, policy/appro
 ## Boundaries and unresolved design questions
 
 - PROPOSED: enterprise identity assertions, CRM authorization mapping, and the production authority gateway and approval queue.
-- IMPLEMENTED LOCALLY: a deterministic identity provider, SQLite approvals store, CRM records and execution ledger, and audit store used by the validation baseline. The local evaluator and execution service are not production services.
+- IMPLEMENTED LOCALLY: a deterministic tenant-qualified identity provider, SQLite approvals store, CRM records and execution ledger, and audit store used by the validation baseline. The local evaluator and execution service are not production services.
 - VALIDATED LOCALLY: the contract's S01-S17 scenarios and five rounds of 50 local processes using separate SQLite connections.
 - NOT VALIDATED: real identity-provider or CRM behavior, distributed coordination, network behavior, operational telemetry, customer deployment, or disaster recovery.
 - The model provider is an external trust boundary. Data minimization, provider retention, regional processing, and model-evaluation requirements are unresolved.

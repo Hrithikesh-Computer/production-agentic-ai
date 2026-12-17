@@ -61,6 +61,8 @@ Earlier focused timing and test notes above are scoped to the in-memory simulati
 | PROPOSED | The broader enterprise CRM copilot, production authority gateway, authenticated identity integration, and operational audit service. |
 | NOT VALIDATED | Real IdP or CRM behavior, distributed/multi-host concurrency, network behavior, telemetry, customer usage, deployment, disaster recovery, and production readiness. |
 
+**Known local limitation:** if an execution-time invalidation audit write fails, the invalidation result is preserved and the audit error is returned, but `recover()` does not reconstruct that denial event. Reviewer-decision audit failures and post-write execution audit failures have separate recovery paths and tests.
+
 ## Evidence-level assessment
 
 The SQLite design meets the local evidence criteria for L1 (Executable) and L2 (Reproducible). This is an assessment of the new local design; the repository-level CRM workflow field remains L2 and is unchanged.
@@ -83,4 +85,4 @@ The full enterprise architecture remains PROPOSED. Local validation does not est
 - `EVIDENCE REQUIRED: production audit retention, access control, redaction, and tamper-resistance requirements`.
 - `EVIDENCE REQUIRED: representative CRM data and end-to-end timings with network and model calls`.
 - `EVIDENCE REQUIRED: customer identity-to-reviewer mapping, approval separation-of-duties criteria, and human approval rules` for a live integration; the local approval flow is only a deterministic simulation.
-- `EVIDENCE REQUIRED: durable approval state, atomic/idempotent CRM write behavior, and audit reconciliation after process or dependency failure`.
+- `EVIDENCE REQUIRED at an external integration boundary: persisted approval state, conditional/idempotent CRM write behavior, and audit reconciliation after process or dependency failure`. The local SQLite baseline exercises related behavior with deterministic stores; it does not establish those properties for a real CRM or operated service.

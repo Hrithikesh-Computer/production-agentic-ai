@@ -49,6 +49,16 @@ accepts at most 10,000 chunks and 16,000,000 payload bytes.
 message ID can silently lose a chunk; callers sharing one manager across
 threads must serialize access.
 
+The producer enforces the same 16,000,000-byte total-message and 10,000-chunk
+limits as the default `Reassembler`, before returning envelopes. Each individual
+envelope is also capped at 16,000,000 payload bytes. For `json-object` mode, a
+fragment must be a JSON object with unique names at every nesting level;
+duplicate-name or non-object input is kept as byte-concatenation data by the
+producer. Invalid fragments and repeated top-level names across fragments are
+rejected before that chunk changes receiver state. The middleware serializer
+rejects non-standard `NaN` and infinity values rather than emitting
+non-standard JSON.
+
 Exceptions from `request_retry` and `request_full_buffer` propagate to the
 caller. Retry counters and fallback state remain unchanged, so the next poll
 invokes the callback again. Both callbacks must be idempotent.

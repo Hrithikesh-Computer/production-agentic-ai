@@ -1,6 +1,6 @@
 # Repository Map
 
-Inventory snapshot: 2026-10-09. Active material is listed first; archive contents are historical and are not current guidance. Dated evaluation and review artifacts must not be treated as current status without checking `README.md`, `ROADMAP.md`, `EVIDENCE.md`, and current CI results.
+Inventory snapshot: 2026-12-17. This is a navigation map, not a test result. Archive contents are historical and are not current guidance. Dated evaluation and review artifacts must not be treated as current status without checking `README.md`, `ROADMAP.md`, `EVIDENCE.md`, and current CI results.
 
 Tags describe the repository evidence currently present, not production readiness:
 
@@ -37,6 +37,20 @@ The out-of-scope [EMR-to-PostgreSQL architecture analysis](archive/design-sketch
 - `EVIDENCE.md` [doc-only]
 - `mutation_check.py` [temporary-copy mutation runner for authority, NDJSON, and CRM workflow tests]
 - `pyproject.toml` (Python project configuration)
+
+## `architecture/`
+
+- `00-solution-overview.md` through `09-open-questions.md` [proposed CRM architecture and explicit evidence boundaries]
+- `02-decisions/` [canonical ADRs]; `docs/adr/README.md` is the index
+- `diagrams/` [proposed architecture diagrams]
+
+## Active `docs/`
+
+- `EVIDENCE.md` [claim ledger and current local verification]
+- `reliability.md`, `threat-model.md`, `evaluations.md`, `articles/crm-local-evidence.md` [local evidence and limitations]
+- `CONTEXT-LIFECYCLE-DECISION.md` [context research deferral]
+- `NON-PRODUCTION-INTEGRATION-PLAN-OUTBOX.md`, `TOPOLOGY-GENERALIZATION-NOTE.md`, `IDENTITY-DISCOVERY-WORKSHEET.md` [non-production plans and unresolved integration questions; not implemented integrations]
+- `repo-evaluation*.md`, `review-evidence-*.md`, `LANGUAGE-CONTRACT-*.md` [dated historical reviews and records]
 
 ## `01-agent-architecture/`
 

@@ -19,7 +19,7 @@ def filter_response(
     """Serialize a response and yield authenticated envelope mappings."""
     active_policy = policy if policy is not None else DeliveryPolicy()
     timer = Timer()
-    payload = json.dumps(response, ensure_ascii=False).encode("utf-8")
+    payload = json.dumps(response, ensure_ascii=False, allow_nan=False).encode("utf-8")
     serialization_ms = timer.elapsed_ms()
 
     envelopes = build_envelopes(

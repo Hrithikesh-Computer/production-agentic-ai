@@ -6,7 +6,7 @@ This document is a local deterministic validation contract for the CRM approval 
 
 Validate the claim under test:
 
-> A consequential CRM write executes at most once, only under currently valid identity, authority, policy and record version, and always leaves a recoverable audit trail. Validated locally with deterministic fakes only. This is not production evidence.
+> A consequential CRM write executes at most once, only under currently valid identity, authority, policy, and record version. A committed mutation has a CRM ledger row; completion requires correlated audit evidence, and a missing post-write audit remains unresolved until explicit recovery. Execution-denial audit failures are surfaced but are not reconstructed by recovery. Validated locally with deterministic fakes only; this is not production evidence.
 
 The test objective is to make the core write path observable, replay-safe, and fail-closed under local deterministic conditions without claiming customer or production behavior.
 
@@ -59,7 +59,7 @@ The repository defines the evidence levels as follows in [README.md](../../READM
 > "L5 — Production validated | Evidence from an actual production or customer setting, with scope and conditions recorded"
 
 The repository classifies the CRM approval workflow at L2 for bounded local
-tests, not as production evidence ([README evidence table](../../README.md#research-trail-and-evidence-levels)). It contains two distinct local implementations: the [in-memory simulation](approval_workflow.py), whose identity and state are caller-supplied/in-memory, and the [SQLite validation baseline](execution_service.py), whose separate approval, CRM-ledger, and audit stores exercise persisted transitions and explicit recovery. The SQLite behavior does not establish a live CRM, enterprise identity integration, cross-host transactions, or production audit guarantees. See the current [prototype evidence record](EVIDENCE.md) for the scoped claims and limits.
+tests, not as production evidence ([README evidence levels](../../README.md#evidence-levels)). It contains two distinct local implementations: the [in-memory simulation](approval_workflow.py), whose identity and state are caller-supplied/in-memory, and the [SQLite validation baseline](execution_service.py), whose separate approval, CRM-ledger, and audit stores exercise persisted transitions and explicit recovery. The SQLite behavior does not establish a live CRM, enterprise identity integration, cross-host transactions, or production audit guarantees. See the current [prototype evidence record](EVIDENCE.md) for the scoped claims and limits.
 
 This contract specifies the deterministic SQLite validation baseline; it is not
 production evidence and does not change the repository's stated evidence level.
@@ -148,8 +148,8 @@ The claim succeeds only when `rowcount == 1`. SQLite provides the single-winner 
 | Duplicate `execution_id` replay | Existing state; no second mutation | No new execution | Exactly one mutation and ledger row | Existing audit state; no duplicate success event. If the existing state is `EXECUTING` or `AUDIT_PENDING`, caller receives `unresolved`, never success. |
 | New `execution_id` against a `COMPLETED` approval | `COMPLETED` unchanged; new execution rejected | No; a new approval is required | No additional mutation or ledger row | Existing success audit only |
 | Concurrent workers on one approval | One claim winner; other claims fail | No additional execution | At most one mutation | One success audit or unresolved audit state |
-| Reviewer denial | `REJECTED` | No; a new approval is required | No mutation | Rejection audit event if audit write succeeds |
-| Denial-audit write failure | `REJECTED`; rejection outcome unchanged | No; a new approval is required | No mutation | Denial audit absent; failure is reported separately |
+| Reviewer denial | `REJECTED` after its decision event is written; `AUDIT_PENDING` if the event write fails | No; a new approval is required after resolution | No mutation | Event is written or reconstructed by `recover()` |
+| Execution-denial audit write failure during invalidation | `INVALIDATED`; the denial result is preserved | No; a new approval is required | No mutation | Event is absent; `audit_error` is returned, and `recover()` does not reconstruct this event |
 
 ## Store schemas
 
@@ -159,6 +159,8 @@ The claim succeeds only when `rowcount == 1`. SQLite provides the single-winner 
 - `proposal_id` TEXT NOT NULL
 - `requester_id` TEXT NOT NULL
 - `reviewer_id` TEXT NOT NULL
+- `requester_tenant` TEXT NULL
+- `reviewer_tenant` TEXT NULL
 - `customer_id` TEXT NOT NULL
 - `field_name` TEXT NOT NULL
 - `proposed_value` TEXT NOT NULL
@@ -172,6 +174,7 @@ The claim succeeds only when `rowcount == 1`. SQLite provides the single-winner 
 - `reason` TEXT NULL CHECK(reason IN ('expired','stale','revoked','policy_changed','scope'))
 - `execution_id` TEXT NULL UNIQUE
 - `approval_version` INTEGER NOT NULL DEFAULT 1
+- `reviewed_at` INTEGER NULL
 
 ### CRM store
 
@@ -200,15 +203,16 @@ For this workflow, `use_ticket()`, `evaluate_in_session()`, `prior_actions`, and
 
 ## Execution-time check order
 
-1. Resolve requester and reviewer identities from the local identity provider.
-2. Check current provider status and scope for requester and reviewer.
-3. Check approval presence and require state `APPROVED`.
-4. Check approval expiry.
-5. Check CRM record version against the approved version.
-6. Compare the policy hash and re-evaluate current policy using the evaluation-time clock.
-7. Atomically claim the approval with the conditional update.
-8. Perform the version-checked CRM write and insert its ledger row in one CRM transaction.
-9. Write the audit event; if unresolved after a committed CRM mutation, retain `AUDIT_PENDING` or `EXECUTING` until recovery.
+1. Capture the evaluation time and load the approval; return `missing` if no row exists.
+2. Match the supplied requester and reviewer IDs to the IDs bound to the approval.
+3. Return unresolved for `EXECUTING` or `AUDIT_PENDING`; otherwise require `APPROVED`.
+4. Resolve current requester and reviewer identities and check their current scopes and status.
+5. Check approval expiry and the CRM record version bound at approval time.
+6. Compare the saved policy hash with current rules, grants, and aggregation constraints; re-evaluate current policy.
+7. Atomically claim the still-approved, unexpired row with a conditional update.
+8. Write an `execution_started` audit event. If this fails, return unresolved before attempting a CRM mutation.
+9. Perform the version-checked CRM write and insert its ledger row in one CRM transaction.
+10. Write the success audit event and finalize the approval. If audit or finalization remains unresolved after a committed mutation, keep the operation unresolved for explicit recovery.
 
 ## Scenario matrix
 

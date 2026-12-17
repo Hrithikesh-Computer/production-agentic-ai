@@ -37,7 +37,7 @@ For a single-process prototype, Option A is cheaper and may be sufficient to tes
 
 ## Evidence alignment rule
 
-The repository has a bounded in-process evaluator for principal/action/time grants, priority rules, and aggregation constraints ([authority policy](../04-reference-implementation/authority_policy.py)). It has no OPA/Cedar integration, cloud IAM gateway, CRM identity mapping, human-approval queue, or production policy service. The CRM prototype is static and read-only ([CRM evidence](../prototypes/crm_operational_copilot/EVIDENCE.md)). Recommendation remains a design hypothesis pending customer discovery and a policy-focused proof of concept.
+The repository has a bounded in-process evaluator for principal/action/time grants, priority rules, and aggregation constraints ([authority policy](../04-reference-implementation/authority_policy.py)). It has no OPA/Cedar integration, cloud IAM gateway, enterprise CRM identity mapping, distributed human-approval queue, or production policy service. The original CRM CLI is static and read-only; separate in-memory and SQLite approval workflows provide local reference evidence only ([CRM evidence](../prototypes/crm_operational_copilot/EVIDENCE.md)). The target recommendation remains a design hypothesis pending customer discovery and integration-focused evaluation; the bounded local evaluator is not evidence for a production policy service.
 
 - Implemented locally: the bounded evaluator and deterministic local test evidence in the repo
 - Proposed design: the dedicated policy decision point, authority gateway, and cloud or vendor-specific enforcement model explored here

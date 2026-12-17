@@ -56,12 +56,14 @@ def _review(service, *, approve=True):
 
 def test_fixed_review_with_healthy_audit_persists_state_and_event(
     tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> None:
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with _patched_stores(SingleFileExecutionServiceWithAtomicReview):
             service, approvals, crm, audit, *_ = scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
 
             result = _review(service)
@@ -77,13 +79,15 @@ def test_fixed_review_with_healthy_audit_persists_state_and_event(
 
 def test_fixed_review_audit_failure_rolls_back_and_cannot_execute(
     tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> None:
     """I1b: staged approval state and audit share one SQLite commit boundary."""
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with _patched_stores(SingleFileExecutionServiceWithAtomicReview):
             service, approvals, crm, audit, *_ = scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
             audit.fail_next_write = True
 
@@ -104,14 +108,16 @@ def test_fixed_review_audit_failure_rolls_back_and_cannot_execute(
 def test_fixed_review_failure_is_retryable_without_partial_state(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
     approve: bool,
     raise_after_insert: bool,
 ) -> None:
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with _patched_stores(SingleFileExecutionServiceWithAtomicReview):
             service, approvals, crm, audit, *_ = scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
             original_write = audit.write
             if raise_after_insert:
@@ -148,13 +154,15 @@ def test_fixed_review_failure_is_retryable_without_partial_state(
 
 def test_separate_store_review_failure_stays_blocked_until_recovery(
     tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> None:
     """Separate stores require an explicit recover step after audit failure."""
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with _patched_stores(SingleFileExecutionService):
             service, approvals, crm, audit, *_ = scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
             audit.fail_next_write = True
 

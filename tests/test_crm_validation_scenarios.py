@@ -25,6 +25,7 @@ SCENARIO_IDS = tuple(f"S{number:02d}" for number in range(1, 18))
 def _system(
     tmp_path: Path,
     *,
+    request: pytest.FixtureRequest | None = None,
     state: str = "APPROVED",
     expires_at: int = 200,
     execution_ids: tuple[str, ...] = ("execution-1", "execution-2"),
@@ -56,8 +57,14 @@ def _system(
         clock=lambda: now,
     )
     approvals = ApprovalsStore(tmp_path / "approvals.sqlite")
+    if request is not None:
+        request.addfinalizer(approvals.close)
     crm = CRMStore(tmp_path / "crm.sqlite")
+    if request is not None:
+        request.addfinalizer(crm.close)
     audit = AuditStore(tmp_path / "audit.sqlite")
+    if request is not None:
+        request.addfinalizer(audit.close)
     crm.seed("CUST-1", "account_owner", "A. Singh", 100)
     approvals.create(
         Approval(
@@ -65,6 +72,8 @@ def _system(
             proposal_id="proposal-1",
             requester_id=REQUESTER,
             reviewer_id=REVIEWER,
+            requester_tenant="tenant-a",
+            reviewer_tenant="tenant-a",
             customer_id="CUST-1",
             field_name="account_owner",
             proposed_value="M. Chen",
@@ -106,12 +115,15 @@ def _execute(service: CRMExecutionService, approval_id: str = "approval-1"):
 
 @pytest.mark.parametrize("scenario_id", SCENARIO_IDS, ids=SCENARIO_IDS)
 def test_contract_scenario_ids_persist_expected_state(
-    scenario_id: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    scenario_id: str,
+    tmp_path: Path,
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     state = "PENDING" if scenario_id in {"S02", "S14", "S15"} else "APPROVED"
     expiry = 149 if scenario_id == "S06" else 200
     service, approvals, crm, audit, identities, rules = _system(
-        tmp_path, state=state, expires_at=expiry
+        tmp_path, request=request, state=state, expires_at=expiry
     )
 
     if scenario_id == "S01":
@@ -174,7 +186,11 @@ def test_contract_scenario_ids_persist_expected_state(
         approval = approvals.get("approval-1")
         assert result.reason == "recovered_without_crm_write"
         assert approval.state == "APPROVED" and approval.execution_id is None
-        assert crm.ledger_rows() == [] and audit.count() == 0
+        assert crm.ledger_rows() == [] and audit.count() == 1
+        assert (
+            audit.events_for_approval("approval-1")[0].event_type
+            == "execution_aborted"
+        )
     elif scenario_id == "S11":
         original_set_state = approvals.set_state
 
@@ -187,18 +203,27 @@ def test_contract_scenario_ids_persist_expected_state(
         result = _execute(service)
         assert result.status == "unresolved"
         assert approvals.get("approval-1").state == "EXECUTING"
-        assert len(crm.ledger_rows()) == 1 and audit.count() == 1
+        assert len(crm.ledger_rows()) == 1 and audit.count() == 2
         monkeypatch.setattr(approvals, "set_state", original_set_state)
         assert service.recover()[0].status == "completed"
         assert approvals.get("approval-1").state == "COMPLETED"
     elif scenario_id == "S12":
-        audit.fail_next_write = True
+        original_write = audit.write
+
+        def fail_success_event(event):
+            if event.event_type == "execution_succeeded":
+                raise OSError("injected audit-store write failure")
+            original_write(event)
+
+        audit.write = fail_success_event
         result = _execute(service)
         assert result.status == "unresolved"
         assert approvals.get("approval-1").state == "AUDIT_PENDING"
         assert crm.get_record("CUST-1").record_version == 2
-        assert service.recover()[0].status == "completed"
         assert audit.count() == 1
+        audit.write = original_write
+        assert service.recover()[0].status == "completed"
+        assert audit.count() == 2
     elif scenario_id == "S13":
         assert approvals.claim("approval-1", "duplicate-execution", 150)
         assert crm.execute_write(
@@ -250,16 +275,16 @@ def test_contract_scenario_ids_persist_expected_state(
         events = audit.events_for_approval("approval-1")
         assert result.status == "completed"
         assert approval.state == "COMPLETED"
-        assert len(ledger) == 1 and len(events) == 1
+        assert len(ledger) == 1 and len(events) == 2
         assert ledger[0]["execution_id"] == approval.execution_id
-        assert events[0].execution_id == approval.execution_id
+        assert all(event.execution_id == approval.execution_id for event in events)
     elif scenario_id == "S17":
         assert _execute(service).status == "completed"
         result = _execute(service)
         assert result.status == "denied" and result.reason == "approval_completed"
         assert approvals.get("approval-1").state == "COMPLETED"
         assert crm.get_record("CUST-1").record_version == 2
-        assert len(crm.ledger_rows()) == 1 and audit.count() == 1
+        assert len(crm.ledger_rows()) == 1 and audit.count() == 2
     else:
         pytest.fail(f"scenario not implemented: {scenario_id}")
 
@@ -296,7 +321,7 @@ def _execution_worker(
         aggregation_constraints=constraints,
         clock=lambda: 150,
         execution_id_factory=lambda: f"worker-execution-{worker_number}",
-        audit_id_factory=lambda: f"worker-audit-{worker_number}",
+        audit_id_factory=lambda: f"worker-audit-{worker_number}-{audit.count() + 1}",
     )
     try:
         start.wait(timeout=60)
@@ -348,6 +373,8 @@ def test_s09_fifty_separate_processes_have_exactly_one_persisted_claim_winner(
                 proposal_id="proposal-race",
                 requester_id=REQUESTER,
                 reviewer_id=REVIEWER,
+                requester_tenant="tenant-a",
+                reviewer_tenant="tenant-a",
                 customer_id="CUST-1",
                 field_name="account_owner",
                 proposed_value="M. Chen",
@@ -390,13 +417,13 @@ def test_s09_fifty_separate_processes_have_exactly_one_persisted_claim_winner(
         assert approval.execution_id is not None
         assert record is not None and record.record_version == 2
         assert len(crm.ledger_rows()) == 1
-        assert len(audit.events_for_approval("approval-race")) == 1
+        assert len(audit.events_for_approval("approval-race")) == 2
 
 
 def test_failure_injection_crm_transaction_rolls_back_record_and_ledger(
-    tmp_path: Path,
+    tmp_path: Path, request: pytest.FixtureRequest
 ) -> None:
-    _service, _approvals, crm, _audit, *_ = _system(tmp_path)
+    _service, _approvals, crm, _audit, *_ = _system(tmp_path, request=request)
     crm.connection.execute(
         """CREATE TRIGGER fail_ledger_insert
 BEFORE INSERT ON execution_ledger
@@ -421,9 +448,9 @@ END;"""
 
 
 def test_failure_injection_approvals_claim_failure_prevents_crm_write(
-    tmp_path: Path,
+    tmp_path: Path, request: pytest.FixtureRequest
 ) -> None:
-    service, approvals, crm, audit, *_ = _system(tmp_path)
+    service, approvals, crm, audit, *_ = _system(tmp_path, request=request)
     approvals.connection.execute(
         """CREATE TRIGGER fail_approval_claim
 BEFORE UPDATE OF state ON approvals

@@ -7,7 +7,7 @@ name = "adaptive-response-reference"
 version = "0.1.0"
 description = "Reference implementation and engineering workspace for adaptive response filtering"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
@@ -33,7 +33,7 @@ pythonpath = ["04-reference-implementation", "prototypes/crm_operational_copilot
 markers = ["slow: process-heavy validation excluded from per-mutant reruns"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 88
 
 [tool.ruff.lint]

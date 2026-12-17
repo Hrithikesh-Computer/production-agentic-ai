@@ -5,7 +5,11 @@ import uuid
 from dataclasses import dataclass
 
 from chunker import is_json_object, semantic_split
-from envelope import WireEnvelope
+from envelope import (
+    MAX_ENVELOPE_CHUNKS,
+    MAX_MESSAGE_PAYLOAD_BYTES,
+    WireEnvelope,
+)
 from policy import DeliveryPolicy
 
 Chunk = WireEnvelope
@@ -26,7 +30,13 @@ def build_envelopes(
     message_id: str | None = None,
 ) -> list[WireEnvelope]:
     """Split and authenticate each payload fragment under one message ID."""
-    active_message_id = message_id or uuid.uuid4().hex
+    if len(payload_bytes) > MAX_MESSAGE_PAYLOAD_BYTES:
+        raise ValueError(
+            "payload exceeds protocol maximum of "
+            f"{MAX_MESSAGE_PAYLOAD_BYTES} bytes"
+        )
+
+    active_message_id = uuid.uuid4().hex if message_id is None else message_id
     if not policy.should_chunk(payload_bytes):
         return [
             WireEnvelope.from_bytes(
@@ -40,7 +50,15 @@ def build_envelopes(
             )
         ]
 
-    chunk_bytes_list = semantic_split(payload_bytes, policy.max_chunk_bytes)
+    chunk_bytes_list = semantic_split(
+        payload_bytes,
+        policy.max_chunk_bytes,
+        max_chunks=MAX_ENVELOPE_CHUNKS,
+    )
+    if len(chunk_bytes_list) > MAX_ENVELOPE_CHUNKS:
+        raise ValueError(
+            f"total_chunks exceeds protocol maximum of {MAX_ENVELOPE_CHUNKS}"
+        )
     message_digest = hashlib.sha256(payload_bytes).hexdigest()
     merge_mode = (
         "json-object"

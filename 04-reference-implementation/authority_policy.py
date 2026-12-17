@@ -6,6 +6,18 @@ from typing import Literal
 Effect = Literal["allow", "deny", "refer"]
 
 
+def _validate_identifier(value: str, name: str) -> None:
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a string")
+    if not value.strip():
+        raise ValueError(f"{name} must be non-empty")
+
+
+def _validate_timestamp(value: int, name: str) -> None:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be an integer")
+
+
 @dataclass(frozen=True)
 class Grant:
     principal: str
@@ -13,6 +25,16 @@ class Grant:
     not_before: int
     expires_at: int
     revoked_at: int | None = None
+
+    def __post_init__(self) -> None:
+        _validate_identifier(self.principal, "principal")
+        _validate_identifier(self.action, "action")
+        _validate_timestamp(self.not_before, "not_before")
+        _validate_timestamp(self.expires_at, "expires_at")
+        if self.expires_at <= self.not_before:
+            raise ValueError("expires_at must be later than not_before")
+        if self.revoked_at is not None:
+            _validate_timestamp(self.revoked_at, "revoked_at")
 
 
 @dataclass(frozen=True)
@@ -22,8 +44,11 @@ class PolicyRule:
     priority: int
 
     def __post_init__(self) -> None:
+        _validate_identifier(self.action, "action")
         if self.effect not in ("allow", "deny", "refer"):
             raise ValueError(f"invalid policy effect: {self.effect!r}")
+        if isinstance(self.priority, bool) or not isinstance(self.priority, int):
+            raise TypeError("priority must be an integer")
 
 
 @dataclass(frozen=True)
@@ -31,11 +56,31 @@ class Decision:
     effect: Effect
     reason: str
 
+    def __post_init__(self) -> None:
+        if self.effect not in ("allow", "deny", "refer"):
+            raise ValueError(f"invalid decision effect: {self.effect!r}")
+        _validate_identifier(self.reason, "reason")
+
 
 @dataclass(frozen=True)
 class AggregationConstraint:
     actions: frozenset[str]
     reason: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.actions, frozenset):
+            raise TypeError("actions must be a frozenset")
+        if not self.actions:
+            raise ValueError("actions must not be empty")
+        for action in self.actions:
+            _validate_identifier(action, "action")
+        _validate_identifier(self.reason, "reason")
+
+
+def _validate_request(*, principal: str, action: str, at: int) -> None:
+    _validate_identifier(principal, "principal")
+    _validate_identifier(action, "action")
+    _validate_timestamp(at, "at")
 
 
 def evaluate_authority(
@@ -46,7 +91,12 @@ def evaluate_authority(
     at: int,
     rules: list[PolicyRule],
 ) -> Decision:
-    """Evaluate one time-bounded grant against action-scoped priority rules."""
+    """Evaluate a time-bounded grant using the highest-priority matching rules.
+
+    At equal priority, deny takes precedence over refer, which takes precedence
+    over allow. Lower-priority rules do not override the highest-priority set.
+    """
+    _validate_request(principal=principal, action=action, at=at)
     if grant is None:
         return Decision("deny", "no grant")
     if grant.principal != principal:
@@ -91,8 +141,12 @@ def evaluate_aggregate_authority(
     A refer decision propagates to the caller unless a denial or aggregation
     constraint requires a stronger fail-closed result.
     """
+    _validate_identifier(principal, "principal")
+    _validate_timestamp(at, "at")
     if not actions:
         return Decision("deny", "no actions requested")
+    for action in actions:
+        _validate_identifier(action, "action")
 
     referral: Decision | None = None
     for action in sorted(actions):
@@ -124,12 +178,22 @@ class Ticket:
 
     A ticket is evidence of a past decision, not authority. It never grants
     anything by itself: use_ticket() re-evaluates against *current* grant state.
+    Tickets are reusable until expiry; this stateless reference does not consume
+    a ticket or prevent repeated authorized executions.
     """
 
     principal: str
     action: str
     issued_at: int
     expires_at: int
+
+    def __post_init__(self) -> None:
+        _validate_identifier(self.principal, "principal")
+        _validate_identifier(self.action, "action")
+        _validate_timestamp(self.issued_at, "issued_at")
+        _validate_timestamp(self.expires_at, "expires_at")
+        if self.expires_at <= self.issued_at:
+            raise ValueError("expires_at must be later than issued_at")
 
 
 def issue_ticket(
@@ -142,6 +206,8 @@ def issue_ticket(
     ttl: int,
 ) -> Ticket | Decision:
     """Return a Ticket only for allow; return deny or refer decisions unchanged."""
+    if isinstance(ttl, bool) or not isinstance(ttl, int):
+        raise TypeError("ttl must be an integer")
     if ttl <= 0:
         raise ValueError("ttl must be positive")
     decision = evaluate_authority(
@@ -162,6 +228,7 @@ def use_ticket(
     rules: list[PolicyRule],
 ) -> Decision:
     """Authorize execution: bind the ticket, then re-check current state."""
+    _validate_request(principal=principal, action=action, at=at)
     if ticket.principal != principal or ticket.action != action:
         return Decision("deny", "ticket does not match request")
     if at < ticket.issued_at:
@@ -193,6 +260,12 @@ def evaluate_in_session(
     A step is denied when it completes a prohibited combination. A refer
     decision remains a referral and must not be treated as execution authority.
     """
+    _validate_request(principal=principal, action=action, at=at)
+    if not isinstance(prior_actions, frozenset):
+        raise TypeError("prior_actions must be a frozenset")
+    for prior_action in prior_actions:
+        _validate_identifier(prior_action, "prior_action")
+
     decision = evaluate_authority(
         grant=grant, principal=principal, action=action, at=at, rules=rules
     )

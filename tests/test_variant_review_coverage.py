@@ -47,12 +47,15 @@ def _review(service, *, approve: bool = True):
     )
 
 
-def test_store_layout_review_with_healthy_audit_persists_both(tmp_path: Path) -> None:
+def test_store_layout_review_with_healthy_audit_persists_both(
+    tmp_path: Path, request: pytest.FixtureRequest
+) -> None:
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with _store_layout_system(tmp_path):
             service, approvals, _, audit, *_ = baseline_scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
 
             result = _review(service)
@@ -69,13 +72,15 @@ def test_store_layout_review_with_healthy_audit_persists_both(tmp_path: Path) ->
 
 def test_store_layout_review_audit_failure_stays_blocked_until_recovery(
     tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> None:
     """Separate-store review failure remains unresolved until recovery."""
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with _store_layout_system(tmp_path):
             service, approvals, _, audit, *_ = baseline_scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
             audit.fail_next_write = True
 
@@ -103,13 +108,15 @@ def test_store_layout_review_audit_failure_stays_blocked_until_recovery(
 
 def test_review_audit_failure_is_not_execution_authority(
     tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> None:
     """Directly stage review state and verify failed audit cannot authorize."""
     reset_shared_connections()
+    request.addfinalizer(reset_shared_connections)
     try:
         with _store_layout_system(tmp_path):
             service, approvals, _, audit, *_ = baseline_scenarios._system(
-                tmp_path, state="PENDING"
+                tmp_path, request=request, state="PENDING"
             )
             audit.fail_next_write = True
 
