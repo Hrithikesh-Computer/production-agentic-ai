@@ -1,38 +1,27 @@
-# Production Agentic AI
+# Agentic AI Reliability Research
 
 [![Security](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
 [![CI](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg?job=codeql)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
 
-A research-oriented engineering handbook for designing and validating reliable production AI systems.
+A research-oriented handbook and local reference workspace for reliability in agentic AI systems.
 
-## What this is
+## At a glance
 
-This is a focused research and reference repository on production agentic AI reliability. It centers on two primary themes, with failure modes treated as a lens across both:
+- **What it is:** engineering research plus small, tested local reference slices for response delivery, authority evaluation, NDJSON decoding, and CRM approval/audit behavior.
+- **Three commands to run locally** (after installing the locked development dependencies):
 
-- Agent architecture, including authority and intent as research hypotheses
-- Context engineering and lifecycle management
+  ```bash
+  python -m pytest -q
+  python -m ruff check .
+  python 04-reference-implementation/adaptive-response-filter/demo.py
+  ```
 
-Response delivery is a production failure case used to examine reliability trade-offs, not a third standalone theme. The repository contains explicit evidence boundaries and two narrow, tested local reference slices: the `adaptive-response-filter` protocol example and the bounded authority evaluator.
-
-## What this is not
-
-- Not a production platform, framework, or agent runtime.
-- Not a live CRM, EMR, governance, or multi-agent system.
-- Not a collection of enterprise design sketches; those are retained under `archive/`.
-- Does not claim production measurements or deployed results for the research notes.
-
-## Current Implementation Boundary
-
-The implemented slices include a local authenticated-envelope/reassembly protocol with CRC32, HMAC-SHA256, and a whole-response digest; a bounded authority evaluator; an incremental NDJSON decoder; a browser harness for an NDJSON-over-HTTP candidate; an in-memory CRM workflow simulation; and separate SQLite-backed approval/audit validation variants. The SQLite prototype now keeps review decisions non-executable until the approval audit event is durable and provides explicit recovery for interrupted review and CRM execution paths. These are deterministic local validations only: none of the CRM examples is a live CRM, identity provider, model integration, production approval service, or production runtime. Downstream audit-writer integrity, operational recovery ownership, shared-database-specific behavior, and external integration remain separate boundaries.
-
-The active runtime and dependency boundary is documented once in [ROADMAP.md](./ROADMAP.md#systemic-dependencies--future-research-context) and [04-reference-implementation/README.md](./04-reference-implementation/README.md).
+- **What it deliberately is not:** a production platform, agent runtime, live CRM or identity integration, deployment, or evidence of customer outcomes.
 
 ## Architecture
 
-The CRM diagram is a proposed target: employee identity, CRM authorization, model access, approval, and audit all cross explicit trust boundaries. It is not a map of deployed services. The repository separately contains local response-filter, authority-evaluator, and CRM approval/audit validation slices; they do not form a deployed end-to-end agent.
-
-Source: [`docs/architecture.mmd`](docs/architecture.mmd). See the [proposed solution overview](./architecture/00-solution-overview.md), [container view](./architecture/01-context-and-containers.md), [threat model](./architecture/04-threat-model.md), and [ADR catalog](./docs/adr/README.md).
+The diagram is a proposed CRM target, not a map of deployed services. The repository's local response-filter, authority, stream-decoder, and CRM validation slices are separate; they do not form an end-to-end agent. See the [proposed solution overview](architecture/00-solution-overview.md), [threat model](architecture/04-threat-model.md), and [ADR catalog](docs/adr/README.md).
 
 ```mermaid
 flowchart LR
@@ -85,41 +74,21 @@ flowchart LR
     provider_reply --> model_output
     write --> crm
     audit -->|"proposed audit events"| auditstore
-    subgraph local["Separate implemented local evidence slices"]
-        filter["Response-filter reference"]
-        authority["Bounded authority evaluator"]
-        sqlite["SQLite CRM validation variants"]
-        tests["Local tests and evidence"]
-        filter --> tests
-        authority --> tests
-        sqlite --> tests
-    end
 ```
 
-### Deliberately Not Built
+## Evidence snapshot
 
-- **A deployed end-to-end agent or CRM integration:** the CRM architecture is
-  a proposal; local reference slices are separate and do not form that system.
-- **General-purpose persistent agent memory:** cross-session memory is deferred
-  until representative workflows, data ownership, retention, and deletion
-  requirements exist.
-- **A portable signed approval token or production audit guarantee:** the
-  proposal favors server-side, action-bound approval and live policy checks;
-  local SQLite tests do not establish deployment durability or tamper resistance.
+Evidence levels describe the scope of each slice, not production readiness.
+See the [evidence ledger](docs/EVIDENCE.md) and [repository evidence record](EVIDENCE.md)
+for details and current local verification.
 
-### How This Fails
-
-The proposed CRM workflow below is not implemented. The “next” column describes
-the safety response the design calls for; it is not evidence that a deployed
-service performs it.
-
-| Failure mode | Detection | What happens next |
+| Slice | Evidence present | Boundary |
 |---|---|---|
-| A requester or reviewer is spoofed, revoked, out of scope, or no longer authorized. | Local identity/authority prototypes test scope, expiry, and current-policy checks; production identity integration is absent. | Deny the action and refer to an authorized human/identity owner. Do not infer identity from model output. |
-| Prompt injection or a model proposes an unauthorized action. | There is no model runtime in the local CRM examples, so this threat has no runtime test here. | Treat model output as untrusted; require action-bound human approval and a fresh authority check before any write. Escalate unresolved ambiguity. |
-| Approval is stale, replayed, or no longer matches the current CRM record. | Local SQLite variants test expiry, conditional claims, record-version checks, replay, and approval/audit recovery. | Keep execution blocked; require a fresh review after state changes. These local checks do not prove behavior against a live CRM. |
-| Approval/audit persistence fails or the shared local database is corrupt. | Fault-injection tests classify recoverable pending state and unavailable/corrupt state; the current and fixed variants differ in rollback/recovery behavior. | Fail closed: do not execute the write; use the variant's explicit recovery path or escalate to a designated operator once ownership is assigned. Production recovery ownership remains undefined. |
-| A response stream is truncated, malformed, or has invalid integrity metadata. | Local envelope/decoder tests exercise size, ordering, digest, and malformed-record cases; synthetic browser evidence is separate. | Reject incomplete/corrupt output and use only bounded caller-driven retry/fallback where the reference protocol supports it; no CRM client integration is claimed. |
+| Response delivery | Local envelope/reassembly code, tests, demo, and synthetic browser experiments ([implementation](04-reference-implementation/adaptive-response-filter/), [benchmark evidence](benchmarks/response-delivery/browser-matrix-evidence.md)) | Synthetic and runtime-dependent; no production-network or customer measurements. |
+| Authority policy | Deterministic bounded evaluator and local tests ([code](04-reference-implementation/authority_policy.py), [tests](tests/test_authority_policy.py)) | Does not establish authenticated identity or semantic alignment. |
+| NDJSON decoding | Incremental decoder and malformed/size/failure-guard tests ([code](04-reference-implementation/ndjson_stream.py), [tests](tests/test_ndjson_stream.py)) | A local parser slice, not a deployed transport or client integration. |
+| CRM approval and audit | In-memory workflow plus separate SQLite validation variants, contract tests, and evidence checks ([prototype](prototypes/crm_operational_copilot/), [evidence](EVIDENCE.md)) | No live CRM, identity provider, model runtime, distributed coordination, or production audit guarantee. |
+| Context lifecycle | Research hypothesis and explicit deferral ([research note](02-context-and-memory/01-beyond-token-windows.md), [decision](docs/CONTEXT-LIFECYCLE-DECISION.md)) | No local context-lifecycle implementation or benchmark. |
 
 ### Evidence levels
 
@@ -140,33 +109,33 @@ service performs it.
 
 ### Decision Records
 
-The canonical ADR catalog contains five records, including alternatives and
-trade-offs. Start with [ADR-001: response delivery](architecture/02-decisions/ADR-001-response-delivery.md),
-[ADR-002: approval evidence and signing](architecture/02-decisions/ADR-002-approval-signing.md),
-and [ADR-003: context lifecycle deferral](architecture/02-decisions/ADR-003-context-lifecycle-deferral.md).
+No current investigation demonstrates L3 or higher environment validation. The
+complete [evidence map](REPO-MAP.md) distinguishes active local work from
+historical archives.
 
-## Limitations and Non-Goals
+## Quick start
 
-- The repository is a research handbook with narrow local reference slices, not a production agent platform or live CRM integration.
-- The CRM architecture is proposed. Real identity, CRM, model-provider, approval, and audit integrations are not present or customer-validated.
+Requires Python and the locked development dependencies. With GNU Make and `uv`, install them using `make setup`; otherwise install `requirements-dev.lock` in your environment. The commands in the top summary run tests, lint, and the standalone demo without external services.
+
+For focused CRM checks, use `python -m pytest -q prototypes/crm_operational_copilot`; to run the mock workflow, use `python prototypes/crm_operational_copilot/approval_workflow.py`. These exercise local code only.
+
+## Scope and limitations
+
+- The repository is a research handbook with bounded local references, not a production platform, framework, or runtime.
+- The CRM architecture is proposed. Real identity, CRM, model-provider, approval, and audit integrations are absent.
 - The local CRM slice binds approval identities to tenant-qualified lookups and records execution intent before a CRM mutation. Recovery is on-demand only; no scheduler, operational owner, or RTO is implemented.
-- Local tests and SQLite contention experiments do not establish distributed consistency, production availability, tamper-resistant audit, or operational recovery.
-- No production deployment, customer outcome, or L3+ environment validation is claimed; maturity applies to individual evidence slices only.
+- Local tests and SQLite experiments do not establish distributed consistency, availability, tamper-resistant audit, or operational recovery.
+- No production deployment, customer outcome, or L3+ environment validation is claimed. Maturity applies only to individual evidence slices.
+- Historical design sketches, evaluations, and review records are retained in [`archive/`](archive/) and are not current project guidance.
 
-## Security
+## Where to go next
 
-See [SECURITY.md](SECURITY.md) for private vulnerability reporting, [the repository threat model](docs/threat-model.md) for implemented local controls and gaps, and the [proposed CRM STRIDE model](architecture/04-threat-model.md) for discovery risks that are not claims about implemented services.
-See the [current evidence ledger](docs/EVIDENCE.md) for a concise claim-to-evidence map and the latest local verification status.
-
-### Security Checks
-
-| Attack or probe | Expected defense | Result |
-|---|---|---|
-| Oversized or malformed protocol records | Reject records that exceed decoder/envelope limits or violate structure and integrity. | Covered by [`test_envelope.py`](04-reference-implementation/adaptive-response-filter/test_envelope.py) and [`test_reassembler.py`](04-reference-implementation/adaptive-response-filter/test_reassembler.py); local CI includes these tests. |
-| Stale, replayed, or unauthorized approval | Fail closed before writes; recheck current authority and record state. | Covered by [`test_approval_workflow.py`](prototypes/crm_operational_copilot/test_approval_workflow.py) and [`test_execution_service.py`](prototypes/crm_operational_copilot/test_execution_service.py) for local variants only. |
-| Prompt injection or model-output tampering | Not applicable to the implemented slices: there is no model runtime. | The proposed CRM design still requires untrusted-output handling; no runtime defense is claimed. |
-| Secret-like values in repository history | Scan commits with Gitleaks. | Workflow configured; remote execution has not yet been verified. |
-| Vulnerable dependencies | Run `pip-audit` against the hash-locked development environment. | Pass locally: no known vulnerabilities after updating affected lockfile packages; see [`requirements-dev.lock`](requirements-dev.lock) and [`docs/EVIDENCE.md`](docs/EVIDENCE.md). Remote workflow execution is unverified. |
+- [Reading guide](docs/reading-guide.md) — packaging reality, evidence-first reading, active dependencies, and article-to-code alignment.
+- [Roadmap](ROADMAP.md) and [repository map](REPO-MAP.md) — current scope and directory inventory.
+- [Architecture and decisions](architecture/README.md) — proposed CRM design and its alternatives.
+- [Evidence ledger](docs/EVIDENCE.md) and [evidence record](EVIDENCE.md) — claims, verification, and explicit limits.
+- [Engineering principles](docs/engineering-principles.md), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md).
+- [Benchmarks](benchmarks/README.md) — bounded local measurements and their limitations.
 
 ### Further Reading
 
@@ -436,7 +405,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for review standards and
 - [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) documents a separate Pólya-based approach to structured algorithm problem solving.
 - [median-two-sorted-arrays-polya](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya) is a focused study of algorithm contracts, invariants, and reference testing.
 - [llm-api-resilience](https://github.com/Hrithikesh-Computer/llm-api-resilience) is a separate public proof of concept for LLM API boundaries; it is not a runtime dependency of this repository.
-
 ## License
 
-See [LICENSE](./LICENSE).
+See [LICENSE](LICENSE).

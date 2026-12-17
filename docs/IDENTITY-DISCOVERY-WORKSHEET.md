@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-**No production writes.** This worksheet resolves the identity and tenancy facts required before a non-production CRM integration. The local provider stores identities under `(principal, tenant)` and requires both values for resolution and authorization ([implementation](prototypes/crm_operational_copilot/identity_provider.py), [tests](prototypes/crm_operational_copilot/test_identity_provider.py)). This is a local isolation behavior, not authenticated identity or proof of a production tenancy model.
+**No production writes.** This worksheet resolves the identity and tenancy facts required before a non-production CRM integration. The local provider stores identities under `(principal, tenant)` and requires both values for resolution and authorization ([implementation](../prototypes/crm_operational_copilot/identity_provider.py), [tests](../prototypes/crm_operational_copilot/test_identity_provider.py)). This is a local isolation behavior, not authenticated identity or proof of a production tenancy model.
 
 ## 2. Questions for the Identity Owner
 
@@ -46,4 +46,4 @@ Run with synthetic principals and no production writes. Use real IdP test identi
 
 A confirmed single-tenant deployment makes cross-tenant collision I2 a non-issue for that deployment scope, but does not establish principal uniqueness or future multi-tenant safety. The identity owner must confirm Q1 in writing; do not assume single tenancy from local fixtures or the repository. Any later tenant expansion reopens I2 acceptance.
 
-**Evidence tier:** source and [local identity tests](prototypes/crm_operational_copilot/test_identity_provider.py) verify tenant-qualified lookup behavior; they do not authenticate identities or validate an external IdP. The production tenancy model and subject namespace remain UNKNOWN pending owner answers to Q1-Q4.
+**Evidence tier:** source and [local identity tests](../prototypes/crm_operational_copilot/test_identity_provider.py) verify tenant-qualified lookup behavior; they do not authenticate identities or validate an external IdP. The production tenancy model and subject namespace remain UNKNOWN pending owner answers to Q1-Q4.

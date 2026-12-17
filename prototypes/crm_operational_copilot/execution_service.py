@@ -89,6 +89,19 @@ class CRMExecutionService:
             return self._result("missing", "approval_missing", approval_id)
         if approval.requester_id != requester_id or approval.reviewer_id != reviewer_id:
             return self._result("denied", "identity_mismatch", approval_id)
+        requester_identity = self.identities.authorize(
+            requester_id, approval.requester_tenant, requester_scope, at=at
+        )
+        reviewer_identity = self.identities.authorize(
+            reviewer_id, approval.reviewer_tenant, reviewer_scope, at=at
+        )
+        if not requester_identity.allowed or not reviewer_identity.allowed:
+            reason = (
+                "revoked"
+                if "revoked" in {requester_identity.reason, reviewer_identity.reason}
+                else "scope"
+            )
+            return self._invalidate(approval, reason, at)
         if approval.state in {"EXECUTING", "AUDIT_PENDING"}:
             if approval.execution_id is not None:
                 ledger = self.crm.ledger_result(approval.execution_id, approval.state)

@@ -33,9 +33,9 @@ The out-of-scope [EMR-to-PostgreSQL architecture analysis](archive/design-sketch
 - `README.md` [entry point]
 - `ROADMAP.md` [doc-only]
 - `STYLE_GUIDE.md` [doc-only]
-- `CONTEXT-LIFECYCLE-DECISION.md` [doc-only]
+- `docs/CONTEXT-LIFECYCLE-DECISION.md` [doc-only]
 - `EVIDENCE.md` [doc-only]
-- `mutation_check.py` [temporary-copy mutation runner for authority, NDJSON, and CRM workflow tests]
+- `scripts/mutation_check.py` [temporary-copy mutation runner for authority, NDJSON, and CRM workflow tests]
 - `pyproject.toml` (Python project configuration)
 
 ## `architecture/`

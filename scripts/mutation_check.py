@@ -2,7 +2,7 @@
 """Mutation check for authority, NDJSON, and approval-workflow behavior.
 
 Usage (from the repository root):
-    python mutation_check.py --impl 04-reference-implementation --tests tests
+    python scripts/mutation_check.py --impl 04-reference-implementation --tests tests
 
 Each mutant makes one small change to the implementation. A mutant counts as
 KILLED when the test suite then fails, SURVIVED when it still passes.
@@ -10,6 +10,7 @@ A mutant whose target text no longer exists is reported NOT APPLICABLE: that
 means the source changed, so review the mutant (or add a new one) by hand.
 Exit code is 1 if any mutant survived.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,85 +23,181 @@ from pathlib import Path
 
 DENY_NO_GRANT = '    if grant is None:\n        return Decision("deny", "no grant")\n'
 AUTH = {
-    "drop not_before": ('    if at < grant.not_before:\n        return Decision("deny", "grant not yet valid")\n', ""),
+    "drop not_before": (
+        '    if at < grant.not_before:\n        return Decision("deny", "grant not yet valid")\n',
+        "",
+    ),
     "not_before <=": ("if at < grant.not_before:", "if at <= grant.not_before:"),
     "drop no-grant": (DENY_NO_GRANT, "    assert grant is not None\n"),
     "expiry >": ("if at >= grant.expires_at:", "if at > grant.expires_at:"),
     "revocation >": ("and at >= grant.revoked_at", "and at > grant.revoked_at"),
-    "drop revocation": ('    if grant.revoked_at is not None and at >= grant.revoked_at:\n        return Decision("deny", "grant revoked")\n', ""),
-    "tie: allow wins": ('if "deny" in winning_effects:', 'if "deny" in winning_effects and len(winning_effects) == 1:'),
-    "refer: deny loses tie": ('if "deny" in winning_effects:', 'if "deny" in winning_effects and "refer" not in winning_effects:'),
-    "refer: ignored": ('if "refer" in winning_effects:', 'if False:'),
-    "refer: allow wins tie": ('if "refer" in winning_effects:', 'if "refer" in winning_effects and "allow" not in winning_effects:'),
+    "drop revocation": (
+        '    if grant.revoked_at is not None and at >= grant.revoked_at:\n        return Decision("deny", "grant revoked")\n',
+        "",
+    ),
+    "tie: allow wins": (
+        'if "deny" in winning_effects:',
+        'if "deny" in winning_effects and len(winning_effects) == 1:',
+    ),
+    "refer: deny loses tie": (
+        'if "deny" in winning_effects:',
+        'if "deny" in winning_effects and "refer" not in winning_effects:',
+    ),
+    "refer: ignored": ('if "refer" in winning_effects:', "if False:"),
+    "refer: allow wins tie": (
+        'if "refer" in winning_effects:',
+        'if "refer" in winning_effects and "allow" not in winning_effects:',
+    ),
     "priority min": ("highest_priority = max(", "highest_priority = min("),
-    "no policy -> allow": ('return Decision("deny", "no applicable policy")', 'return Decision("allow", "no applicable policy")'),
-    "ignore principal": ('    if grant.principal != principal:\n        return Decision("deny", "principal mismatch")\n', ""),
-    "ignore action": ('    if grant.action != action:\n        return Decision("deny", "action mismatch")\n', ""),
-    "rules unfiltered": ("applicable = [rule for rule in rules if rule.action == action]", "applicable = list(rules)"),
-    "agg: skip constraints": ("        if constraint.actions.issubset(actions):", "        if False:"),
-    "agg: intersect not subset": ("constraint.actions.issubset(actions)", "bool(constraint.actions & actions)"),
+    "no policy -> allow": (
+        'return Decision("deny", "no applicable policy")',
+        'return Decision("allow", "no applicable policy")',
+    ),
+    "ignore principal": (
+        '    if grant.principal != principal:\n        return Decision("deny", "principal mismatch")\n',
+        "",
+    ),
+    "ignore action": (
+        '    if grant.action != action:\n        return Decision("deny", "action mismatch")\n',
+        "",
+    ),
+    "rules unfiltered": (
+        "applicable = [rule for rule in rules if rule.action == action]",
+        "applicable = list(rules)",
+    ),
+    "agg: skip constraints": (
+        "        if constraint.actions.issubset(actions):",
+        "        if False:",
+    ),
+    "agg: intersect not subset": (
+        "constraint.actions.issubset(actions)",
+        "bool(constraint.actions & actions)",
+    ),
     "agg: skip per-action checks": (
         '        if decision.effect == "deny":\n            return decision\n',
-        '        if False:\n            return decision\n',
+        "        if False:\n            return decision\n",
     ),
-    "agg: empty allowed": ('    if not actions:\n        return Decision("deny", "no actions requested")\n', ""),
-    "agg: drop refer propagation": ('    if referral is not None:\n        return referral\n', '    if False:\n        return referral\n'),
-    "ticket: no re-eval at use": ("    current_decision = evaluate_authority(\n        grant=current_grant, principal=principal, action=action, at=at, rules=rules\n    )\n    if current_decision.effect == \"deny\":\n        return current_decision\n    if at >= ticket.expires_at:\n        return Decision(\"deny\", \"ticket expired\")\n    return current_decision", '    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n    return Decision("allow", "ticket valid")'),
-    "ticket: stale-check bug": ("    current_decision = evaluate_authority(\n        grant=current_grant, principal=principal, action=action, at=at, rules=rules\n    )", "    current_decision = evaluate_authority(\n        grant=current_grant, principal=principal, action=action, at=ticket.issued_at, rules=rules\n    )"),
-    "ticket: revocation before expiry": ('    if current_decision.effect == "deny":\n        return current_decision\n    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n', '    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n    if current_decision.effect == "deny":\n        return current_decision\n'),
-    "ticket: skip before-issue": ('    if at < ticket.issued_at:\n        return Decision("deny", "ticket used before issue time")\n', ""),
-    "ticket: skip binding": ('    if ticket.principal != principal or ticket.action != action:\n        return Decision("deny", "ticket does not match request")\n', ""),
-    "ticket: bind principal only": ("ticket.principal != principal or ticket.action != action", "ticket.principal != principal"),
-    "ticket: bind action only": ("ticket.principal != principal or ticket.action != action", "ticket.action != action"),
-    "ticket: skip expiry": ('    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n', ""),
-    "ticket: expiry boundary >": ("if at >= ticket.expires_at:", "if at > ticket.expires_at:"),
-    "ticket: refer issues ticket": ('if decision.effect != "allow":', 'if decision.effect == "deny":'),
-    "ticket: ttl guard removed": ('    if ttl <= 0:\n        raise ValueError("ttl must be positive")\n', ""),
-    "session: ignore prior": ("combined = prior_actions | {action}", "combined = frozenset({action})"),
-    "session: skip constraint": ("        if action in constraint.actions and constraint.actions <= combined:", "        if False:"),
-    "session: any-member match": ("constraint.actions <= combined", "bool(constraint.actions & combined)"),
-    "session: drop individual denial": ('    if decision.effect == "deny":\n        return decision\n    combined', "    combined"),
+    "agg: empty allowed": (
+        '    if not actions:\n        return Decision("deny", "no actions requested")\n',
+        "",
+    ),
+    "agg: drop refer propagation": (
+        "    if referral is not None:\n        return referral\n",
+        "    if False:\n        return referral\n",
+    ),
+    "ticket: no re-eval at use": (
+        '    current_decision = evaluate_authority(\n        grant=current_grant, principal=principal, action=action, at=at, rules=rules\n    )\n    if current_decision.effect == "deny":\n        return current_decision\n    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n    return current_decision',
+        '    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n    return Decision("allow", "ticket valid")',
+    ),
+    "ticket: stale-check bug": (
+        "    current_decision = evaluate_authority(\n        grant=current_grant, principal=principal, action=action, at=at, rules=rules\n    )",
+        "    current_decision = evaluate_authority(\n        grant=current_grant, principal=principal, action=action, at=ticket.issued_at, rules=rules\n    )",
+    ),
+    "ticket: revocation before expiry": (
+        '    if current_decision.effect == "deny":\n        return current_decision\n    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n',
+        '    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n    if current_decision.effect == "deny":\n        return current_decision\n',
+    ),
+    "ticket: skip before-issue": (
+        '    if at < ticket.issued_at:\n        return Decision("deny", "ticket used before issue time")\n',
+        "",
+    ),
+    "ticket: skip binding": (
+        '    if ticket.principal != principal or ticket.action != action:\n        return Decision("deny", "ticket does not match request")\n',
+        "",
+    ),
+    "ticket: bind principal only": (
+        "ticket.principal != principal or ticket.action != action",
+        "ticket.principal != principal",
+    ),
+    "ticket: bind action only": (
+        "ticket.principal != principal or ticket.action != action",
+        "ticket.action != action",
+    ),
+    "ticket: skip expiry": (
+        '    if at >= ticket.expires_at:\n        return Decision("deny", "ticket expired")\n',
+        "",
+    ),
+    "ticket: expiry boundary >": (
+        "if at >= ticket.expires_at:",
+        "if at > ticket.expires_at:",
+    ),
+    "ticket: refer issues ticket": (
+        'if decision.effect != "allow":',
+        'if decision.effect == "deny":',
+    ),
+    "ticket: ttl guard removed": (
+        '    if ttl <= 0:\n        raise ValueError("ttl must be positive")\n',
+        "",
+    ),
+    "session: ignore prior": (
+        "combined = prior_actions | {action}",
+        "combined = frozenset({action})",
+    ),
+    "session: skip constraint": (
+        "        if action in constraint.actions and constraint.actions <= combined:",
+        "        if False:",
+    ),
+    "session: any-member match": (
+        "constraint.actions <= combined",
+        "bool(constraint.actions & combined)",
+    ),
+    "session: drop individual denial": (
+        '    if decision.effect == "deny":\n        return decision\n    combined',
+        "    combined",
+    ),
     "session: refer becomes allow": (
-        "    for constraint in aggregation_constraints:\n        if action in constraint.actions and constraint.actions <= combined:\n            return Decision(\"deny\", constraint.reason)\n    return decision\n",
-        "    for constraint in aggregation_constraints:\n        if action in constraint.actions and constraint.actions <= combined:\n            return Decision(\"deny\", constraint.reason)\n    return Decision(\"allow\", \"session allowed\")\n",
+        '    for constraint in aggregation_constraints:\n        if action in constraint.actions and constraint.actions <= combined:\n            return Decision("deny", constraint.reason)\n    return decision\n',
+        '    for constraint in aggregation_constraints:\n        if action in constraint.actions and constraint.actions <= combined:\n            return Decision("deny", constraint.reason)\n    return Decision("allow", "session allowed")\n',
     ),
-    "ticket: use refer becomes allow": ('    return current_decision\n\n\ndef evaluate_in_session', '    return Decision("allow", "ticket valid")\n\n\ndef evaluate_in_session'),
+    "ticket: use refer becomes allow": (
+        "    return current_decision\n\n\ndef evaluate_in_session",
+        '    return Decision("allow", "ticket valid")\n\n\ndef evaluate_in_session',
+    ),
 }
 WORKFLOW = {
     "workflow: accept disallowed proposal field": (
-        '        current = self._now(at)\n        if field not in ALLOWED_UPDATE_FIELDS:\n            raise ValueError(f"Field \'{field}\' cannot be updated by this prototype.")\n',
-        '        current = self._now(at)\n        if False:\n            raise ValueError(f"Field \'{field}\' cannot be updated by this prototype.")\n',
+        "        current = self._now(at)\n        if field not in ALLOWED_UPDATE_FIELDS:\n            raise ValueError(f\"Field '{field}' cannot be updated by this prototype.\")\n",
+        "        current = self._now(at)\n        if False:\n            raise ValueError(f\"Field '{field}' cannot be updated by this prototype.\")\n",
     ),
     "connector: accept disallowed approved field": (
         '        if reviewer_decision.effect != "allow":\n            raise PermissionError("reviewer approval authority is no longer valid")\n        if field not in ALLOWED_UPDATE_FIELDS:\n            raise ValueError(f"Field \'{field}\' cannot be updated by this prototype.")\n',
         '        if reviewer_decision.effect != "allow":\n            raise PermissionError("reviewer approval authority is no longer valid")\n        if False:\n            raise ValueError(f"Field \'{field}\' cannot be updated by this prototype.")\n',
     ),
-    "workflow: skip actor binding": ('        if actor != proposal.requester:\n', '        if False:\n'),
-    "workflow: skip approved-state check": ('        if record.status != "approved":\n', '        if False:\n'),
+    "workflow: skip actor binding": (
+        "        if actor != proposal.requester:\n",
+        "        if False:\n",
+    ),
+    "workflow: skip approved-state check": (
+        '        if record.status != "approved":\n',
+        "        if False:\n",
+    ),
     "workflow: ignore referral handling": (
         '            raise PermissionError(decision.reason)\n        if decision.effect == "refer":\n',
-        '            raise PermissionError(decision.reason)\n        if False:\n',
+        "            raise PermissionError(decision.reason)\n        if False:\n",
     ),
-    "workflow: skip reviewer recheck": ('            if reviewer_decision.effect != "allow":\n', '            if False:\n'),
+    "workflow: skip reviewer recheck": (
+        '            if reviewer_decision.effect != "allow":\n',
+        "            if False:\n",
+    ),
     "workflow: skip execution expiry": (
         '        if current >= proposal.expires_at:\n            record.status = "expired"\n            self._audit(\n                "proposal_expired", actor=actor, proposal=proposal, at=current\n',
         '        if False:\n            record.status = "expired"\n            self._audit(\n                "proposal_expired", actor=actor, proposal=proposal, at=current\n',
     ),
     "workflow: skip stale-record check": (
-        '        if (\n            self.crm.record_version(proposal.customer_id)\n            != proposal.expected_record_version\n        ):\n',
-        '        if False:\n',
+        "        if (\n            self.crm.record_version(proposal.customer_id)\n            != proposal.expected_record_version\n        ):\n",
+        "        if False:\n",
     ),
     "workflow: skip connector record binding": (
-        '            or proposal.customer_id != customer_id\n',
-        '',
+        "            or proposal.customer_id != customer_id\n",
+        "",
     ),
     "workflow: skip connector field binding": (
-        '            or proposal.field != field\n',
-        '',
+        "            or proposal.field != field\n",
+        "",
     ),
     "workflow: skip connector value binding": (
-        '            or proposal.proposed_value != value\n',
-        '',
+        "            or proposal.proposed_value != value\n",
+        "",
     ),
     "workflow: allow replay after execution": (
         '        if record.status != "approved":\n',
@@ -108,15 +205,15 @@ WORKFLOW = {
     ),
     "workflow: omit execution-started audit": (
         '        self._audit("execution_started", actor=actor, proposal=proposal, at=current)\n',
-        '        pass\n',
+        "        pass\n",
     ),
     "workflow: mislabel execution-started audit": (
         'self._audit("execution_started", actor=actor, proposal=proposal, at=current)',
         'self._audit("execution_succeeded", actor=actor, proposal=proposal, at=current)',
     ),
     "workflow: skip connector version check": (
-        '        if self._versions[customer_id] != expected_version:\n',
-        '        if False:\n',
+        "        if self._versions[customer_id] != expected_version:\n",
+        "        if False:\n",
     ),
 }
 NDJSON = {
@@ -124,34 +221,55 @@ NDJSON = {
         "        except Exception:\n            self._poison()\n            raise",
         "        except Exception:\n            raise",
     ),
-    "feed ignores failed flag": ('        if self._failed:\n            raise DecoderFailedError("decoder failed; discard the response and retry")\n        if self._finished:\n            raise ValueError("decoder is finished")', '        if self._finished:\n            raise ValueError("decoder is finished")'),
-    "finish ignores failed flag": ('        if self._failed:\n            raise DecoderFailedError("decoder failed; discard the response and retry")\n        if self._finished:\n            return', "        if self._finished:\n            return"),
+    "feed ignores failed flag": (
+        '        if self._failed:\n            raise DecoderFailedError("decoder failed; discard the response and retry")\n        if self._finished:\n            raise ValueError("decoder is finished")',
+        '        if self._finished:\n            raise ValueError("decoder is finished")',
+    ),
+    "finish ignores failed flag": (
+        '        if self._failed:\n            raise DecoderFailedError("decoder failed; discard the response and retry")\n        if self._finished:\n            return',
+        "        if self._finished:\n            return",
+    ),
     "no max when no newline": (
         '                if delimiter < 0:\n                    fragment = data[offset:]\n                    if len(fragment) > self._max - len(self._pending):\n                        raise RecordTooLargeError("record exceeds size limit")\n',
-        '                if delimiter < 0:\n                    fragment = data[offset:]\n',
+        "                if delimiter < 0:\n                    fragment = data[offset:]\n",
     ),
     "no max on complete record": (
         '                fragment = data[offset:delimiter]\n                if len(fragment) > self._max - len(self._pending):\n                    raise RecordTooLargeError("record exceeds size limit")\n',
-        '                fragment = data[offset:delimiter]\n',
+        "                fragment = data[offset:delimiter]\n",
     ),
     "limit off by one (>=)": (
-        '                fragment = data[offset:delimiter]\n                if len(fragment) > self._max - len(self._pending):\n',
-        '                fragment = data[offset:delimiter]\n                if len(fragment) >= self._max - len(self._pending):\n',
+        "                fragment = data[offset:delimiter]\n                if len(fragment) > self._max - len(self._pending):\n",
+        "                fragment = data[offset:delimiter]\n                if len(fragment) >= self._max - len(self._pending):\n",
     ),
-    "accept non-object": ('                if not isinstance(value, dict):\n                    raise NDJSONError("NDJSON records must be JSON objects")\n', ""),
-    "decode errors=ignore": ('line.decode("utf-8")', 'line.decode("utf-8", errors="ignore")'),
+    "accept non-object": (
+        '                if not isinstance(value, dict):\n                    raise NDJSONError("NDJSON records must be JSON objects")\n',
+        "",
+    ),
+    "decode errors=ignore": (
+        'line.decode("utf-8")',
+        'line.decode("utf-8", errors="ignore")',
+    ),
     "drop pending between feeds": (
-        '                self._pending.extend(fragment)\n                line = bytes(self._pending)',
-        '                self._pending = bytearray(fragment)\n                line = bytes(self._pending)',
+        "                self._pending.extend(fragment)\n                line = bytes(self._pending)",
+        "                self._pending = bytearray(fragment)\n                line = bytes(self._pending)",
     ),
     "finish ignores partial": (
         '        if self._pending:\n            self._poison()\n            raise IncompleteRecordError("stream ended inside an NDJSON record")\n',
         '        if self._pending:\n            raise IncompleteRecordError("stream ended inside an NDJSON record")\n',
     ),
-    "discard does not poison": ("        self._fail()\n        self._finished = True\n\n\ndef encode_record", "        self._finished = True\n\n\ndef encode_record"),
-    "blank lines not skipped": ("                if not line.strip():\n                    continue\n", ""),
+    "discard does not poison": (
+        "        self._fail()\n        self._finished = True\n\n\ndef encode_record",
+        "        self._finished = True\n\n\ndef encode_record",
+    ),
+    "blank lines not skipped": (
+        "                if not line.strip():\n                    continue\n",
+        "",
+    ),
     "ensure_ascii on": ("ensure_ascii=False", "ensure_ascii=True"),
-    "no failed-state lock": ('        if self._failed:\n            raise DecoderFailedError("decoder failed; discard the response and retry")\n        if self._finished:\n            raise ValueError("decoder is finished")', '        if self._finished:\n            raise ValueError("decoder is finished")'),
+    "no failed-state lock": (
+        '        if self._failed:\n            raise DecoderFailedError("decoder failed; discard the response and retry")\n        if self._finished:\n            raise ValueError("decoder is finished")',
+        '        if self._finished:\n            raise ValueError("decoder is finished")',
+    ),
 }
 PROTOCOL_ENVELOPE = {
     "envelope: drop message_id from HMAC": ('        "message_id": message_id,\n', ""),
@@ -224,8 +342,8 @@ PROTOCOL_REASSEMBLER = {
         "emit_receiver_outcome(ReceiverOutcome.ENVELOPE_INTEGRITY_REJECTED)",
     ),
     "receiver: report eviction for tombstoned replay": (
-        "            raise ValueError(\"message_id is tombstoned; replay rejected\")\n",
-        "            emit_receiver_outcome(ReceiverOutcome.TOMBSTONE_EVICTED)\n            raise ValueError(\"message_id is tombstoned; replay rejected\")\n",
+        '            raise ValueError("message_id is tombstoned; replay rejected")\n',
+        '            emit_receiver_outcome(ReceiverOutcome.TOMBSTONE_EVICTED)\n            raise ValueError("message_id is tombstoned; replay rejected")\n',
     ),
 }
 PROTOCOL_KEY = {
@@ -249,12 +367,12 @@ NDJSON_STRICT = {
     ),
     "ndjson: leak RecursionError": (
         '        except RecursionError as error:\n            self._poison()\n            raise NDJSONError("JSON nesting exceeds decoder capacity") from error\n',
-        '        except RecursionError:\n            self._poison()\n            raise\n',
+        "        except RecursionError:\n            self._poison()\n            raise\n",
     ),
 }
 RECEIVER_OUTCOMES = {
     "receiver outcomes: guard removed": (
-        "    try:\n        sink(ReceiverOutcomeEvent(outcome).as_dict())\n    except Exception:\n        pass\n",
+        '    try:\n        sink(ReceiverOutcomeEvent(outcome).as_dict())\n    except Exception:\n        logging.getLogger(__name__).error("receiver outcome sink failed")\n',
         "    sink(ReceiverOutcomeEvent(outcome).as_dict())\n",
     ),
     "receiver outcomes: guard widened to BaseException": (
@@ -283,10 +401,10 @@ CRM_STORE = {
     ),
     "crm write: skip execution ledger": (
         "            self.connection.execute(\n"
-        "                \"\"\"INSERT INTO execution_ledger\n"
+        '                """INSERT INTO execution_ledger\n'
         "(execution_id, approval_id, customer_id, record_version, field_name,\n"
         " field_value, updated_at)\n"
-        "VALUES (?, ?, ?, ?, ?, ?, ?);\"\"\",\n"
+        'VALUES (?, ?, ?, ?, ?, ?, ?);""",\n'
         "                (\n"
         "                    execution_id,\n"
         "                    approval_id,\n"
@@ -308,8 +426,6 @@ CRM_IDENTITY = {
 }
 CRM_POLICY_SNAPSHOT = {
     "crm policy hash: hash only rules": (
-
-
         "    payload = policy_snapshot_payload(\n"
         "        action=action,\n"
         "        requester_grant=requester_grant,\n"
@@ -318,8 +434,8 @@ CRM_POLICY_SNAPSHOT = {
         "        aggregation_constraints=aggregation_constraints,\n"
         "    )\n",
         "    payload = {\n"
-        "        \"rules\": [\n"
-        "            {\"action\": rule.action, \"effect\": rule.effect, \"priority\": rule.priority}\n"
+        '        "rules": [\n'
+        '            {"action": rule.action, "effect": rule.effect, "priority": rule.priority}\n'
         "            for rule in rules\n"
         "        ]\n"
         "    }\n",
@@ -358,10 +474,16 @@ CRM_MUTATION_GROUPS = {
     "policy_snapshot.py": CRM_POLICY_SNAPSHOT,
     "execution_service.py": CRM_EXECUTION,
 }
+
+
 def classify_mutant_result(returncode: int | None, output: str) -> str:
     if returncode is None or returncode >= 2 or returncode == 5:
         return "harness error"
-    if "ERROR collecting" in output or "ImportError" in output or "ModuleNotFoundError" in output:
+    if (
+        "ERROR collecting" in output
+        or "ImportError" in output
+        or "ModuleNotFoundError" in output
+    ):
         return "harness error"
     if returncode == 0:
         return "survived"
@@ -389,6 +511,7 @@ def run_module(
     harness_errors: list[str] = []
     harness_reasons: dict[str, str] = {}
     killing_tests: dict[str, str] = {}
+    baseline_checked = False
     for label, (old, new) in mutants.items():
         if source.count(old) != 1:
             skipped.append(label)
@@ -403,9 +526,7 @@ def run_module(
             for benchmark_file in benchmark_dir.glob("*.py"):
                 shutil.copy2(benchmark_file, copied_benchmark_dir / benchmark_file.name)
             crm_prototype = repo_root / "prototypes" / "crm_operational_copilot"
-            copied_crm_prototype = (
-                work / "prototypes" / "crm_operational_copilot"
-            )
+            copied_crm_prototype = work / "prototypes" / "crm_operational_copilot"
             shutil.copytree(
                 crm_prototype,
                 copied_crm_prototype,
@@ -416,8 +537,10 @@ def run_module(
             copied_scripts_dir = work / "scripts"
             copied_scripts_dir.mkdir(parents=True, exist_ok=True)
             support_scripts = (
+                "check_markdown_links.py",
                 "check_crm_validation_evidence.py",
                 "check_fault_injection_approval_audit.py",
+                "mutation_check.py",
             )
             for script_name in support_scripts:
                 support_script = scripts_dir / script_name
@@ -440,7 +563,9 @@ def run_module(
                 copied_source_dir = work / source_dir
                 shutil.copytree(source_dir, copied_source_dir, dirs_exist_ok=True)
                 for support_file in support_files:
-                    shutil.copy(source_dir / support_file, copied_source_dir / support_file)
+                    shutil.copy(
+                        source_dir / support_file, copied_source_dir / support_file
+                    )
                 for index, extra_test in enumerate(extra_tests):
                     copied_test = extra_test.with_name(
                         f"mutation_extra_{index}_{extra_test.name}"
@@ -467,21 +592,23 @@ def run_module(
                 *test_paths,
                 *pytest_args,
             ]
-            baseline = subprocess.run(
-                pytest_command,
-                cwd=work,
-                capture_output=True,
-                text=True,
-                env=os.environ | {"PYTHONPATH": os.pathsep.join(python_paths)},
-                timeout=120,
-            )
-            if baseline.returncode != 0:
-                output = (baseline.stdout + baseline.stderr)[-800:].strip()
-                print(
-                    f"{name}: unmutated baseline failed in mutant workspace; "
-                    "stopping before running mutants.\n" + output
+            if not baseline_checked:
+                baseline = subprocess.run(
+                    pytest_command,
+                    cwd=work,
+                    capture_output=True,
+                    text=True,
+                    env=os.environ | {"PYTHONPATH": os.pathsep.join(python_paths)},
+                    timeout=120,
                 )
-                raise SystemExit(2)
+                if baseline.returncode != 0:
+                    output = (baseline.stdout + baseline.stderr)[-800:].strip()
+                    print(
+                        f"{name}: unmutated baseline failed in mutant workspace; "
+                        "stopping before running mutants.\n" + output
+                    )
+                    raise SystemExit(2)
+                baseline_checked = True
             for cache_dir in work.rglob("__pycache__"):
                 shutil.rmtree(cache_dir, ignore_errors=True)
             target.write_text(
@@ -541,7 +668,9 @@ def run_module(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--impl", type=Path, default=Path("04-reference-implementation"))
+    parser.add_argument(
+        "--impl", type=Path, default=Path("04-reference-implementation")
+    )
     parser.add_argument("--tests", type=Path, default=Path("tests"))
     parser.add_argument("--workflow-deselect", action="append", default=[])
     parser.add_argument(
@@ -555,13 +684,25 @@ def main() -> None:
     workflow_dir = Path("prototypes/crm_operational_copilot")
     workflow_test = Path("test_approval_workflow.py")
     workflow_base = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(workflow_dir / workflow_test)],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            str(workflow_dir / workflow_test),
+        ],
         capture_output=True,
         text=True,
-        env=os.environ | {"PYTHONPATH": os.pathsep.join([str(args.impl), str(workflow_dir)])},
+        env=os.environ
+        | {"PYTHONPATH": os.pathsep.join([str(args.impl), str(workflow_dir)])},
     )
     if workflow_base.returncode != 0:
-        print("Workflow baseline tests fail; fix them before mutation testing.\n" + workflow_base.stdout[-800:])
+        print(
+            "Workflow baseline tests fail; fix them before mutation testing.\n"
+            + workflow_base.stdout[-800:]
+        )
         raise SystemExit(2)
 
     base = subprocess.run(
@@ -579,7 +720,10 @@ def main() -> None:
         text=True,
     )
     if base.returncode != 0:
-        print("Baseline tests fail; fix them before mutation testing.\n" + base.stdout[-800:])
+        print(
+            "Baseline tests fail; fix them before mutation testing.\n"
+            + base.stdout[-800:]
+        )
         raise SystemExit(2)
 
     failures = 0

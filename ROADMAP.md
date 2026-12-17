@@ -147,11 +147,11 @@ ROADMAP.md
 CONTRIBUTING.md
 LICENSE
 STYLE_GUIDE.md
-CONTEXT-LIFECYCLE-DECISION.md
 architecture/
   00-solution-overview.md
   02-decisions/               # canonical ADRs
 docs/
+  CONTEXT-LIFECYCLE-DECISION.md
   EVIDENCE.md
   adr/README.md                # ADR index
 EVIDENCE.md

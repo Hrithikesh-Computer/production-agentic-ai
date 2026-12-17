@@ -1,6 +1,6 @@
 # Topology Generalization Note: Approval, CRM Mutation, and Audit
 
-**Scope:** Translate the local deferred SQLite transaction experiment into candidate service topologies. The local fix proves code-path behavior of a shared SQLite connection, **not cross-service atomicity in a real deployment**. Local evidence: fixed review state/audit rollback tests [test_variant_review_coverage_fixed.py](tests/test_variant_review_coverage_fixed.py#L79); fixed transaction wrapper [store_layout_fixed.py](prototypes/crm_operational_copilot/variants/store_layout_fixed.py#L10). The local baseline itself uses SQLite and deterministic fake stores [prototype README](prototypes/crm_operational_copilot/README.md#L5).
+**Scope:** Translate the local deferred SQLite transaction experiment into candidate service topologies. The local fix proves code-path behavior of a shared SQLite connection, **not cross-service atomicity in a real deployment**. Local evidence: fixed review state/audit rollback tests [test_variant_review_coverage_fixed.py](../tests/test_variant_review_coverage_fixed.py#L79); fixed transaction wrapper [store_layout_fixed.py](../prototypes/crm_operational_copilot/variants/store_layout_fixed.py#L10). The local baseline itself uses SQLite and deterministic fake stores [prototype README](../prototypes/crm_operational_copilot/README.md#L5).
 
 Invariant shorthand:
 

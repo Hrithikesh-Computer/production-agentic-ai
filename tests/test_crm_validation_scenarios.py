@@ -158,16 +158,19 @@ def test_contract_scenario_ids_persist_expected_state(
         assert result.status == "invalidated" and result.reason == "expired"
         assert approvals.get("approval-1").reason == "expired"
     elif scenario_id == "S07":
-        assert crm.execute_write(
-            execution_id="external-update",
-            approval_id="external-approval",
-            customer_id="CUST-1",
-            field_name="account_owner",
-            proposed_value="S. Lee",
-            expected_version=1,
-            at=140,
-            approval_state="COMPLETED",
-        ) is not None
+        assert (
+            crm.execute_write(
+                execution_id="external-update",
+                approval_id="external-approval",
+                customer_id="CUST-1",
+                field_name="account_owner",
+                proposed_value="S. Lee",
+                expected_version=1,
+                at=140,
+                approval_state="COMPLETED",
+            )
+            is not None
+        )
         result = _execute(service)
         assert result.status == "invalidated" and result.reason == "stale"
         assert crm.get_record("CUST-1").record_version == 2
@@ -226,23 +229,28 @@ def test_contract_scenario_ids_persist_expected_state(
         assert audit.count() == 2
     elif scenario_id == "S13":
         assert approvals.claim("approval-1", "duplicate-execution", 150)
-        assert crm.execute_write(
-            execution_id="duplicate-execution",
-            approval_id="approval-1",
-            customer_id="CUST-1",
-            field_name="account_owner",
-            proposed_value="M. Chen",
-            expected_version=1,
-            at=150,
-            approval_state="EXECUTING",
-        ) is not None
+        assert (
+            crm.execute_write(
+                execution_id="duplicate-execution",
+                approval_id="approval-1",
+                customer_id="CUST-1",
+                field_name="account_owner",
+                proposed_value="M. Chen",
+                expected_version=1,
+                at=150,
+                approval_state="EXECUTING",
+            )
+            is not None
+        )
         result = _execute(service)
         assert result.status == "unresolved"
         assert crm.get_record("CUST-1").record_version == 2
         assert len(crm.ledger_rows()) == 1
     elif scenario_id == "S14":
         result = service.review(
-            "approval-1", reviewer_id=REVIEWER, approve=False,
+            "approval-1",
+            reviewer_id=REVIEWER,
+            approve=False,
             reviewer_scope=REVIEWER_SCOPE,
         )
         assert result.status == "rejected"
@@ -252,7 +260,9 @@ def test_contract_scenario_ids_persist_expected_state(
     elif scenario_id == "S15":
         audit.fail_next_write = True
         result = service.review(
-            "approval-1", reviewer_id=REVIEWER, approve=False,
+            "approval-1",
+            reviewer_id=REVIEWER,
+            approve=False,
             reviewer_scope=REVIEWER_SCOPE,
         )
         assert result.status == "unresolved"

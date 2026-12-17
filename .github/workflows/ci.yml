@@ -28,28 +28,6 @@ jobs:
       - name: Lint with Ruff
         run: python -m ruff check .
 
-      - name: Run tests with protocol coverage gate
-        run: >-
-          python -m pytest -q
-          --cov=envelope
-          --cov=reassembler
-          --cov=ndjson_stream
-          --cov-branch
-          --cov-report=term-missing
-          --cov-fail-under=90
-
-      - name: Generate coverage JSON
-        run: python -m coverage json -o coverage.json
-
-      - name: Check per-file protocol coverage
-        run: python scripts/check_coverage_per_file.py coverage.json
-
-      - name: Run mutation checks
-        run: python mutation_check.py
-
-      - name: Audit locked dependencies
-        run: python -m pip_audit
-
       - name: Check Markdown links
         run: python scripts/check_markdown_links.py
 
@@ -65,6 +43,26 @@ jobs:
       - name: Check CRM variant evidence
         run: python scripts/check_crm_variants.py
 
+      - name: Audit locked dependencies
+        if: matrix.python-version == '3.14'
+        run: python -m pip_audit
+
+      - name: Run tests with protocol coverage gate
+        run: >-
+          python -m pytest -q
+          --cov=envelope
+          --cov=reassembler
+          --cov=ndjson_stream
+          --cov-branch
+          --cov-report=term-missing
+          --cov-fail-under=90
+
+      - name: Generate coverage JSON
+        run: python -m coverage json -o docs/coverage.json
+
+      - name: Check per-file protocol coverage
+        run: python scripts/check_coverage_per_file.py docs/coverage.json
+
       - name: Type check with mypy
         env:
           MYPYPATH: 04-reference-implementation:prototypes/crm_operational_copilot
@@ -79,3 +77,7 @@ jobs:
 
       - name: Execute Reference Demo
         run: python 04-reference-implementation/adaptive-response-filter/demo.py
+
+      - name: Run mutation checks
+        if: matrix.python-version == '3.14'
+        run: python scripts/mutation_check.py
