@@ -7,7 +7,7 @@
 <title>CRM approval workflow simulator · Production Agentic AI</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2d;--panel2:#162338;--line:#2a3a52;--ink:#edf3fb;--muted:#a7b6ca;--accent:#82b7ff;--green:#79d6ae;--red:#ff9b9b;--amber:#f5ca78;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a3150 0,transparent 42%),var(--bg);color:var(--ink)}main{max-width:1100px;margin:auto;padding:42px 22px 70px}.eyebrow{color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;margin:12px 0 24px}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.04;letter-spacing:-.045em;margin:0 0 12px;max-width:720px}.lede{color:var(--muted);max-width:720px;margin:0}.flag{border:1px solid #705b32;background:#332a1b;color:#f5d28c;border-radius:999px;padding:7px 12px;font-size:.75rem;font-weight:800;white-space:nowrap}.notice{border:1px solid #705b32;background:#251f17;color:#f2d59a;border-radius:12px;padding:12px 15px;margin:24px 0}.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px}.panel{background:linear-gradient(160deg,#142238,#101a2a);border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}.panel h2{font-size:1rem;margin:0 0 16px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 20px}.step{padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:.75rem}.step b{display:block;color:var(--ink);font-size:.8rem;margin-bottom:3px}.step.active{border-color:var(--accent);background:#172d49}.step.done{border-color:#286b56;background:#132b29}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:.82rem;color:var(--muted)}select,input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1524;color:var(--ink);font:inherit}button{border:1px solid var(--line);border-radius:9px;background:#1b2b42;color:var(--ink);padding:10px 13px;font:700 .85rem inherit;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent);background:#233b59}button:disabled{opacity:.38;cursor:not-allowed}.primary{background:#24518a;border-color:#3978c1}.danger{border-color:#75444a;color:#ffb6b6}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #233248;font-size:.85rem}.kv span:first-child{color:var(--muted)}.kv strong{text-align:right;overflow-wrap:anywhere}.status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 10px;background:#253247;color:#c8d7ea;font-size:.75rem;font-weight:800}.status.good{background:#15372e;color:#9be3c2}.status.bad{background:#3d2228;color:#ffb1b1}.status.wait{background:#3b321e;color:#f5d28c}.log{display:grid;gap:9px;max-height:290px;overflow:auto;margin-top:10px}.event{border-left:2px solid #48617f;padding:3px 0 3px 11px;font-size:.8rem;color:var(--muted)}.event b{color:var(--ink);display:block}.muted{color:var(--muted)}.foot{color:#8091a9;font-size:.78rem;margin-top:22px}.hidden{display:none!important}@media(max-width:760px){.hero{display:block}.flag{display:inline-block;margin-top:15px}.grid{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:no-preference){.panel{animation:rise .35s ease-out both}@keyframes rise{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a3150 0,transparent 42%),var(--bg);color:var(--ink)}main{max-width:1100px;margin:auto;padding:42px 22px 70px}.eyebrow{color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;margin:12px 0 24px}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.04;letter-spacing:-.045em;margin:0 0 12px;max-width:720px}.lede{color:var(--muted);max-width:720px;margin:0}.flag{border:1px solid #705b32;background:#332a1b;color:#f5d28c;border-radius:999px;padding:7px 12px;font-size:.75rem;font-weight:800;white-space:nowrap}.notice{border:1px solid #705b32;background:#251f17;color:#f2d59a;border-radius:12px;padding:12px 15px;margin:24px 0}.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px}.panel{background:linear-gradient(160deg,#142238,#101a2a);border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}.panel h2{font-size:1rem;margin:0 0 16px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 20px}.step{padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:.75rem}.step b{display:block;color:var(--ink);font-size:.8rem;margin-bottom:3px}.step.active{border-color:var(--accent);background:#172d49}.step.done{border-color:#286b56;background:#132b29}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:.82rem;color:var(--muted)}select,input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1524;color:var(--ink);font:inherit}button{border:1px solid var(--line);border-radius:9px;background:#1b2b42;color:var(--ink);padding:10px 13px;font:700 .85rem inherit;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent);background:#233b59}button:disabled{opacity:.38;cursor:not-allowed}.primary{background:#24518a;border-color:#3978c1}.danger{border-color:#75444a;color:#ffb6b6}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #233248;font-size:.85rem}.kv span:first-child{color:var(--muted)}.kv strong{text-align:right;overflow-wrap:anywhere}.status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 10px;background:#253247;color:#c8d7ea;font-size:.75rem;font-weight:800}.status.good{background:#15372e;color:#9be3c2}.status.bad{background:#3d2228;color:#ffb1b1}.status.wait{background:#3b321e;color:#f5d28c}.log{display:grid;gap:9px;max-height:290px;overflow:auto;margin-top:10px}.event{border-left:2px solid #48617f;padding:3px 0 3px 11px;font-size:.8rem;color:var(--muted)}.event b{color:var(--ink);display:block}.muted{color:var(--muted)}.foot{color:#8091a9;font-size:.78rem;margin-top:22px}.scenario-bar{margin-bottom:18px}.scenario-bar h2{margin-top:0}.scenario-bar .field{max-width:520px}.hidden{display:none!important}@media(max-width:760px){.hero{display:block}.flag{display:inline-block;margin-top:15px}.grid{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:no-preference){.panel{animation:rise .35s ease-out both}@keyframes rise{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}}
 </style>
 </head>
 <body>
@@ -15,6 +15,19 @@
   <div class="eyebrow">Production Agentic AI · Interactive reference demo</div>
   <div class="hero"><div><h1>Approval before action.<br>Authority at execution.</h1><p class="lede">Explore a conditional CRM update from proposal through independent human review and final execution. The simulator makes each gate visible, including what happens when authority is revoked or the record changes.</p></div><span class="flag">MOCK SIMULATION</span></div>
   <div class="notice"><strong>Important:</strong> This page runs entirely in your browser with synthetic data. It does not call an LLM, identity provider, API, database, or live CRM. It is a visual teaching aid, not a security boundary or production workflow.</div>
+  <section class="panel scenario-bar" aria-labelledby="scenario-heading">
+    <h2 id="scenario-heading">Explore a scenario</h2>
+    <p class="muted">Load a deterministic starting state, then inspect the controls, decision and audit trail. Each scenario resets the synthetic records.</p>
+    <div class="field"><label for="scenario">Scenario</label><select id="scenario">
+      <option value="success">Successful approval and execution</option>
+      <option value="rejected">Reviewer rejects the proposal</option>
+      <option value="revoked">Requester authority revoked after approval</option>
+      <option value="stale">Record changes before execution</option>
+      <option value="audit">Audit store unavailable, then recovered</option>
+    </select></div>
+    <div class="actions"><button class="primary" id="load-scenario">Load scenario</button></div>
+    <p id="scenario-help" class="muted" aria-live="polite">Load a scenario to begin. You can still use the workflow controls afterward.</p>
+  </section>
   <div class="grid">
     <section class="panel">
       <h2>Workflow state</h2>
@@ -119,6 +132,27 @@
   $("audit-down").addEventListener("click",()=>{state.auditAvailable=false;add("audit_store_unavailable","Mock audit persistence is unavailable. Execution will fail closed.");render()});
   $("audit-up").addEventListener("click",()=>{state.auditAvailable=true;add("audit_store_recovered","Mock audit persistence restored. The approved proposal can be retried.");render()});
   $("reset").addEventListener("click",()=>{state=initial();renderLog();render();add("simulation_reset","Synthetic records and authority restored to their initial state.")});
+  const scenarioHelp={
+    success:"Proposal created and independently approved. Execute it to observe the conditional write and successful audit outcome.",
+    rejected:"The reviewer rejected the proposal. No CRM write should occur.",
+    revoked:"The proposal was approved, then requester write scope was revoked. Try execution to see the authority recheck deny it.",
+    stale:"The proposal was approved, then another actor changed the record version. Try execution to see the stale-write guard.",
+    audit:"The proposal was approved while audit persistence is unavailable. Execution must fail closed; restore the audit store and retry."
+  };
+  $("load-scenario").addEventListener("click",()=>{
+    const selected=$("scenario").value;
+    state=initial();renderLog();render();
+    $("customer").value="CUST-1001";$("field").value="account_owner";$("value").value="M. Chen";
+    $("propose").click();
+    if(selected==="rejected") $("reject").click();
+    else {
+      $("approve").click();
+      if(selected==="revoked") $("revoke").click();
+      if(selected==="stale") $("change-record").click();
+      if(selected==="audit") $("audit-down").click();
+    }
+    $("scenario-help").textContent=scenarioHelp[selected];
+  });
   render();
 })();
 </script>
