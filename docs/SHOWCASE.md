@@ -10,6 +10,10 @@ This page is the public entry point for evaluating the repository's executable w
 | [Adaptive response delivery](#2-adaptive-response-delivery) | Size-based full/chunked response selection and authenticated chunk metadata | `python 04-reference-implementation/adaptive-response-filter/demo.py` |
 | [Strict local evaluation](#3-reproduce-the-evidence) | Reproducible CRM contract scenarios and repository test suite | `make eval` and `make test` |
 
+## Interactive browser simulator
+
+Open the [CRM approval workflow simulator](demos/crm-approval-simulator.html) and choose one of five deterministic scenarios: successful execution, reviewer rejection, revoked requester authority, stale record, or audit-store outage and recovery. Each scenario loads a synthetic starting state; the visitor can then step through the remaining controls and inspect the audit trail. It runs entirely in the browser and does not call a model or external service. The simulator is an explanatory UI, while the Python and SQLite reference implementations and tests remain the source of executable contract evidence.
+
 ## 1. Approval-gated CRM update
 
 <details>

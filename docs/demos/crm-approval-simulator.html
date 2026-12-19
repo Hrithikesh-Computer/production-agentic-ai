@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>CRM approval workflow simulator · Production Agentic AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2d;--panel2:#162338;--line:#2a3a52;--ink:#edf3fb;--muted:#a7b6ca;--accent:#82b7ff;--green:#79d6ae;--red:#ff9b9b;--amber:#f5ca78;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a3150 0,transparent 42%),var(--bg);color:var(--ink)}main{max-width:1100px;margin:auto;padding:42px 22px 70px}.eyebrow{color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;margin:12px 0 24px}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.04;letter-spacing:-.045em;margin:0 0 12px;max-width:720px}.lede{color:var(--muted);max-width:720px;margin:0}.flag{border:1px solid #705b32;background:#332a1b;color:#f5d28c;border-radius:999px;padding:7px 12px;font-size:.75rem;font-weight:800;white-space:nowrap}.notice{border:1px solid #705b32;background:#251f17;color:#f2d59a;border-radius:12px;padding:12px 15px;margin:24px 0}.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px}.panel{background:linear-gradient(160deg,#142238,#101a2a);border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}.panel h2{font-size:1rem;margin:0 0 16px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 20px}.step{padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:.75rem}.step b{display:block;color:var(--ink);font-size:.8rem;margin-bottom:3px}.step.active{border-color:var(--accent);background:#172d49}.step.done{border-color:#286b56;background:#132b29}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:.82rem;color:var(--muted)}select,input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1524;color:var(--ink);font:inherit}button{border:1px solid var(--line);border-radius:9px;background:#1b2b42;color:var(--ink);padding:10px 13px;font:700 .85rem inherit;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent);background:#233b59}button:disabled{opacity:.38;cursor:not-allowed}.primary{background:#24518a;border-color:#3978c1}.danger{border-color:#75444a;color:#ffb6b6}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #233248;font-size:.85rem}.kv span:first-child{color:var(--muted)}.kv strong{text-align:right;overflow-wrap:anywhere}.status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 10px;background:#253247;color:#c8d7ea;font-size:.75rem;font-weight:800}.status.good{background:#15372e;color:#9be3c2}.status.bad{background:#3d2228;color:#ffb1b1}.status.wait{background:#3b321e;color:#f5d28c}.log{display:grid;gap:9px;max-height:290px;overflow:auto;margin-top:10px}.event{border-left:2px solid #48617f;padding:3px 0 3px 11px;font-size:.8rem;color:var(--muted)}.event b{color:var(--ink);display:block}.muted{color:var(--muted)}.foot{color:#8091a9;font-size:.78rem;margin-top:22px}.scenario-bar{margin-bottom:18px}.scenario-bar h2{margin-top:0}.scenario-bar .field{max-width:520px}.hidden{display:none!important}@media(max-width:760px){.hero{display:block}.flag{display:inline-block;margin-top:15px}.grid{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:no-preference){.panel{animation:rise .35s ease-out both}@keyframes rise{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Production Agentic AI · Interactive reference demo</div>
+  <div class="hero"><div><h1>Approval before action.<br>Authority at execution.</h1><p class="lede">Explore a conditional CRM update from proposal through independent human review and final execution. The simulator makes each gate visible, including what happens when authority is revoked or the record changes.</p></div><span class="flag">MOCK SIMULATION</span></div>
+  <div class="notice"><strong>Important:</strong> This page runs entirely in your browser with synthetic data. It does not call an LLM, identity provider, API, database, or live CRM. It is a visual teaching aid, not a security boundary or production workflow.</div>
+  <section class="panel scenario-bar" aria-labelledby="scenario-heading">
+    <h2 id="scenario-heading">Explore a scenario</h2>
+    <p class="muted">Load a deterministic starting state, then inspect the controls, decision and audit trail. Each scenario resets the synthetic records.</p>
+    <div class="field"><label for="scenario">Scenario</label><select id="scenario">
+      <option value="success">Successful approval and execution</option>
+      <option value="rejected">Reviewer rejects the proposal</option>
+      <option value="revoked">Requester authority revoked after approval</option>
+      <option value="stale">Record changes before execution</option>
+      <option value="audit">Audit store unavailable, then recovered</option>
+    </select></div>
+    <div class="actions"><button class="primary" id="load-scenario">Load scenario</button></div>
+    <p id="scenario-help" class="muted" aria-live="polite">Load a scenario to begin. You can still use the workflow controls afterward.</p>
+  </section>
+  <div class="grid">
+    <section class="panel">
+      <h2>Workflow state</h2>
+      <div class="steps" aria-label="Workflow stages">
+        <div class="step active" id="s1"><b>01 · Propose</b>Requester</div>
+        <div class="step" id="s2"><b>02 · Review</b>Independent reviewer</div>
+        <div class="step" id="s3"><b>03 · Recheck</b>Current authority</div>
+        <div class="step" id="s4"><b>04 · Execute</b>Conditional write</div>
+      </div>
+      <div id="proposal-form">
+        <div class="field"><label for="customer">Synthetic customer</label><select id="customer"><option value="CUST-1001">CUST-1001 · Northstar Labs</option><option value="CUST-1002">CUST-1002 · Cedar Works</option></select></div>
+        <div class="field"><label for="field">Field to update</label><select id="field"><option value="account_owner">Account owner</option><option value="health">Account health</option></select></div>
+        <div class="field"><label for="value">Proposed value</label><input id="value" maxlength="48" value="M. Chen" autocomplete="off"></div>
+        <div class="actions"><button class="primary" id="propose">Create proposal</button></div>
+      </div>
+      <div id="review-panel" class="hidden">
+        <p class="muted">Proposal <strong id="proposal-id"></strong> is waiting for a reviewer who is different from the requester.</p>
+        <div class="actions"><button class="primary" id="approve">Approve proposal</button><button class="danger" id="reject">Reject proposal</button></div>
+      </div>
+      <div id="execute-panel" class="hidden">
+        <p id="execute-copy" class="muted">Approval recorded. Execution will recheck requester authority, reviewer authority, expiry and record version before writing.</p>
+        <div class="actions"><button class="primary" id="execute">Execute approved update</button></div>
+      </div>
+      <div id="result-panel" class="hidden"><p id="result-copy"></p></div>
+      <div class="actions"><button id="revoke" disabled>Revoke requester write scope</button><button id="change-record" disabled>Simulate external record change</button><button id="audit-down" disabled>Simulate audit-store outage</button><button id="audit-up" disabled>Restore audit store</button><button id="reset" class="danger">Reset simulation</button></div>
+    </section>
+    <aside class="panel">
+      <h2>Live state</h2>
+      <div class="kv"><span>Workflow status</span><strong><span class="status" id="status">Draft</span></strong></div>
+      <div class="kv"><span>Requester</span><strong>account-user</strong></div>
+      <div class="kv"><span>Reviewer</span><strong>compliance-reviewer</strong></div>
+      <div class="kv"><span>Requester write scope</span><strong id="scope">Active</strong></div>
+      <div class="kv"><span>Audit persistence</span><strong id="audit-state">Available</strong></div>
+      <div class="kv"><span>Record version</span><strong id="version">v1</strong></div>
+      <div class="kv"><span>Current account owner</span><strong id="owner">A. Patel</strong></div>
+      <div class="kv"><span>Current account health</span><strong id="health">Healthy</strong></div>
+      <h2 style="margin-top:22px">Audit trail</h2>
+      <div class="log" id="log" aria-live="polite"><div class="event"><b>Simulation ready</b>Mock CRM initialized. No external systems connected.</div></div>
+    </aside>
+  </div>
+  <p class="foot">Design principle: approval is not a permanent capability. The requester and reviewer are checked again at execution, and the write is conditional on the record version remaining unchanged. This browser simulation illustrates the concept; inspect the repository's Python and SQLite tests for the actual local reference implementations.</p>
+</main>
+<script>
+(()=> {
+  const $ = id => document.getElementById(id);
+  const initial = () => ({status:"draft",proposal:null,scopes:{requester:true,reviewer:true},auditAvailable:true,accounts:{"CUST-1001":{owner:"A. Patel",health:"Healthy",version:1},"CUST-1002":{owner:"R. Shah",health:"At risk",version:1}},events:[]});
+  let state=initial();
+  const add=(title,detail)=>{state.events.unshift({title,detail});renderLog()};
+  const current=()=>state.accounts[state.proposal?.customerId||"CUST-1001"];
+  const setStatus=(status)=>{state.status=status;render()};
+  const renderLog=()=>{$("log").innerHTML="";state.events.forEach(e=>{const d=document.createElement("div");d.className="event";const b=document.createElement("b");b.textContent=e.title;const span=document.createElement("span");span.textContent=e.detail;d.append(b,span);$("log").append(d)})};
+  const render=()=>{
+    const p=state.proposal, account=p?state.accounts[p.customerId]:state.accounts["CUST-1001"];
+    $("status").textContent=state.status.replaceAll("_"," ").toUpperCase();
+    $("status").className="status "+(["executed"].includes(state.status)?"good":["rejected","denied","stale"].includes(state.status)?"bad":["pending_review","approved"].includes(state.status)?"wait":"");
+    $("scope").textContent=state.scopes.requester?"Active":"Revoked";
+    $("scope").style.color=state.scopes.requester?"var(--green)":"var(--red)";
+    $("version").textContent="v"+account.version;$("owner").textContent=account.owner;$("health").textContent=account.health;
+    $("proposal-form").classList.toggle("hidden",!!p);
+    $("review-panel").classList.toggle("hidden",state.status!=="pending_review");
+    $("execute-panel").classList.toggle("hidden",!["approved","audit_blocked"].includes(state.status));
+    $("result-panel").classList.toggle("hidden",!["executed","rejected","denied","stale","audit_blocked"].includes(state.status));
+    $("proposal-id").textContent=p?p.id:"";
+    $("revoke").disabled=!p||!state.scopes.requester||!["pending_review","approved"].includes(state.status);
+    $("change-record").disabled=!p||!["pending_review","approved","audit_blocked"].includes(state.status);
+    $("audit-down").disabled=!p||!state.auditAvailable||!["pending_review","approved","audit_blocked"].includes(state.status);
+    $("audit-up").disabled=!p||state.auditAvailable;
+    $("audit-state").textContent=state.auditAvailable?"Available":"Unavailable";
+    $("audit-state").style.color=state.auditAvailable?"var(--green)":"var(--red)";
+    $("execute").disabled=!state.scopes.requester||!state.scopes.reviewer;
+    $("result-copy").textContent=state.status==="executed"?"Update committed to the synthetic record.":state.status==="rejected"?"The reviewer rejected the proposal. No write occurred.":state.status==="stale"?"The record version changed after proposal creation. Execution was blocked; a fresh proposal and review are required.":state.status==="audit_blocked"?"Audit persistence is unavailable. The write was not attempted. Restore the audit store and retry the same approved proposal.":"Execution was denied because requester or reviewer authority is no longer valid.";
+    ["s1","s2","s3","s4"].forEach((id,i)=>{$(id).classList.toggle("done",i===0&&!!p||i===1&&["approved","executed","rejected","denied","stale"].includes(state.status)||i===2&&["approved","executed","denied","stale"].includes(state.status)||i===3&&state.status==="executed");$(id).classList.toggle("active",i===0&&!p||i===1&&state.status==="pending_review"||i===2&&state.status==="approved"||i===3&&state.status==="approved")});
+  };
+  $("propose").addEventListener("click",()=>{
+    const customerId=$("customer").value,field=$("field").value,value=$("value").value.trim(),account=state.accounts[customerId];
+    if(!value){$("value").focus();return}
+    if(value.length>48||value===account[field==="account_owner"?"owner":"health"]){add("Proposal blocked","Enter a different value of up to 48 characters.");return}
+    state.proposal={id:"PROP-"+Math.random().toString(36).slice(2,8).toUpperCase(),customerId,field,value,previous:account[field==="account_owner"?"owner":"health"],version:account.version};
+    add("proposal_created","Requester submitted "+field+" update for "+customerId+". Record version v"+account.version+".");
+    add("human_review_required","A separate reviewer must approve before execution.");
+    setStatus("pending_review");
+  });
+  $("approve").addEventListener("click",()=>{
+    if(!state.proposal||!state.scopes.reviewer){add("approval_denied","Reviewer authority is not active.");return}
+    add("proposal_approved","compliance-reviewer approved the proposal.");
+    setStatus("approved");
+  });
+  $("reject").addEventListener("click",()=>{add("proposal_rejected","compliance-reviewer rejected the proposal. No record mutation.");setStatus("rejected")});
+  $("execute").addEventListener("click",()=>{
+    const p=state.proposal,account=p&&state.accounts[p.customerId];if(!p||state.status!=="approved")return;
+    add("execution_recheck","Checking requester scope, reviewer scope, and current record version.");
+    if(!state.scopes.requester||!state.scopes.reviewer){add("execution_denied","Current requester or reviewer authority is no longer valid.");setStatus("denied");return}
+    if(!state.auditAvailable){add("audit_persistence_failed","Audit store unavailable. Fail-closed policy blocked the CRM write.");setStatus("audit_blocked");return}
+    add("execution_intent_persisted","Pre-write audit intent persisted in the mock audit store.");
+    if(account.version!==p.version){add("execution_denied","Expected v"+p.version+" but found v"+account.version+".");setStatus("stale");return}
+    account[p.field==="account_owner"?"owner":"health"]=p.value;account.version++;
+    add("execution_succeeded","Conditional write committed. Record is now v"+account.version+".");
+    setStatus("executed");
+  });
+  $("revoke").addEventListener("click",()=>{state.scopes.requester=false;add("scope_revoked","Requester write scope was revoked after review. Execution must now fail.");render()});
+  $("change-record").addEventListener("click",()=>{const a=current();a.owner="External update";a.version++;add("external_record_change","Another actor changed the CRM record. Version advanced to v"+a.version+".");render()});
+  $("audit-down").addEventListener("click",()=>{state.auditAvailable=false;add("audit_store_unavailable","Mock audit persistence is unavailable. Execution will fail closed.");render()});
+  $("audit-up").addEventListener("click",()=>{state.auditAvailable=true;add("audit_store_recovered","Mock audit persistence restored. The approved proposal can be retried.");render()});
+  $("reset").addEventListener("click",()=>{state=initial();renderLog();render();add("simulation_reset","Synthetic records and authority restored to their initial state.")});
+  const scenarioHelp={
+    success:"Proposal created and independently approved. Execute it to observe the conditional write and successful audit outcome.",
+    rejected:"The reviewer rejected the proposal. No CRM write should occur.",
+    revoked:"The proposal was approved, then requester write scope was revoked. Try execution to see the authority recheck deny it.",
+    stale:"The proposal was approved, then another actor changed the record version. Try execution to see the stale-write guard.",
+    audit:"The proposal was approved while audit persistence is unavailable. Execution must fail closed; restore the audit store and retry."
+  };
+  $("load-scenario").addEventListener("click",()=>{
+    const selected=$("scenario").value;
+    state=initial();renderLog();render();
+    $("customer").value="CUST-1001";$("field").value="account_owner";$("value").value="M. Chen";
+    $("propose").click();
+    if(selected==="rejected") $("reject").click();
+    else {
+      $("approve").click();
+      if(selected==="revoked") $("revoke").click();
+      if(selected==="stale") $("change-record").click();
+      if(selected==="audit") $("audit-down").click();
+    }
+    $("scenario-help").textContent=scenarioHelp[selected];
+  });
+  render();
+})();
+</script>
+</body>
+</html>
