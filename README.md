@@ -21,6 +21,10 @@ synthetic experiments and explicit evidence limits.
 
 These slices are independent. They do not form a deployed end-to-end agent.
 
+## Start here: runnable demonstrations
+
+Use the [public showcase](docs/SHOWCASE.md) for a guided review of the approval-gated CRM workflow, adaptive response delivery, reproduction commands, and evidence boundaries. It is the shortest route from the repository landing page to the executable work.
+
 ## Quick start
 
 ```bash
