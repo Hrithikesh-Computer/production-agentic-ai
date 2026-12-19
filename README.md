@@ -64,7 +64,7 @@ and [17-scenario evaluation](docs/evaluations.md).
 This is deterministic local SQLite evidence. It does not verify a live CRM,
 identity provider, distributed database, or production audit service.
 
-## Architecture boundary
+## Architecture
 
 The diagram below is a proposed CRM target, not a runtime or data pipeline.
 The repository's executable slices remain separate local experiments.
@@ -85,7 +85,7 @@ See the [solution overview](architecture/00-solution-overview.md),
 [threat model](architecture/04-threat-model.md), and
 [architecture decision index](architecture/02-decisions/README.md).
 
-## Evidence
+## Evidence levels
 
 Evidence levels apply to individual slices, not the repository as a whole:
 
@@ -112,7 +112,7 @@ Full provenance is in the [documentation evidence ledger](docs/EVIDENCE.md)
 and [repository evidence record](EVIDENCE.md). The latter distinguishes local
 test counts, coverage scopes, and hosted CI results.
 
-## Limitations
+## Scope and limitations
 
 - No live model provider, CRM, identity provider, deployment, or customer data.
 - Recovery is on-demand; no scheduler, operational owner, RTO, or RPO is
