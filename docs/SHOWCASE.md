@@ -1,4 +1,4 @@
-# Interactive-free showcase: reliability reference slices
+# Interactive showcase: reliability reference slices
 
 This page is the public entry point for evaluating the repository's executable work. Each walkthrough is local, deterministic, and independently scoped. They are reference slices—not a deployed agent platform.
 
