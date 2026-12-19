@@ -76,9 +76,12 @@ def validate_environment(path: Path) -> None:
         "python_version"
     ]:
         raise ValueError("environment.json python_version must be non-empty")
-    if metadata["source_snapshot_sha256"] != source_snapshot_sha256():
+    expected_snapshot = source_snapshot_sha256()
+    recorded_snapshot = metadata["source_snapshot_sha256"]
+    if recorded_snapshot != expected_snapshot:
         raise ValueError(
-            "environment.json source snapshot does not match current validation inputs"
+            "environment.json source snapshot does not match current validation inputs "
+            f"(recorded={recorded_snapshot}, expected={expected_snapshot})"
         )
     for field in ("started_at_utc", "completed_at_utc"):
         value = metadata[field]

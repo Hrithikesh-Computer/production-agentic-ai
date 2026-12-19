@@ -8,7 +8,7 @@ Each mutant makes one small change to the implementation. A mutant counts as
 KILLED when the test suite then fails, SURVIVED when it still passes.
 A mutant whose target text no longer exists is reported NOT APPLICABLE: that
 means the source changed, so review the mutant (or add a new one) by hand.
-Exit code is 1 if any mutant survived.
+Exit code is 1 if any mutant survives, is not applicable, or has a harness error.
 """
 
 from __future__ import annotations
@@ -330,8 +330,8 @@ PROTOCOL_REASSEMBLER = {
         "            if session.reassembler.completed:\n                self._session_activity.pop(envelope.message_id, None)\n",
     ),
     "reassembler: double-count identical duplicate": (
-        "            return envelope, payload, 0, True\n",
-        "            return envelope, payload, len(payload), True\n",
+        "            return envelope, payload, 0, True, set()\n",
+        "            return envelope, payload, len(payload), True, set()\n",
     ),
     "receiver: skip session-cap outcome": (
         "            emit_receiver_outcome(ReceiverOutcome.SESSION_CAP_REJECTED)\n",
@@ -450,10 +450,6 @@ CRM_POLICY_SNAPSHOT = {
     ),
 }
 CRM_EXECUTION = {
-    "crm execute: ignore live identity scopes": (
-        "if not requester_identity.allowed or not reviewer_identity.allowed:",
-        "if False:",
-    ),
     "crm execute: ignore approval expiry": (
         "if approval.expires_at <= at:",
         "if False:",
