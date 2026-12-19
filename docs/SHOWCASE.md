@@ -14,6 +14,25 @@ This page is the public entry point for evaluating the repository's executable w
 
 Open the [CRM approval workflow simulator](demos/crm-approval-simulator.html) and choose one of five deterministic scenarios: successful execution, reviewer rejection, revoked requester authority, stale record, or audit-store outage and recovery. Each scenario loads a synthetic starting state; the visitor can then step through the remaining controls and inspect the audit trail. It runs entirely in the browser and does not call a model or external service. The simulator is an explanatory UI, while the Python and SQLite reference implementations and tests remain the source of executable contract evidence.
 
+## Guided walkthrough: evaluate one scenario end to end
+
+Use this sequence when reviewing the repository for the first time:
+
+1. Open the [browser simulator](../demos/crm-approval-simulator.html) and select **successful execution**.
+2. Inspect the initial synthetic record and proposed change. Note the requester and reviewer are distinct actors.
+3. Step through the authority checks and approval decision. Observe that approval is not the same as execution.
+4. Inspect the version-checked write and resulting audit entries.
+5. Repeat with **revoked requester authority**, **stale record**, and **audit-store outage and recovery**. Compare the terminal state and audit trail rather than assuming every scenario succeeds.
+6. Reproduce the persisted-state contract with `make eval`, then run `make test`.
+
+| Evidence surface | What it establishes | What it does not establish |
+|---|---|---|
+| Browser simulator | Understandable deterministic scenario progression with synthetic data | Python implementation behavior or external integration |
+| SQLite evaluation | The 17 checked local contract scenarios pass in the recorded evaluation | Production database behavior, distributed concurrency, or identity-provider correctness |
+| Focused Python tests | The tested functions satisfy their asserted cases | Unmeasured failure modes or model quality |
+
+**Suggested reviewer question:** can an execution still proceed if approval is stale, authority has been revoked, or the record changed after review? Follow the version and authority checks in the implementation rather than relying on the diagram alone.
+
 ## 1. Approval-gated CRM update
 
 <details>
