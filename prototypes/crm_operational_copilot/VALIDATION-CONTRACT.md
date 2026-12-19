@@ -59,7 +59,7 @@ The repository defines the evidence levels as follows in [README.md](../../READM
 > "L5 — Production validated | Evidence from an actual production or customer setting, with scope and conditions recorded"
 
 The repository classifies the CRM approval workflow at L2 for bounded local
-tests, not as production evidence ([README evidence levels](../../README.md#evidence)). It contains two distinct local implementations: the [in-memory simulation](approval_workflow.py), whose identity and state are caller-supplied/in-memory, and the [SQLite validation baseline](execution_service.py), whose separate approval, CRM-ledger, and audit stores exercise persisted transitions and explicit recovery. The SQLite behavior does not establish a live CRM, enterprise identity integration, cross-host transactions, or production audit guarantees. See the current [prototype evidence record](EVIDENCE.md) for the scoped claims and limits.
+tests, not as production evidence ([README evidence levels](../../README.md#evidence-levels)). It contains two distinct local implementations: the [in-memory simulation](approval_workflow.py), whose identity and state are caller-supplied/in-memory, and the [SQLite validation baseline](execution_service.py), whose separate approval, CRM-ledger, and audit stores exercise persisted transitions and explicit recovery. The SQLite behavior does not establish a live CRM, enterprise identity integration, cross-host transactions, or production audit guarantees. See the current [prototype evidence record](EVIDENCE.md) for the scoped claims and limits.
 
 This contract specifies the deterministic SQLite validation baseline; it is not
 production evidence and does not change the repository's stated evidence level.
