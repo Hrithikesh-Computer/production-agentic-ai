@@ -12,7 +12,7 @@ This page is the public entry point for evaluating the repository's executable w
 
 ## Interactive browser simulator
 
-Open the [CRM approval workflow simulator](demos/crm-approval-simulator.html) to explore proposal, independent review, authority revocation, stale-record detection, and conditional execution in a self-contained browser demo. It uses synthetic in-memory data only; it does not call a model or external service. The simulator is an explanatory UI, while the Python and SQLite reference implementations and tests remain the source of executable contract evidence.
+Open the [CRM approval workflow simulator](demos/crm-approval-simulator.html) and choose one of five deterministic scenarios: successful execution, reviewer rejection, revoked requester authority, stale record, or audit-store outage and recovery. Each scenario loads a synthetic starting state; the visitor can then step through the remaining controls and inspect the audit trail. It runs entirely in the browser and does not call a model or external service. The simulator is an explanatory UI, while the Python and SQLite reference implementations and tests remain the source of executable contract evidence.
 
 ## 1. Approval-gated CRM update
 
