@@ -1,6 +1,6 @@
 # Repository Map
 
-Inventory snapshot: 2026-12-17. This is a navigation map, not a test result. Archive contents are historical and are not current guidance. Dated evaluation and review artifacts must not be treated as current status without checking `README.md`, `ROADMAP.md`, `EVIDENCE.md`, and current CI results.
+Inventory snapshot: 2026-12-19. This is a navigation map, not a test result. Archive contents are historical and are not current guidance. Dated evaluation and review artifacts must not be treated as current status without checking `README.md`, `ROADMAP.md`, `EVIDENCE.md`, and current CI results.
 
 Tags describe the repository evidence currently present, not production readiness:
 
@@ -65,10 +65,6 @@ No source files were found in this directory.
 - `01-beyond-token-windows.md` [doc-only]
 
 No source files were found in this directory.
-
-## `05-field-notes/`
-
-The directory exists but is currently empty.
 
 ## `03-production-lessons/`
 
