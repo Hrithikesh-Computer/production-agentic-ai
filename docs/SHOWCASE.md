@@ -18,7 +18,7 @@ Open the [CRM approval workflow simulator](demos/crm-approval-simulator.html) an
 
 Use this sequence when reviewing the repository for the first time:
 
-1. Open the [browser simulator](../demos/crm-approval-simulator.html) and select **successful execution**.
+1. Open the [browser simulator](demos/crm-approval-simulator.html) and select **successful execution**.
 2. Inspect the initial synthetic record and proposed change. Note the requester and reviewer are distinct actors.
 3. Step through the authority checks and approval decision. Observe that approval is not the same as execution.
 4. Inspect the version-checked write and resulting audit entries.
