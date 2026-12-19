@@ -39,7 +39,7 @@
         <div class="actions"><button class="primary" id="execute">Execute approved update</button></div>
       </div>
       <div id="result-panel" class="hidden"><p id="result-copy"></p></div>
-      <div class="actions"><button id="revoke" disabled>Revoke requester write scope</button><button id="change-record" disabled>Simulate external record change</button><button id="reset" class="danger">Reset simulation</button></div>
+      <div class="actions"><button id="revoke" disabled>Revoke requester write scope</button><button id="change-record" disabled>Simulate external record change</button><button id="audit-down" disabled>Simulate audit-store outage</button><button id="audit-up" disabled>Restore audit store</button><button id="reset" class="danger">Reset simulation</button></div>
     </section>
     <aside class="panel">
       <h2>Live state</h2>
@@ -47,6 +47,7 @@
       <div class="kv"><span>Requester</span><strong>account-user</strong></div>
       <div class="kv"><span>Reviewer</span><strong>compliance-reviewer</strong></div>
       <div class="kv"><span>Requester write scope</span><strong id="scope">Active</strong></div>
+      <div class="kv"><span>Audit persistence</span><strong id="audit-state">Available</strong></div>
       <div class="kv"><span>Record version</span><strong id="version">v1</strong></div>
       <div class="kv"><span>Current account owner</span><strong id="owner">A. Patel</strong></div>
       <div class="kv"><span>Current account health</span><strong id="health">Healthy</strong></div>
@@ -59,7 +60,7 @@
 <script>
 (()=> {
   const $ = id => document.getElementById(id);
-  const initial = () => ({status:"draft",proposal:null,scopes:{requester:true,reviewer:true},accounts:{"CUST-1001":{owner:"A. Patel",health:"Healthy",version:1},"CUST-1002":{owner:"R. Shah",health:"At risk",version:1}},events:[]});
+  const initial = () => ({status:"draft",proposal:null,scopes:{requester:true,reviewer:true},auditAvailable:true,accounts:{"CUST-1001":{owner:"A. Patel",health:"Healthy",version:1},"CUST-1002":{owner:"R. Shah",health:"At risk",version:1}},events:[]});
   let state=initial();
   const add=(title,detail)=>{state.events.unshift({title,detail});renderLog()};
   const current=()=>state.accounts[state.proposal?.customerId||"CUST-1001"];
@@ -74,13 +75,17 @@
     $("version").textContent="v"+account.version;$("owner").textContent=account.owner;$("health").textContent=account.health;
     $("proposal-form").classList.toggle("hidden",!!p);
     $("review-panel").classList.toggle("hidden",state.status!=="pending_review");
-    $("execute-panel").classList.toggle("hidden",state.status!=="approved");
-    $("result-panel").classList.toggle("hidden",!["executed","rejected","denied","stale"].includes(state.status));
+    $("execute-panel").classList.toggle("hidden",!["approved","audit_blocked"].includes(state.status));
+    $("result-panel").classList.toggle("hidden",!["executed","rejected","denied","stale","audit_blocked"].includes(state.status));
     $("proposal-id").textContent=p?p.id:"";
     $("revoke").disabled=!p||!state.scopes.requester||!["pending_review","approved"].includes(state.status);
-    $("change-record").disabled=!p||!["pending_review","approved"].includes(state.status);
-    $("execute").disabled=!state.scopes.requester;
-    $("result-copy").textContent=state.status==="executed"?"Update committed to the synthetic record.":state.status==="rejected"?"The reviewer rejected the proposal. No write occurred.":state.status==="stale"?"The record version changed after proposal creation. Execution was blocked; a fresh proposal and review are required.":"Execution was denied because requester authority is no longer valid.";
+    $("change-record").disabled=!p||!["pending_review","approved","audit_blocked"].includes(state.status);
+    $("audit-down").disabled=!p||!state.auditAvailable||!["pending_review","approved","audit_blocked"].includes(state.status);
+    $("audit-up").disabled=!p||state.auditAvailable;
+    $("audit-state").textContent=state.auditAvailable?"Available":"Unavailable";
+    $("audit-state").style.color=state.auditAvailable?"var(--green)":"var(--red)";
+    $("execute").disabled=!state.scopes.requester||!state.scopes.reviewer;
+    $("result-copy").textContent=state.status==="executed"?"Update committed to the synthetic record.":state.status==="rejected"?"The reviewer rejected the proposal. No write occurred.":state.status==="stale"?"The record version changed after proposal creation. Execution was blocked; a fresh proposal and review are required.":state.status==="audit_blocked"?"Audit persistence is unavailable. The write was not attempted. Restore the audit store and retry the same approved proposal.":"Execution was denied because requester or reviewer authority is no longer valid.";
     ["s1","s2","s3","s4"].forEach((id,i)=>{$(id).classList.toggle("done",i===0&&!!p||i===1&&["approved","executed","rejected","denied","stale"].includes(state.status)||i===2&&["approved","executed","denied","stale"].includes(state.status)||i===3&&state.status==="executed");$(id).classList.toggle("active",i===0&&!p||i===1&&state.status==="pending_review"||i===2&&state.status==="approved"||i===3&&state.status==="approved")});
   };
   $("propose").addEventListener("click",()=>{
@@ -102,6 +107,8 @@
     const p=state.proposal,account=p&&state.accounts[p.customerId];if(!p||state.status!=="approved")return;
     add("execution_recheck","Checking requester scope, reviewer scope, and current record version.");
     if(!state.scopes.requester||!state.scopes.reviewer){add("execution_denied","Current requester or reviewer authority is no longer valid.");setStatus("denied");return}
+    if(!state.auditAvailable){add("audit_persistence_failed","Audit store unavailable. Fail-closed policy blocked the CRM write.");setStatus("audit_blocked");return}
+    add("execution_intent_persisted","Pre-write audit intent persisted in the mock audit store.");
     if(account.version!==p.version){add("execution_denied","Expected v"+p.version+" but found v"+account.version+".");setStatus("stale");return}
     account[p.field==="account_owner"?"owner":"health"]=p.value;account.version++;
     add("execution_succeeded","Conditional write committed. Record is now v"+account.version+".");
@@ -109,6 +116,8 @@
   });
   $("revoke").addEventListener("click",()=>{state.scopes.requester=false;add("scope_revoked","Requester write scope was revoked after review. Execution must now fail.");render()});
   $("change-record").addEventListener("click",()=>{const a=current();a.owner="External update";a.version++;add("external_record_change","Another actor changed the CRM record. Version advanced to v"+a.version+".");render()});
+  $("audit-down").addEventListener("click",()=>{state.auditAvailable=false;add("audit_store_unavailable","Mock audit persistence is unavailable. Execution will fail closed.");render()});
+  $("audit-up").addEventListener("click",()=>{state.auditAvailable=true;add("audit_store_recovered","Mock audit persistence restored. The approved proposal can be retried.");render()});
   $("reset").addEventListener("click",()=>{state=initial();renderLog();render();add("simulation_reset","Synthetic records and authority restored to their initial state.")});
   render();
 })();
