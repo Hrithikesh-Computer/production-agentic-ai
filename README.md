@@ -138,3 +138,11 @@ test counts, coverage scopes, and hosted CI results.
 
 Historical design sketches and dated review records remain in
 [`archive/`](archive/) and are not current project guidance.
+
+## How this repository connects to the wider research portfolio
+
+This repository studies agent authority, approval, recovery, and failure semantics. It complements [LLM API Resilience](https://github.com/Hrithikesh-Computer/llm-api-resilience): this repository focuses on orchestration and action boundaries, while the companion study focuses on provider-facing interfaces, capability policy, transport limits, and offline contract tests. Neither repository claims a deployed integrated system.
+
+The research practices in [Research Prerequisites](https://github.com/Hrithikesh-Computer/research-prerequisites) provide a cross-cutting foundation for experimental design, reproducibility, and claim discipline. The [GitHub Research Visibility](https://github.com/Hrithikesh-Computer/github-research-visibility) project curates public, source-linked evidence; it does not replace this repository's canonical technical documentation.
+
+For the maintained cross-repository catalog and relationship contract, see the [ecosystem integration guide](https://github.com/Hrithikesh-Computer/github-research-visibility/blob/main/docs/ECOSYSTEM_INTEGRATION.md).
