@@ -17,7 +17,7 @@ The editable-install metadata in [`pyproject.toml`](../pyproject.toml) is a
 lightweight project configuration, not a claim of a production runtime surface.
 
 - Executed code is in the local source tree, especially
-  [`04-reference-implementation/adaptive-response-filter`](../04-reference-implementation/adaptive-response-filter).
+  [`04-reference-implementation/adaptive-response-filter`](../04-reference-implementation/adaptive-response-filter/).
 - The repository does not claim to ship a production Python package, web
   framework, or runtime service.
 - It is a documentation and reference workspace first, with small local
