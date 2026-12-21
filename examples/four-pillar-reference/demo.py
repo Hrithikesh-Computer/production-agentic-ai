@@ -26,9 +26,9 @@ if str(AUTHORITY_PATH) not in sys.path:
     sys.path.insert(0, str(AUTHORITY_PATH))
 
 from authority_policy import (  # noqa: E402
+    Decision,
     Grant,
     PolicyRule,
-    Decision,
     evaluate_authority,
     issue_ticket,
     use_ticket,
@@ -54,7 +54,8 @@ class DeterministicTransport(Transport):
                     "message": {
                         "role": "assistant",
                         "content": (
-                            "A status review is recommended before changing the account."
+                            "A status review is recommended before changing "
+                            "the account."
                         ),
                     },
                     "finish_reason": "stop",
