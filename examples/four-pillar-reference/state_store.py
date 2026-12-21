@@ -75,9 +75,9 @@ class StateStore:
             columns = {row['name'] for row in db.execute('PRAGMA table_info(approvals)')}
             if 'expires_at' not in columns:
                 db.execute('ALTER TABLE approvals ADD COLUMN expires_at REAL NOT NULL DEFAULT 0')
-                db.execute('UPDATE approvals SET expires_at=created_at+900 WHERE expires_at=0')
             if 'policy_version' not in columns:
                 db.execute("ALTER TABLE approvals ADD COLUMN policy_version TEXT NOT NULL DEFAULT 'v1'")
+            db.execute('UPDATE approvals SET expires_at=created_at+900 WHERE expires_at=0')
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -103,8 +103,10 @@ class StateStore:
     def create_approval(self, action: str, payload: dict[str, Any], requester: str, *, ttl_seconds: int = 900, policy_version: str = 'v1') -> str:
         if not action.strip() or not requester.strip():
             raise ValueError('action and requester must be non-empty')
-        if not 1 <= ttl_seconds <= 86400 or not policy_version.strip():
-            raise ValueError('invalid approval expiry or policy version')
+        if not 1 <= ttl_seconds <= 86400:
+            raise ValueError('ttl_seconds must be between 1 and 86400')
+        if not policy_version.strip():
+            raise ValueError('policy_version must be non-empty')
         approval_id = str(uuid.uuid4())
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -165,10 +167,24 @@ class StateStore:
 
     def pending_approvals(self) -> list[dict[str, Any]]:
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            now = time.time()
+            expired = db.execute(
+                "SELECT approval_id,action FROM approvals WHERE status='pending' AND expires_at<=?",
+                (now,),
+            ).fetchall()
+            for item in expired:
+                db.execute(
+                    "UPDATE approvals SET status='rejected',reviewer='system:expiry',reason='approval expired',decided_at=? WHERE approval_id=? AND status='pending'",
+                    (now, item["approval_id"]),
+                )
+                self._audit(db, "approval.expired", item["approval_id"], "system:expiry", {"action": item["action"]})
             rows = db.execute(
                 "SELECT approval_id,action,status,created_at FROM approvals "
-                "WHERE status='pending' ORDER BY created_at"
+                "WHERE status='pending' AND expires_at>? ORDER BY created_at",
+                (now,),
             ).fetchall()
+            db.commit()
         return [dict(row) for row in rows]
 
     def execute_once(
@@ -192,6 +208,8 @@ class StateStore:
                 db.rollback()
                 raise PermissionError("a recorded human approval is required")
             if time.time() >= approval["expires_at"]:
+                db.execute("UPDATE approvals SET status='rejected',reviewer='system:expiry',reason='approval expired',decided_at=? WHERE approval_id=? AND status='approved'", (time.time(), approval_id))
+                self._audit(db, "approval.expired", approval_id, "system:expiry", {"action": approval["action"]})
                 self._audit(db, "execution.denied", approval_id, "policy", {"reason": "approval expired"})
                 db.commit()
                 raise PermissionError("approval expired; a new approval is required")
@@ -272,6 +290,19 @@ class StateStore:
             if cur.rowcount != 1:
                 db.rollback()
                 raise ValueError('pending outbox event not found')
+            db.commit()
+
+    def retry_outbox_event(self, event_id: str) -> None:
+        """Requeue a failed event; consumers must still deduplicate delivery."""
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            cursor = db.execute(
+                "UPDATE outbox_events SET status='pending',last_error=NULL WHERE event_id=? AND status='failed'",
+                (event_id,),
+            )
+            if cursor.rowcount != 1:
+                db.rollback()
+                raise ValueError("failed outbox event not found")
             db.commit()
 
     def audit_events(self, subject_id: str | None = None) -> list[dict[str, Any]]:
