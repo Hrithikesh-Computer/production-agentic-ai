@@ -6,7 +6,7 @@ import json
 import statistics
 import time
 
-from demo import run_demo
+from four_pillar_demo import run_demo
 
 
 def percentile(values: list[float], quantile: float) -> float:
