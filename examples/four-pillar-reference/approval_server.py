@@ -7,8 +7,8 @@ not expose this server to a network or use it for real approvals.
 from __future__ import annotations
 
 import argparse
-import html
 import hmac
+import html
 import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
