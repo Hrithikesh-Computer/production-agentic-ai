@@ -164,3 +164,21 @@ This repository studies agent authority, approval, recovery, and failure semanti
 The research practices in [Research Prerequisites](https://github.com/Hrithikesh-Computer/research-prerequisites) provide a cross-cutting foundation for experimental design, reproducibility, and claim discipline. The [GitHub Research Visibility](https://github.com/Hrithikesh-Computer/github-research-visibility) project curates public, source-linked evidence; it does not replace this repository's canonical technical documentation.
 
 For the maintained cross-repository catalog and relationship contract, see the [ecosystem integration guide](https://github.com/Hrithikesh-Computer/github-research-visibility/blob/main/docs/ECOSYSTEM_INTEGRATION.md).
+
+## Citing this work
+
+If this repository informs your research, implementation, or technical report, cite the software. GitHub can render the citation metadata from [CITATION.cff](CITATION.cff).
+
+**BibTeX (repository citation; use a release version when available):**
+
+```bibtex
+@software{nimje_agentic_ai_reliability_research,
+  author  = {Ritikesh Nimje},
+  title   = {Agentic AI Reliability Research},
+  url     = {https://github.com/Hrithikesh-Computer/production-agentic-ai},
+  version = {0.1.0}
+}
+```
+
+No DOI is claimed for the moving repository branch. Cite a DOI-bearing archived release when one is available. Software citation does not imply peer review or production validation.
+
