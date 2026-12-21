@@ -164,3 +164,7 @@ This repository studies agent authority, approval, recovery, and failure semanti
 The research practices in [Research Prerequisites](https://github.com/Hrithikesh-Computer/research-prerequisites) provide a cross-cutting foundation for experimental design, reproducibility, and claim discipline. The [GitHub Research Visibility](https://github.com/Hrithikesh-Computer/github-research-visibility) project curates public, source-linked evidence; it does not replace this repository's canonical technical documentation.
 
 For the maintained cross-repository catalog and relationship contract, see the [ecosystem integration guide](https://github.com/Hrithikesh-Computer/github-research-visibility/blob/main/docs/ECOSYSTEM_INTEGRATION.md).
+
+## Research publication standard
+
+Research claims, study protocols, literature reviews, and empirical reports follow the [Research Publication Standard](RESEARCH_STANDARD.md). The active [research program](research/README.md) starts with [Study 001: Authority freshness and aggregate constraints](research/study-001-authority-freshness/README.md). Study 001 is a proposal and protocol scaffold; it does not report comparative findings. Use the [research paper template](templates/research-paper-template.md) for new manuscripts.
