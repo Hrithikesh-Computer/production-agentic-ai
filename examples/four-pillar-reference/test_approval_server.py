@@ -74,7 +74,8 @@ def test_csrf_token_is_single_use(tmp_path):
             method="POST",
         )
         with urlopen(request, timeout=3) as response:
-            assert response.status == 303
+            # urllib follows the 303 redirect and returns the queue page.
+            assert response.status == 200
         replay = Request(
             base + "/decision",
             data=body,
