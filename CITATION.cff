@@ -4,7 +4,7 @@ title: "Agentic AI Reliability Research"
 abstract: "Research and reference implementations for authority, approval, recovery, failure semantics, and adaptive response delivery in agentic AI systems."
 authors:
   - family-names: "Nimje"
-    given-names: "Ritikesh Vijay"
+    given-names: "Ritikesh"
 version: "0.1.0"
 license: "MIT"
 repository-code: "https://github.com/Hrithikesh-Computer/production-agentic-ai"
