@@ -14,7 +14,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from llm_resilience import CanonicalRequest, InHouseChatAdapter
+from llm_resilience import CanonicalRequest
+from llm_resilience.inhouse_adapter import InHouseChatAdapter
 from llm_resilience.observability import InstrumentedTransport
 from llm_resilience.policy import CapabilityRegistry
 from llm_resilience.transport import Transport
@@ -52,7 +53,9 @@ class DeterministicTransport(Transport):
                 {
                     "message": {
                         "role": "assistant",
-                        "content": "A status review is recommended before changing the account.",
+                        "content": (
+                            "A status review is recommended before changing the account."
+                        ),
                     },
                     "finish_reason": "stop",
                 }
@@ -86,7 +89,9 @@ class RecordingTracer:
         yield span
 
 
-def run_demo(*, approved: bool = False, revoke_before_execution: bool = False) -> dict[str, Any]:
+def run_demo(
+    *, approved: bool = False, revoke_before_execution: bool = False
+) -> dict[str, Any]:
     """Run one deterministic scenario and return a payload-safe result record."""
     if revoke_before_execution and not approved:
         raise ValueError("--revoke requires --approve")
@@ -102,8 +107,14 @@ def run_demo(*, approved: bool = False, revoke_before_execution: bool = False) -
     response = client.generate(
         CanonicalRequest(
             messages=[
-                {"role": "system", "content": "Provide a brief, non-authoritative review note."},
-                {"role": "user", "content": "Review the proposed account status change."},
+                {
+                    "role": "system",
+                    "content": "Provide a brief, non-authoritative review note.",
+                },
+                {
+                    "role": "user",
+                    "content": "Review the proposed account status change.",
+                },
             ],
             max_output_tokens=64,
             creativity=0.2,
