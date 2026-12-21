@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Loopback-only approval UI for the SQLite demo queue.
 
 Development reference only: it has no authentication. Bind to 127.0.0.1 and do
@@ -7,11 +8,10 @@ from __future__ import annotations
 
 import argparse
 import html
-import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from state_store import ApprovalAlreadyDecided, ApprovalNotFound, StateStore
+from state_store import ApprovalAlreadyDecidedError, ApprovalNotFoundError, StateStore
 
 
 def make_handler(store: StateStore):
@@ -74,7 +74,7 @@ def make_handler(store: StateStore):
                     reason=form["reason"][0],
                     decision=form["decision"][0],
                 )
-            except (KeyError, ValueError, ApprovalNotFound, ApprovalAlreadyDecided) as exc:
+            except (KeyError, ValueError, ApprovalNotFoundError, ApprovalAlreadyDecidedError) as exc:
                 self._send(400, html.escape(str(exc)))
                 return
             self.send_response(303)
