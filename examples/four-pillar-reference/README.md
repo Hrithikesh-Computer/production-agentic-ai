@@ -17,9 +17,9 @@ From this directory:
 python -m venv .venv
 # Activate the virtual environment, then:
 python -m pip install -r requirements.txt
-python demo.py
-python demo.py --approve
-python demo.py --approve --revoke
+python four_pillar_demo.py
+python four_pillar_demo.py --approve
+python four_pillar_demo.py --approve --revoke
 python -m pytest -q
 ```
 
@@ -29,9 +29,9 @@ The first install needs Git access to retrieve the pinned provider-abstraction r
 
 | Command | Expected behavior |
 |---|---|
-| `python demo.py` | Model advisory is generated; approval remains pending; no mutation occurs. |
-| `python demo.py --approve` | Synthetic approval is supplied; current authority is rechecked; an in-memory synthetic mutation occurs. |
-| `python demo.py --approve --revoke` | Authority is revoked after approval; execution is denied; no mutation occurs. |
+| `python four_pillar_demo.py` | Model advisory is generated; approval remains pending; no mutation occurs. |
+| `python four_pillar_demo.py --approve` | Synthetic approval is supplied; current authority is rechecked; an in-memory synthetic mutation occurs. |
+| `python four_pillar_demo.py --approve --revoke` | Authority is revoked after approval; execution is denied; no mutation occurs. |
 
 The action and target record are application-defined. Model output is advisory only: it cannot select the operation, grant authority, or bypass approval.
 
