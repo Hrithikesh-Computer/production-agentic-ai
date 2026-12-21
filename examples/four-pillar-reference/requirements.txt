@@ -1,0 +1,2 @@
+# Pinned to a reviewed repository commit so the reference integration is reproducible.
+hrithikesh-llm-api-resilience @ git+https://github.com/Hrithikesh-Computer/llm-api-resilience.git@4ab7162a5342ceb78af2ae8494ade0810c0e5599
