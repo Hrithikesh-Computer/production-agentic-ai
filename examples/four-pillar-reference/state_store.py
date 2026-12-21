@@ -135,6 +135,11 @@ class StateStore:
                 db.rollback()
                 raise ApprovalAlreadyDecidedError(approval_id)
             decided_at = time.time()
+            if decided_at >= row["expires_at"]:
+                db.execute("UPDATE approvals SET status='rejected',reviewer='system:expiry',reason='approval expired',decided_at=? WHERE approval_id=? AND status='pending'", (decided_at, approval_id))
+                self._audit(db, "approval.expired", approval_id, "system:expiry", {"action": row["action"]})
+                db.commit()
+                raise ApprovalAlreadyDecidedError("approval expired: " + approval_id)
             db.execute(
                 "UPDATE approvals SET status=?,reviewer=?,reason=?,decided_at=? "
                 "WHERE approval_id=? AND status='pending'",
@@ -186,6 +191,14 @@ class StateStore:
             if approval["status"] != "approved" or not approval["reviewer"]:
                 db.rollback()
                 raise PermissionError("a recorded human approval is required")
+            if time.time() >= approval["expires_at"]:
+                self._audit(db, "execution.denied", approval_id, "policy", {"reason": "approval expired"})
+                db.commit()
+                raise PermissionError("approval expired; a new approval is required")
+            if current_policy_version != approval["policy_version"]:
+                self._audit(db, "execution.denied", approval_id, "policy", {"reason": "policy version changed"})
+                db.commit()
+                raise PermissionError("approval policy version is stale")
             if not authority_allowed:
                 self._audit(
                     db, "execution.denied", approval_id, "policy",
