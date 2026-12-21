@@ -16,8 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from llm_resilience import CanonicalRequest  # type: ignore[import-not-found]
-from llm_resilience.inhouse_adapter import InHouseChatAdapter  # type: ignore[import-not-found]
-from llm_resilience.observability import InstrumentedTransport  # type: ignore[import-not-found]
+from llm_resilience.inhouse_adapter import (
+    InHouseChatAdapter,  # type: ignore[import-not-found]
+)
+from llm_resilience.observability import (
+    InstrumentedTransport,  # type: ignore[import-not-found]
+)
 from llm_resilience.policy import CapabilityRegistry  # type: ignore[import-not-found]
 from llm_resilience.transport import Transport  # type: ignore[import-not-found]
 
