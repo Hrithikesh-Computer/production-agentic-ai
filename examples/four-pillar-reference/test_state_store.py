@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import time
+
 import pytest
 from state_store import (
     ApprovalAlreadyDecidedError,
@@ -106,8 +108,6 @@ def test_replay_rechecks_current_authority(tmp_path):
 
 
 def test_expired_approval_cannot_be_decided(tmp_path):
-    import time
-
     store = StateStore(tmp_path / "expired.sqlite3")
     approval_id = store.create_approval(
         "crm:update:status",
@@ -168,8 +168,6 @@ def test_execution_writes_transactional_outbox_and_dispatch_is_idempotent(tmp_pa
 
 
 def test_approved_action_expiry_revokes_execution(tmp_path):
-    import time
-
     store = StateStore(tmp_path / "approved-expiry.sqlite3")
     approval_id = store.create_approval(
         "crm:update:status",
