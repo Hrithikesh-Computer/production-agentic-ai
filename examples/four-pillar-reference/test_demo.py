@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import pytest
-
 from demo import run_demo
+
+import pytest
 
 
 def test_default_run_generates_advisory_but_does_not_mutate() -> None:
