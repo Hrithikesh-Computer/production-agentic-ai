@@ -65,7 +65,15 @@ flowchart LR
 | Mutation is withheld on denial | Deterministic tests | In-memory record only; no CRM integration |
 | Evaluation is reproducible | `pytest` scenarios and deterministic transport | Not a model-quality benchmark or production SLO |
 
-No prompts, completions, credentials, or request payloads are attached to spans. The sample response is fixed and synthetic. The demo does not call a live provider, CRM, identity provider, database, or telemetry collector.
+No prompts, completions, credentials, or request payloads are attached to spans. The sample response is fixed and synthetic. The demo does not call a live provider, CRM, identity provider, or production telemetry collector. The optional SQLite store is local persistence only.
+
+## Durable approval and outbox reference
+
+The optional SQLite state store supports approval expiry (default 15 minutes, configurable up to 24 hours), policy-version binding, execution-time authority rechecks, idempotency, and an audit trail. An approval is rejected if it expires before review; an already approved action is denied if it expires or the active policy version changes before execution.
+
+Execution writes a transactional outbox event in the same SQLite transaction as the synthetic state mutation. Consumers should use the outbox event ID or idempotency key for downstream deduplication: delivery is at-least-once, not exactly-once across an external system. The included outbox helpers are a reference queue, not a production dispatcher.
+
+The browser approval server is loopback-only and development-only. Reviewer identity is entered as text and is **not authenticated**. Do not use it to authorize real operations or expose it to a network. The CLI and SQLite examples demonstrate control flow, not a production identity or policy service.
 
 ## Dependency provenance
 
