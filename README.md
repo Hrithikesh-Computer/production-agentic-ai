@@ -1,6 +1,8 @@
 # Agentic AI Reliability Research
 
 > **Portfolio pillar 01 — Agentic systems and orchestration.** Research on authority, approval, recovery, and failure semantics in agentic systems. This repository combines bounded local implementations with synthetic experiments and explicit evidence limits.
+>
+> **Also contributes to pillar 03 — Reliability, observability and evaluation:** local contract tests, fault-injection scenarios, reproducible evaluations, and explicit evidence boundaries.
 
 [![Security](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
 [![CI](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml)
