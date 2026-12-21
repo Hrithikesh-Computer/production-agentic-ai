@@ -13,9 +13,15 @@ def create_tracer(service_name: str = "four-pillar-reference") -> tuple[Any, Any
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
             OTLPSpanExporter,  # type: ignore[import-not-found]
         )
-        from opentelemetry.sdk.resources import Resource  # type: ignore[import-not-found]
-        from opentelemetry.sdk.trace import TracerProvider  # type: ignore[import-not-found]
-        from opentelemetry.sdk.trace.export import BatchSpanProcessor  # type: ignore[import-not-found]
+        from opentelemetry.sdk.resources import (
+            Resource,  # type: ignore[import-not-found]
+        )
+        from opentelemetry.sdk.trace import (
+            TracerProvider,  # type: ignore[import-not-found]
+        )
+        from opentelemetry.sdk.trace.export import (
+            BatchSpanProcessor,  # type: ignore[import-not-found]
+        )
     except ImportError as exc:
         raise RuntimeError(
             "Install requirements-otel.txt to enable the OpenTelemetry SDK"
