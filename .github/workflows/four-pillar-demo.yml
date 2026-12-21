@@ -40,8 +40,8 @@ jobs:
         working-directory: examples/four-pillar-reference
         run: python -m pytest -q
       - name: Verify dry-run behavior
-        run: python examples/four-pillar-reference/demo.py
+        run: python examples/four-pillar-reference/four_pillar_demo.py
       - name: Verify approved synthetic scenario
-        run: python examples/four-pillar-reference/demo.py --approve
+        run: python examples/four-pillar-reference/four_pillar_demo.py --approve
       - name: Verify revocation blocks mutation
-        run: python examples/four-pillar-reference/demo.py --approve --revoke
+        run: python examples/four-pillar-reference/four_pillar_demo.py --approve --revoke
