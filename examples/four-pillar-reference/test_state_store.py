@@ -165,3 +165,58 @@ def test_execution_writes_transactional_outbox_and_dispatch_is_idempotent(tmp_pa
     assert store.pending_outbox_events() == []
     with pytest.raises(ValueError, match="pending outbox event not found"):
         store.mark_outbox_dispatched(events[0]["event_id"])
+
+
+def test_approved_action_expiry_revokes_execution(tmp_path):
+    import time
+
+    store = StateStore(tmp_path / "approved-expiry.sqlite3")
+    approval_id = store.create_approval(
+        "crm:update:status",
+        {"account_id": "synthetic-expired", "status": "reviewed"},
+        requester="demo-agent",
+        ttl_seconds=1,
+    )
+    store.decide_approval(
+        approval_id,
+        reviewer="reviewer@example.test",
+        decision="approved",
+        reason="Approved, but short-lived",
+    )
+    time.sleep(1.05)
+    with pytest.raises(PermissionError, match="approval expired"):
+        store.execute_once(
+            approval_id=approval_id,
+            idempotency_key="expired-execution",
+            payload={"account_id": "synthetic-expired", "status": "reviewed"},
+            authority_allowed=True,
+        )
+    assert store.get_approval(approval_id)["status"] == "rejected"
+
+
+def test_pending_approval_listing_expires_stale_records(tmp_path):
+    store = StateStore(tmp_path / "pending-expiry.sqlite3")
+    approval_id = store.create_approval(
+        "crm:update:status",
+        {"account_id": "synthetic-expired", "status": "reviewed"},
+        requester="demo-agent",
+        ttl_seconds=1,
+    )
+    time.sleep(1.05)
+    assert store.pending_approvals() == []
+    assert store.get_approval(approval_id)["status"] == "rejected"
+
+
+def test_outbox_failed_event_can_be_retried(tmp_path):
+    store, approval_id = approved_store(tmp_path)
+    store.execute_once(
+        approval_id=approval_id,
+        idempotency_key="outbox-retry",
+        payload={"account_id": "synthetic-1", "status": "reviewed"},
+        authority_allowed=True,
+    )
+    event = store.pending_outbox_events()[0]
+    store.mark_outbox_failed(event["event_id"], "temporary downstream error")
+    assert store.pending_outbox_events() == []
+    store.retry_outbox_event(event["event_id"])
+    assert len(store.pending_outbox_events()) == 1
