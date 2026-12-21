@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """SQLite persistence for approvals, audit events, and idempotent demo actions.
 
 The store is a local reference implementation. A single SQLite database is the
@@ -14,15 +15,15 @@ from pathlib import Path
 from typing import Any
 
 
-class IdempotencyConflict(ValueError):
+class IdempotencyConflictError(ValueError):
     """An idempotency key was reused with a different request payload."""
 
 
-class ApprovalNotFound(LookupError):
+class ApprovalNotFoundError(LookupError):
     pass
 
 
-class ApprovalAlreadyDecided(ValueError):
+class ApprovalAlreadyDecidedError(ValueError):
     pass
 
 
@@ -117,10 +118,10 @@ class StateStore:
             ).fetchone()
             if row is None:
                 db.rollback()
-                raise ApprovalNotFound(approval_id)
+                raise ApprovalNotFoundError(approval_id)
             if row["status"] != "pending":
                 db.rollback()
-                raise ApprovalAlreadyDecided(approval_id)
+                raise ApprovalAlreadyDecidedError(approval_id)
             decided_at = time.time()
             db.execute(
                 "UPDATE approvals SET status=?,reviewer=?,reason=?,decided_at=? "
@@ -140,7 +141,7 @@ class StateStore:
                 "SELECT * FROM approvals WHERE approval_id=?", (approval_id,)
             ).fetchone()
         if row is None:
-            raise ApprovalNotFound(approval_id)
+            raise ApprovalNotFoundError(approval_id)
         result = dict(row)
         result["payload"] = json.loads(result.pop("payload_json"))
         return result
@@ -170,7 +171,7 @@ class StateStore:
             if existing is not None:
                 if existing["payload_hash"] != payload_hash:
                     db.rollback()
-                    raise IdempotencyConflict("idempotency key reused with different payload")
+                    raise IdempotencyConflictError("idempotency key reused with different payload")
                 db.commit()
                 return {**json.loads(existing["result_json"]), "idempotent_replay": True}
 
@@ -180,7 +181,7 @@ class StateStore:
             ).fetchone()
             if approval is None:
                 db.rollback()
-                raise ApprovalNotFound(approval_id)
+                raise ApprovalNotFoundError(approval_id)
             if approval["status"] != "approved" or not approval["reviewer"]:
                 db.rollback()
                 raise PermissionError("a recorded human approval is required")
