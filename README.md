@@ -23,11 +23,25 @@ synthetic experiments and explicit evidence limits.
 - **CRM approval/audit:** an in-memory workflow and separate SQLite validation
   variants for recovery and fault-injection scenarios.
 
-These slices are independent. They do not form a deployed end-to-end agent.
+Most research slices remain independent. A new, explicitly bounded local reference integration composes selected interfaces from the authority evaluator and LLM API Resilience library; it is not a deployed end-to-end agent.
 
 ## Start here: runnable demonstrations
 
-Use the [public showcase](docs/SHOWCASE.md) for a guided review of the approval-gated CRM workflow, adaptive response delivery, reproduction commands, and evidence boundaries. It is the shortest route from the repository landing page to the executable work.
+Use the [public showcase](docs/SHOWCASE.md) for a guided review of the approval-gated CRM workflow, adaptive response delivery, reproduction commands, and evidence boundaries. For a cross-pillar runnable integration, see [Four-Pillar Production AI Systems Reference](examples/four-pillar-reference/README.md): it composes the provider adapter, synthetic authority recheck, approval gate, local tracing, and deterministic evaluation without contacting external services.
+
+## Four-pillar integrated reference
+
+```bash
+python -m venv .venv
+. .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+python -m pip install -r examples/four-pillar-reference/requirements.txt
+python examples/four-pillar-reference/demo.py
+python examples/four-pillar-reference/demo.py --approve
+python examples/four-pillar-reference/demo.py --approve --revoke
+python -m pytest -q examples/four-pillar-reference
+```
+
+The provider implementation is pinned to a reviewed commit and exercised through a deterministic fake transport. The three scenarios demonstrate dry-run, explicit approval, and revocation before execution. See the [demo evidence and limitations](examples/four-pillar-reference/README.md). This is local reference evidence, not live provider, CRM, identity, or production telemetry validation.
 
 ## Quick start
 
