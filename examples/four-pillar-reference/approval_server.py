@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import argparse
 import html
+import hmac
+import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -16,13 +18,17 @@ from state_store import ApprovalAlreadyDecidedError, ApprovalNotFoundError, Stat
 
 def make_handler(store: StateStore):
     class Handler(BaseHTTPRequestHandler):
-        def _send(self, status: int, body: str, content_type: str = "text/html; charset=utf-8"):
+        csrf_tokens: set[str] = set()
+        def _send(self, status: int, body: str, content_type: str = "text/html; charset=utf-8", headers: dict[str, str] | None = None):
             encoded = body.encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(encoded)))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+            for key, value in (headers or {}).items():
+                self.send_header(key, value)
             self.end_headers()
             self.wfile.write(encoded)
 
@@ -30,6 +36,8 @@ def make_handler(store: StateStore):
             if urlparse(self.path).path != "/":
                 self._send(404, "Not found")
                 return
+            token = secrets.token_urlsafe(32)
+            self.csrf_tokens.add(token)
             cards = []
             for item in store.pending_approvals():
                 aid = html.escape(item["approval_id"])
@@ -37,7 +45,7 @@ def make_handler(store: StateStore):
                 cards.append(
                     f"""<article><h2>{action}</h2><code>{aid}</code>
                     <form method="post" action="/decision">
-                    <input type="hidden" name="approval_id" value="{aid}">
+                    <input type="hidden" name="approval_id" value="{aid}"><input type="hidden" name="csrf_token" value="{token}">
                     <label>Reviewer identity <input name="reviewer" required maxlength="120"></label>
                     <label>Reason <input name="reason" required maxlength="500"></label>
                     <button name="decision" value="approved">Approve</button>
@@ -55,11 +63,19 @@ def make_handler(store: StateStore):
             <p>Development only. This page has no authentication. Keep it on localhost.</p>""" + (
                 "".join(cards) or "<p>No pending approvals.</p>"
             ) + "</body></html>"
-            self._send(200, page)
+            self._send(200, page, headers={"Set-Cookie": f"approval_csrf={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=900"})
 
         def do_POST(self):
             if urlparse(self.path).path != "/decision":
                 self._send(404, "Not found")
+                return
+            host = self.headers.get("Host", "").split(":")[0].strip("[]").lower()
+            if host not in {"127.0.0.1", "localhost", "::1"}:
+                self._send(403, "Invalid host")
+                return
+            origin = self.headers.get("Origin")
+            if origin and urlparse(origin).netloc != self.headers.get("Host"):
+                self._send(403, "Invalid origin")
                 return
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 8192:
@@ -67,6 +83,13 @@ def make_handler(store: StateStore):
                 return
             from urllib.parse import parse_qs
             form = parse_qs(self.rfile.read(length).decode("utf-8"), strict_parsing=True)
+            cookie = self.headers.get("Cookie", "")
+            cookie_token = next((part.strip().split("=", 1)[1] for part in cookie.split(";") if part.strip().startswith("approval_csrf=")), "")
+            form_token = form.get("csrf_token", [""])[0]
+            if not cookie_token or not form_token or not hmac.compare_digest(cookie_token, form_token) or form_token not in self.csrf_tokens:
+                self._send(403, "CSRF validation failed; reload the approval queue")
+                return
+            self.csrf_tokens.discard(form_token)
             try:
                 store.decide_approval(
                     form["approval_id"][0],
