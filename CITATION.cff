@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use, adapt, or build upon this project, please cite the software using the metadata below."
+title: "Agentic AI Reliability Research"
+abstract: "Research and reference implementations for authority, approval, recovery, failure semantics, and adaptive response delivery in agentic AI systems."
+authors:
+  - family-names: "Nimje"
+    given-names: "Ritikesh Vijay"
+version: "0.1.0"
+license: "MIT"
+repository-code: "https://github.com/Hrithikesh-Computer/production-agentic-ai"
+url: "https://github.com/Hrithikesh-Computer/production-agentic-ai"
+keywords:
+  - "agentic AI"
+  - "AI reliability"
+  - "agent authority"
+  - "response delivery"
+  - "observability"
+  - "reproducible research"
