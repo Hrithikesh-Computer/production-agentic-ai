@@ -1,0 +1,47 @@
+name: Four-pillar reference demo
+
+on:
+  push:
+    paths:
+      - "examples/four-pillar-reference/**"
+      - "04-reference-implementation/authority_policy.py"
+      - ".github/workflows/four-pillar-demo.yml"
+  pull_request:
+    paths:
+      - "examples/four-pillar-reference/**"
+      - "04-reference-implementation/authority_policy.py"
+      - ".github/workflows/four-pillar-demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: examples/four-pillar-reference/requirements.txt
+      - name: Install pinned integration dependency
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          python -m pip install -r examples/four-pillar-reference/requirements.txt
+      - name: Run integration contract tests
+        working-directory: examples/four-pillar-reference
+        run: python -m pytest -q
+      - name: Verify dry-run behavior
+        run: python examples/four-pillar-reference/demo.py
+      - name: Verify approved synthetic scenario
+        run: python examples/four-pillar-reference/demo.py --approve
+      - name: Verify revocation blocks mutation
+        run: python examples/four-pillar-reference/demo.py --approve --revoke
