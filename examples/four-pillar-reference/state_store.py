@@ -164,17 +164,6 @@ class StateStore:
         payload_hash = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            existing = db.execute(
-                "SELECT payload_hash,result_json FROM executions WHERE idempotency_key=?",
-                (idempotency_key,),
-            ).fetchone()
-            if existing is not None:
-                if existing["payload_hash"] != payload_hash:
-                    db.rollback()
-                    raise IdempotencyConflictError("idempotency key reused with different payload")
-                db.commit()
-                return {**json.loads(existing["result_json"]), "idempotent_replay": True}
-
             approval = db.execute(
                 "SELECT status,reviewer,action FROM approvals WHERE approval_id=?",
                 (approval_id,),
@@ -186,10 +175,31 @@ class StateStore:
                 db.rollback()
                 raise PermissionError("a recorded human approval is required")
             if not authority_allowed:
-                self._audit(db, "execution.denied", approval_id, "policy", {"reason": "authority recheck denied"})
+                self._audit(
+                    db, "execution.denied", approval_id, "policy",
+                    {"reason": "authority recheck denied"},
+                )
                 db.commit()
                 raise PermissionError("current authority check denied execution")
 
+            existing = db.execute(
+                "SELECT payload_hash,result_json FROM executions WHERE idempotency_key=?",
+                (idempotency_key,),
+            ).fetchone()
+            if existing is not None:
+                previous = json.loads(existing["result_json"])
+                if existing["payload_hash"] != payload_hash:
+                    db.rollback()
+                    raise IdempotencyConflictError(
+                        "idempotency key reused with different payload"
+                    )
+                if previous["approval_id"] != approval_id:
+                    db.rollback()
+                    raise IdempotencyConflictError(
+                        "idempotency key belongs to a different approval"
+                    )
+                db.commit()
+                return {**previous, "idempotent_replay": True}
             db.execute(
                 "INSERT INTO synthetic_resources(resource_id,status,updated_at) VALUES(?,?,?) "
                 "ON CONFLICT(resource_id) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at",
