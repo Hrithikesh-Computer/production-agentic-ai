@@ -44,8 +44,12 @@ class StateStore:
                     reviewer TEXT,
                     reason TEXT,
                     created_at REAL NOT NULL,
-                    decided_at REAL
+                    decided_at REAL,
+                    expires_at REAL NOT NULL DEFAULT 0,
+                    policy_version TEXT NOT NULL DEFAULT 'v1'
                 );
+                CREATE TABLE IF NOT EXISTS outbox_events (event_id TEXT PRIMARY KEY, idempotency_key TEXT NOT NULL UNIQUE, event_type TEXT NOT NULL, payload_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','dispatched','failed')), attempts INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL, dispatched_at REAL, last_error TEXT);
+                CREATE INDEX IF NOT EXISTS idx_outbox_pending ON outbox_events(status, created_at);
                 CREATE TABLE IF NOT EXISTS audit_events (
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
                     event_type TEXT NOT NULL,
@@ -68,6 +72,12 @@ class StateStore:
                 );
                 """
             )
+            columns = {row['name'] for row in db.execute('PRAGMA table_info(approvals)')}
+            if 'expires_at' not in columns:
+                db.execute('ALTER TABLE approvals ADD COLUMN expires_at REAL NOT NULL DEFAULT 0')
+                db.execute('UPDATE approvals SET expires_at=created_at+900 WHERE expires_at=0')
+            if 'policy_version' not in columns:
+                db.execute("ALTER TABLE approvals ADD COLUMN policy_version TEXT NOT NULL DEFAULT 'v1'")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -90,15 +100,17 @@ class StateStore:
             (event_type, subject_id, actor, self._json(details), time.time()),
         )
 
-    def create_approval(self, action: str, payload: dict[str, Any], requester: str) -> str:
+    def create_approval(self, action: str, payload: dict[str, Any], requester: str, *, ttl_seconds: int = 900, policy_version: str = 'v1') -> str:
         if not action.strip() or not requester.strip():
-            raise ValueError("action and requester must be non-empty")
+            raise ValueError('action and requester must be non-empty')
+        if not 1 <= ttl_seconds <= 86400 or not policy_version.strip():
+            raise ValueError('invalid approval expiry or policy version')
         approval_id = str(uuid.uuid4())
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute(
-                "INSERT INTO approvals VALUES(?,?,?,'pending',NULL,NULL,?,NULL)",
-                (approval_id, action, self._json(payload), time.time()),
+                "INSERT INTO approvals(approval_id,action,payload_json,status,reviewer,reason,created_at,decided_at,expires_at,policy_version) VALUES(?,?,?,'pending',NULL,NULL,?,NULL,?,?)",
+                (approval_id, action, self._json(payload), time.time(), time.time() + ttl_seconds, policy_version),
             )
             self._audit(db, "approval.requested", approval_id, requester, {"action": action})
             db.commit()
@@ -156,7 +168,7 @@ class StateStore:
 
     def execute_once(
         self, *, approval_id: str, idempotency_key: str, payload: dict[str, Any],
-        authority_allowed: bool
+        authority_allowed: bool, current_policy_version: str = 'v1'
     ) -> dict[str, Any]:
         if not idempotency_key.strip():
             raise ValueError("idempotency_key must be non-empty")
@@ -165,7 +177,7 @@ class StateStore:
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             approval = db.execute(
-                "SELECT status,reviewer,action FROM approvals WHERE approval_id=?",
+                "SELECT status,reviewer,action,expires_at,policy_version FROM approvals WHERE approval_id=?",
                 (approval_id,),
             ).fetchone()
             if approval is None:
@@ -216,12 +228,38 @@ class StateStore:
                 "INSERT INTO executions VALUES(?,?,'completed',?,?)",
                 (idempotency_key, payload_hash, self._json(result), time.time()),
             )
+            db.execute("INSERT INTO outbox_events(event_id,idempotency_key,event_type,payload_json,status,attempts,created_at) VALUES(?,?,?,?,'pending',0,?)", (str(uuid.uuid4()), idempotency_key, 'synthetic.resource.updated', self._json({'approval_id': approval_id, 'mutation': payload}), time.time()))
             self._audit(
                 db, "execution.completed", approval_id, approval["reviewer"],
                 {"idempotency_key": idempotency_key, "payload_hash": payload_hash},
             )
             db.commit()
             return result
+
+    def pending_outbox_events(self, limit: int = 100) -> list[dict[str, Any]]:
+        if not 1 <= limit <= 1000:
+            raise ValueError('limit must be between 1 and 1000')
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM outbox_events WHERE status='pending' ORDER BY created_at LIMIT ?", (limit,)).fetchall()
+        return [{**dict(row), 'payload': json.loads(row['payload_json'])} for row in rows]
+
+    def mark_outbox_dispatched(self, event_id: str) -> None:
+        with self._connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            cur = db.execute("UPDATE outbox_events SET status='dispatched',dispatched_at=?,attempts=attempts+1,last_error=NULL WHERE event_id=? AND status='pending'", (time.time(), event_id))
+            if cur.rowcount != 1:
+                db.rollback()
+                raise ValueError('pending outbox event not found')
+            db.commit()
+
+    def mark_outbox_failed(self, event_id: str, error: str) -> None:
+        with self._connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            cur = db.execute("UPDATE outbox_events SET status='failed',attempts=attempts+1,last_error=? WHERE event_id=? AND status='pending'", (error[:500], event_id))
+            if cur.rowcount != 1:
+                db.rollback()
+                raise ValueError('pending outbox event not found')
+            db.commit()
 
     def audit_events(self, subject_id: str | None = None) -> list[dict[str, Any]]:
         query = "SELECT * FROM audit_events"
