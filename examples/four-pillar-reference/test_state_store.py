@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from state_store import (
     ApprovalAlreadyDecidedError,
     IdempotencyConflictError,
