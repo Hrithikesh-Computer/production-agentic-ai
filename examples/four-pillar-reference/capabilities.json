@@ -1,0 +1,13 @@
+{
+  "version": "four-pillar-demo-1",
+  "aliases": {
+    "demo": "deterministic-mock-model"
+  },
+  "models": {
+    "deterministic-mock-model": {
+      "surface": "chat_completions",
+      "supported": ["temperature", "max_completion_tokens"],
+      "unsupported": ["reasoning_effort", "response_format"]
+    }
+  }
+}
