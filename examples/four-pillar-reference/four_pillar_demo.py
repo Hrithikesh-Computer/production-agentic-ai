@@ -1,3 +1,4 @@
+# mypy: disable-error-code=import-not-found
 """Runnable, offline reference connecting the portfolio's four engineering pillars.
 
 The provider is deterministic and synthetic. No live LLM, CRM, telemetry backend,
