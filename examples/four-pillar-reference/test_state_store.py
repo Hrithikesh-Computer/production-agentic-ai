@@ -103,3 +103,65 @@ def test_replay_rechecks_current_authority(tmp_path):
     assert [event["event_type"] for event in store.audit_events(approval_id)][-1] == (
         "execution.denied"
     )
+
+
+def test_expired_approval_cannot_be_decided(tmp_path):
+    import time
+
+    store = StateStore(tmp_path / "expired.sqlite3")
+    approval_id = store.create_approval(
+        "crm:update:status",
+        {"account_id": "synthetic-expired", "status": "reviewed"},
+        requester="demo-agent",
+        ttl_seconds=1,
+    )
+    time.sleep(1.05)
+    with pytest.raises(ApprovalAlreadyDecidedError, match="approval expired"):
+        store.decide_approval(
+            approval_id,
+            reviewer="reviewer@example.test",
+            decision="approved",
+            reason="Too late",
+        )
+    assert store.get_approval(approval_id)["status"] == "rejected"
+
+
+def test_policy_version_change_invalidates_approval(tmp_path):
+    store = StateStore(tmp_path / "policy.sqlite3")
+    approval_id = store.create_approval(
+        "crm:update:status",
+        {"account_id": "synthetic-policy", "status": "reviewed"},
+        requester="demo-agent",
+        policy_version="policy-2026-01",
+    )
+    store.decide_approval(
+        approval_id,
+        reviewer="reviewer@example.test",
+        decision="approved",
+        reason="Approved under current policy",
+    )
+    with pytest.raises(PermissionError, match="policy version is stale"):
+        store.execute_once(
+            approval_id=approval_id,
+            idempotency_key="policy-stale",
+            payload={"account_id": "synthetic-policy", "status": "reviewed"},
+            authority_allowed=True,
+            current_policy_version="policy-2026-02",
+        )
+
+
+def test_execution_writes_transactional_outbox_and_dispatch_is_idempotent(tmp_path):
+    store, approval_id = approved_store(tmp_path)
+    store.execute_once(
+        approval_id=approval_id,
+        idempotency_key="outbox-001",
+        payload={"account_id": "synthetic-1", "status": "reviewed"},
+        authority_allowed=True,
+    )
+    events = store.pending_outbox_events()
+    assert len(events) == 1
+    assert events[0]["event_type"] == "synthetic.resource.updated"
+    store.mark_outbox_dispatched(events[0]["event_id"])
+    assert store.pending_outbox_events() == []
+    with pytest.raises(ValueError, match="pending outbox event not found"):
+        store.mark_outbox_dispatched(events[0]["event_id"])
