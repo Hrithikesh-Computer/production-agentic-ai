@@ -1,3 +1,4 @@
+# mypy: disable-error-code=import-not-found
 """Optional OpenTelemetry SDK setup; the base demo remains dependency-free."""
 from __future__ import annotations
 
