@@ -31,6 +31,7 @@ The interdisciplinary workstream now has a connected set of research artifacts:
 - [Literature review protocol](literature-review-protocol-authority-agency.md): search sources, queries, eligibility, extraction, appraisal, and reporting requirements. The review itself has not yet been executed.
 - [Formal model](formal-model-delegated-authority.md): definitions, operational invariants, counterexamples, and limitations.
 - [Meaningful oversight experiment protocol](experiment-protocol-meaningful-oversight.md): C0/C1/C2 synthetic design, outcomes, hypotheses, power/analysis requirements, ethics, and stop criteria. No participants have been recruited and no study has run.
+- [Implementation traceability and gap register](authority-implementation-traceability.md): static mapping from the formal invariants to the current evaluator, institutional-authority model, tests, limitations, and prioritized engineering gaps.
 
 The work connects political philosophy with neuroscience of agency and cognitive control, psychology of legitimacy and followership, human–AI oversight, and quantum foundations as a limited study of measurement and inference. It does not treat quantum uncertainty as evidence for free will or psychological acceptance as proof of normative legitimacy.
 
