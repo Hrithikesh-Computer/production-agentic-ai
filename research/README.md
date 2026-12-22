@@ -22,6 +22,10 @@ Investigate how authority decisions should be represented and evaluated when age
 
 Start with [Study 001: Authority freshness and aggregate constraints](study-001-authority-freshness/README.md). This is a protocol scaffold, not a completed experiment. Existing tests are software-contract evidence; they do not demonstrate superiority over alternative architectures or production security.
 
+## Interdisciplinary authority research
+
+Read [Agency, legitimacy, and epistemic limits in delegated agentic systems](agency-legitimacy-epistemic-limits.md) for a bounded literature synthesis connecting philosophical authority with neuroscience of agency and cognitive control, psychology of legitimacy and followership, and quantum foundations as a carefully limited study of measurement and inference. It is a conceptual research note, not an empirical study or implementation. The note explicitly prohibits treating quantum uncertainty as evidence for free will or using psychological acceptance as proof of normative legitimacy.
+
 ## Research standard
 
 All studies follow [Research Publication Standard](../RESEARCH_STANDARD.md). Use the templates under [templates](../templates/).
