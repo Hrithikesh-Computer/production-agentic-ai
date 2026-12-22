@@ -29,6 +29,44 @@ Most research slices remain independent. A new, explicitly bounded local referen
 
 Use the [public showcase](docs/SHOWCASE.md) for a guided review of the approval-gated CRM workflow, adaptive response delivery, reproduction commands, and evidence boundaries. For a cross-pillar runnable integration, see [Four-Pillar Production AI Systems Reference](examples/four-pillar-reference/README.md): it composes the provider adapter, synthetic authority recheck, approval gate, local tracing, and deterministic evaluation without contacting external services.
 
+## Quick start
+
+Requirements: Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
+
+Install uv, create the local environment, install the hash-locked development dependencies, then run the checks:
+
+```bash
+python -m pip install uv
+uv venv
+uv pip install --require-hashes -r requirements-dev.lock
+python -m pytest -q
+python -m ruff check .
+```
+
+The equivalent Make targets are:
+
+```bash
+make setup
+make test
+make lint
+make eval
+```
+
+The Make targets use uv. On Windows, the direct Python commands above avoid requiring GNU Make. The CI workflow also installs from `requirements-dev.lock` with hash verification. The repository additionally contains `uv.lock`; the current Make and CI installation paths do not consume that file. See [REPRODUCING.md](REPRODUCING.md) for the canonical environment setup, focused experiment commands, and expected evidence boundaries.
+
+## Reproduction index
+
+| Research slice | Reproduction command | Evidence / limits |
+|---|---|---|
+| Full repository checks | `python -m pytest -q` | Local test suite; see [CI](.github/workflows/ci.yml) for the hosted validation matrix |
+| Authority policy | `python -m pytest -q tests/test_authority_policy.py` | Deterministic local policy tests; no authenticated identity provider |
+| NDJSON decoder | `python -m pytest -q tests/test_ndjson_stream.py tests/test_ndjson_guards.py` | Incremental parser and malformed/size-guard tests; no deployed transport |
+| Adaptive response demo | `python 04-reference-implementation/adaptive-response-filter/demo.py` | Local reference demonstration; browser measurements are separate synthetic evidence |
+| CRM approval/recovery | `make eval` | Deterministic SQLite contract evaluation; no live CRM or distributed database |
+| Four-pillar reference | See [integrated reference instructions](examples/four-pillar-reference/README.md) | Fake transport and synthetic authority; no external services |
+
+For setup details, all focused commands, and interpretation guidance, see [REPRODUCING.md](REPRODUCING.md).
+
 ## Four-pillar integrated reference
 
 ```bash
@@ -42,27 +80,6 @@ python -m pytest -q examples/four-pillar-reference
 ```
 
 The provider implementation is pinned to a reviewed commit and exercised through a deterministic fake transport. The three scenarios demonstrate dry-run, explicit approval, and revocation before execution. See the [demo evidence and limitations](examples/four-pillar-reference/README.md). This is local reference evidence, not live provider, CRM, identity, or production telemetry validation.
-
-## Quick start
-
-```bash
-make setup
-make test
-make lint
-```
-
-The standalone demo needs no external service:
-
-```bash
-python 04-reference-implementation/adaptive-response-filter/demo.py
-```
-
-For the local approval simulation:
-
-```bash
-python prototypes/crm_operational_copilot/approval_workflow.py
-python -m pytest -q prototypes/crm_operational_copilot
-```
 
 ## CRM approval/recovery walkthrough
 
@@ -168,3 +185,11 @@ For the maintained cross-repository catalog and relationship contract, see the [
 ## Research publication standard
 
 Research claims, study protocols, literature reviews, and empirical reports follow the [Research Publication Standard](RESEARCH_STANDARD.md). The active [research program](research/README.md) starts with [Study 001: Authority freshness and aggregate constraints](research/study-001-authority-freshness/README.md). Study 001 is a proposal and protocol scaffold; it does not report comparative findings. Use the [research paper template](templates/research-paper-template.md) for new manuscripts.
+
+## Citation
+
+If you use this repository as a research or software artifact, cite it using
+[`CITATION.cff`](CITATION.cff) or [`CITATION.bib`](CITATION.bib).
+GitHub can use the CFF metadata to display a formatted citation. Cite a
+specific release or commit when one is available; do not treat an untagged
+working branch as a versioned research release.
