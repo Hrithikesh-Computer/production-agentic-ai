@@ -24,13 +24,67 @@ EFFECTS = {"allow", "deny", "refer"}
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     try:
-        return [
+        rows = [
             json.loads(line)
             for line in path.read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
     except (OSError, json.JSONDecodeError) as exc:
         raise SystemExit(f"Cannot read valid JSONL from {path}: {exc}") from exc
+    if any(not isinstance(row, dict) for row in rows):
+        raise SystemExit(f"Every JSONL record in {path} must be an object.")
+    return rows
+
+
+def validate_timing_rows(
+    rows: list[dict[str, Any]], expected_pairs: set[tuple[str, str]]
+) -> None:
+    if len(rows) != len(expected_pairs):
+        raise SystemExit("Incomplete timing scenario/model matrix.")
+    seen: set[tuple[str, str]] = set()
+    required = {
+        "scenario_id",
+        "model",
+        "warmup_repetitions",
+        "measured_repetitions",
+        "median_ns",
+        "p95_ns",
+    }
+    for row in rows:
+        missing = required - row.keys()
+        if missing:
+            raise SystemExit(f"Timing observation missing fields: {sorted(missing)}")
+        scenario_id, model = row["scenario_id"], row["model"]
+        if not isinstance(scenario_id, str) or not isinstance(model, str):
+            raise SystemExit("Timing scenario_id and model must be strings.")
+        key = (scenario_id, model)
+        if key in seen:
+            raise SystemExit(f"Duplicate timing observation: {key}")
+        if key not in expected_pairs:
+            raise SystemExit(f"Unexpected timing scenario/model pair: {key}")
+        seen.add(key)
+        for field, expected_count in (
+            ("warmup_repetitions", 5),
+            ("measured_repetitions", 30),
+        ):
+            value = row[field]
+            if (
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or value != expected_count
+            ):
+                raise SystemExit(f"Invalid {field}: {key}")
+        for field in ("median_ns", "p95_ns"):
+            value = row[field]
+            if (
+                not isinstance(value, (int, float))
+                or isinstance(value, bool)
+                or not statistics.isfinite(value)
+                or value < 0
+            ):
+                raise SystemExit(f"Invalid {field}: {key}")
+    if seen != expected_pairs:
+        raise SystemExit("Incomplete timing scenario/model matrix.")
 
 
 def main() -> int:
@@ -142,62 +196,7 @@ def main() -> int:
     timing_path = STUDY / "results" / "latest-timing.jsonl"
     if timing_path.exists():
         timing_rows = read_jsonl(timing_path)
-        timing_seen: set[tuple[str, str]] = set()
-        for row in timing_rows:
-            required_timing_fields = {
-                "scenario_id",
-                "model",
-                "warmup_repetitions",
-                "measured_repetitions",
-                "median_ns",
-                "p95_ns",
-            }
-            missing_timing_fields = required_timing_fields - row.keys()
-            if missing_timing_fields:
-                missing = sorted(missing_timing_fields)
-                raise SystemExit(
-                    f"Timing observation missing fields: {missing}"
-                )
-            if not isinstance(row["scenario_id"], str) or not isinstance(
-                row["model"], str
-            ):
-                raise SystemExit("Timing scenario_id and model must be strings.")
-            key = (row["scenario_id"], row["model"])
-            if key in timing_seen:
-                raise SystemExit(f"Duplicate timing observation: {key}")
-            timing_seen.add(key)
-            if key not in expected_pairs:
-                raise SystemExit(f"Unexpected timing scenario/model pair: {key}")
-            required_timing = {
-                "warmup_repetitions",
-                "measured_repetitions",
-                "median_ns",
-                "p95_ns",
-            }
-            if required_timing - row.keys():
-                raise SystemExit(f"Incomplete timing observation: {key}")
-            for field, expected_count in (
-                ("warmup_repetitions", 5),
-                ("measured_repetitions", 30),
-            ):
-                value = row[field]
-                if (
-                    not isinstance(value, int)
-                    or isinstance(value, bool)
-                    or value != expected_count
-                ):
-                    raise SystemExit(f"Invalid {field}: {key}")
-            for field in ("median_ns", "p95_ns"):
-                value = row[field]
-                if (
-                    not isinstance(value, (int, float))
-                    or isinstance(value, bool)
-                    or not statistics.isfinite(value)
-                    or value < 0
-                ):
-                    raise SystemExit(f"Invalid {field}: {key}")
-        if timing_seen != expected_pairs or len(timing_rows) != len(expected_pairs):
-            raise SystemExit("Incomplete timing scenario/model matrix.")
+        validate_timing_rows(timing_rows, expected_pairs)
 
         timing_grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for row in timing_rows:
