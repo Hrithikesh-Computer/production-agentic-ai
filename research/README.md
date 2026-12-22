@@ -24,7 +24,15 @@ Start with [Study 001: Authority freshness and aggregate constraints](study-001-
 
 ## Interdisciplinary authority research
 
-Read [Agency, legitimacy, and epistemic limits in delegated agentic systems](agency-legitimacy-epistemic-limits.md) and its companion [literature matrix](literature-matrix-authority-agency.md) for a bounded literature synthesis connecting philosophical authority with neuroscience of agency and cognitive control, psychology of legitimacy and followership, and quantum foundations as a carefully limited study of measurement and inference. It is a conceptual research note, not an empirical study or implementation. The note explicitly prohibits treating quantum uncertainty as evidence for free will or using psychological acceptance as proof of normative legitimacy.
+The interdisciplinary workstream now has a connected set of research artifacts:
+
+- [Agency, legitimacy, and epistemic limits](agency-legitimacy-epistemic-limits.md): philosophical synthesis, neuroscience and psychology constructs, quantum-foundations boundaries, propositions, and design implications.
+- [Literature matrix](literature-matrix-authority-agency.md): source classes, claim-to-source mapping, counter-readings, and 2024–2026 additions.
+- [Literature review protocol](literature-review-protocol-authority-agency.md): search sources, queries, eligibility, extraction, appraisal, and reporting requirements. The review itself has not yet been executed.
+- [Formal model](formal-model-delegated-authority.md): definitions, operational invariants, counterexamples, and limitations.
+- [Meaningful oversight experiment protocol](experiment-protocol-meaningful-oversight.md): C0/C1/C2 synthetic design, outcomes, hypotheses, power/analysis requirements, ethics, and stop criteria. No participants have been recruited and no study has run.
+
+The work connects political philosophy with neuroscience of agency and cognitive control, psychology of legitimacy and followership, human–AI oversight, and quantum foundations as a limited study of measurement and inference. It does not treat quantum uncertainty as evidence for free will or psychological acceptance as proof of normative legitimacy.
 
 ## Research standard
 
