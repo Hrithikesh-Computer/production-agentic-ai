@@ -154,8 +154,9 @@ def main() -> int:
             }
             missing_timing_fields = required_timing_fields - row.keys()
             if missing_timing_fields:
+                missing = sorted(missing_timing_fields)
                 raise SystemExit(
-                    f"Timing observation missing fields: {sorted(missing_timing_fields)}"
+                    f"Timing observation missing fields: {missing}"
                 )
             if not isinstance(row["scenario_id"], str) or not isinstance(
                 row["model"], str
