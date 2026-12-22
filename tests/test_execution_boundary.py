@@ -1,4 +1,5 @@
 """Tests for the request-bound execution boundary."""
+# isort: skip_file
 from __future__ import annotations
 
 import sys
