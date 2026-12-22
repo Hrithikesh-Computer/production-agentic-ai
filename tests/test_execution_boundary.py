@@ -10,8 +10,8 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "04-reference-implementation")
 )
 
-from authority_policy import Decision
-from execution_boundary import ExecutionGate, canonical_request_digest
+from authority_policy import Decision  # noqa: E402
+from execution_boundary import ExecutionGate, canonical_request_digest  # noqa: E402
 
 
 REQUEST = {
@@ -25,8 +25,12 @@ REQUEST = {
 def _approval(gate: ExecutionGate):
     return gate.issue(
         decision=Decision("allow", "policy permits"),
-        principal="agent-1", request=REQUEST, policy_version="policy-v3",
-        evidence_digest="sha256:evidence-v2", issued_at=100, ttl=30,
+        principal="agent-1",
+        request=REQUEST,
+        policy_version="policy-v3",
+        evidence_digest="sha256:evidence-v2",
+        issued_at=100,
+        ttl=30,
     )
 
 
@@ -45,9 +49,13 @@ def test_non_json_request_is_rejected():
 def test_gate_does_not_issue_approval_for_non_allow(effect):
     gate = ExecutionGate()
     result = gate.issue(
-        decision=Decision(effect, "not executable"), principal="agent-1",
-        request=REQUEST, policy_version="policy-v3",
-        evidence_digest="sha256:evidence-v2", issued_at=100, ttl=30,
+        decision=Decision(effect, "not executable"),
+        principal="agent-1",
+        request=REQUEST,
+        policy_version="policy-v3",
+        evidence_digest="sha256:evidence-v2",
+        issued_at=100,
+        ttl=30,
     )
     assert result.effect == effect
 
@@ -57,9 +65,13 @@ def test_request_bound_approval_executes_once():
     approval = _approval(gate)
     calls = []
     result = gate.execute(
-        approval=approval, principal="agent-1", request=REQUEST,
-        policy_version="policy-v3", evidence_digest="sha256:evidence-v2",
-        at=110, revalidate=lambda: Decision("allow", "still allowed"),
+        approval=approval,
+        principal="agent-1",
+        request=REQUEST,
+        policy_version="policy-v3",
+        evidence_digest="sha256:evidence-v2",
+        at=110,
+        revalidate=lambda: Decision("allow", "still allowed"),
         operation=lambda: calls.append("executed") or "ok",
     )
     assert result.executed is True
@@ -91,9 +103,13 @@ def test_mutated_approval_context_never_executes(changes, reason):
     approval = _approval(gate)
     calls = []
     args = {
-        "approval": approval, "principal": "agent-1", "request": REQUEST,
-        "policy_version": "policy-v3", "evidence_digest": "sha256:evidence-v2",
-        "at": 110, "revalidate": lambda: Decision("allow", "still allowed"),
+        "approval": approval,
+        "principal": "agent-1",
+        "request": REQUEST,
+        "policy_version": "policy-v3",
+        "evidence_digest": "sha256:evidence-v2",
+        "at": 110,
+        "revalidate": lambda: Decision("allow", "still allowed"),
         "operation": lambda: calls.append("executed"),
     }
     args.update(changes)
@@ -109,9 +125,13 @@ def test_current_non_allow_never_invokes_operation(effect):
     approval = _approval(gate)
     calls = []
     result = gate.execute(
-        approval=approval, principal="agent-1", request=REQUEST,
-        policy_version="policy-v3", evidence_digest="sha256:evidence-v2",
-        at=110, revalidate=lambda: Decision(effect, "current policy outcome"),
+        approval=approval,
+        principal="agent-1",
+        request=REQUEST,
+        policy_version="policy-v3",
+        evidence_digest="sha256:evidence-v2",
+        at=110,
+        revalidate=lambda: Decision(effect, "current policy outcome"),
         operation=lambda: calls.append("executed"),
     )
     assert result.executed is False
@@ -122,12 +142,16 @@ def test_current_non_allow_never_invokes_operation(effect):
 def test_consumed_approval_cannot_be_replayed():
     gate = ExecutionGate()
     approval = _approval(gate)
-    kwargs = dict(
-        approval=approval, principal="agent-1", request=REQUEST,
-        policy_version="policy-v3", evidence_digest="sha256:evidence-v2",
-        at=110, revalidate=lambda: Decision("allow", "still allowed"),
-        operation=lambda: "ok",
-    )
+    kwargs = {
+        "approval": approval,
+        "principal": "agent-1",
+        "request": REQUEST,
+        "policy_version": "policy-v3",
+        "evidence_digest": "sha256:evidence-v2",
+        "at": 110,
+        "revalidate": lambda: Decision("allow", "still allowed"),
+        "operation": lambda: "ok",
+    }
     assert gate.execute(**kwargs).executed is True
     replay = gate.execute(**kwargs)
     assert replay.executed is False
@@ -139,9 +163,13 @@ def test_expired_approval_never_executes():
     approval = _approval(gate)
     calls = []
     result = gate.execute(
-        approval=approval, principal="agent-1", request=REQUEST,
-        policy_version="policy-v3", evidence_digest="sha256:evidence-v2",
-        at=130, revalidate=lambda: Decision("allow", "still allowed"),
+        approval=approval,
+        principal="agent-1",
+        request=REQUEST,
+        policy_version="policy-v3",
+        evidence_digest="sha256:evidence-v2",
+        at=130,
+        revalidate=lambda: Decision("allow", "still allowed"),
         operation=lambda: calls.append("executed"),
     )
     assert result.executed is False
@@ -152,12 +180,20 @@ def test_expired_approval_never_executes():
 def test_failed_operation_still_consumes_approval():
     gate = ExecutionGate()
     approval = _approval(gate)
-    kwargs = dict(
-        approval=approval, principal="agent-1", request=REQUEST,
-        policy_version="policy-v3", evidence_digest="sha256:evidence-v2",
-        at=110, revalidate=lambda: Decision("allow", "still allowed"),
-        operation=lambda: (_ for _ in ()).throw(RuntimeError("downstream failure")),
-    )
+
+    def fail():
+        raise RuntimeError("downstream failure")
+
+    kwargs = {
+        "approval": approval,
+        "principal": "agent-1",
+        "request": REQUEST,
+        "policy_version": "policy-v3",
+        "evidence_digest": "sha256:evidence-v2",
+        "at": 110,
+        "revalidate": lambda: Decision("allow", "still allowed"),
+        "operation": fail,
+    }
     with pytest.raises(RuntimeError, match="downstream failure"):
         gate.execute(**kwargs)
     replay = gate.execute(**kwargs)
