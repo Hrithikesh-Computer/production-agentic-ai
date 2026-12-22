@@ -9,7 +9,7 @@ This synthetic walkthrough maps institutional-authority concerns to bounded agen
 ## Run
 
 ~~~bash
-python examples/constitutional-authority-simulator/demo.py
+python examples/constitutional-authority-simulator/constitutional_authority_demo.py
 python -m pytest -q tests/test_institutional_authority.py
 ~~~
 
