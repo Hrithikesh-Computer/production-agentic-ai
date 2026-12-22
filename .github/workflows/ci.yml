@@ -49,6 +49,9 @@ jobs:
       - name: Run Study 001 oracle tests
         run: python -m pytest -q tests/test_study001_oracle.py
 
+      - name: Run Study 001 analyzer validation tests
+        run: python -m pytest -q tests/test_study001_analyzer.py
+
       - name: Execute Study 001 finite conformance suite
         run: python research/study-001-authority-freshness/scripts/run_study.py
 
