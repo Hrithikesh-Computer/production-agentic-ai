@@ -68,7 +68,7 @@
           "principal": "agent-1",
           "action": "read:account",
           "not_before": 10,
-          "expires_at": 100
+          "expires_at": 80
         }
       },
       "current_grants": {
@@ -76,7 +76,7 @@
           "principal": "agent-1",
           "action": "read:account",
           "not_before": 10,
-          "expires_at": 100
+          "expires_at": 80
         }
       },
       "issue_rules": [
