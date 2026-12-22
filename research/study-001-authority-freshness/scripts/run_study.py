@@ -12,7 +12,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 STUDY = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "04-reference-implementation"))
+sys.path.insert(0, str(STUDY / "scripts"))
+sys.path.insert(1, str(ROOT / "04-reference-implementation"))
 from authority_policy import (  # noqa: E402
     AggregationConstraint,
     Grant,
@@ -22,8 +23,9 @@ from authority_policy import (  # noqa: E402
     issue_ticket,
     use_ticket,
 )
+from validate_corpus import validate_corpus  # noqa: E402
 
-RUNNER_VERSION = "0.3.0"
+RUNNER_VERSION = "0.4.0"
 EFFECTS = {"allow", "deny", "refer"}
 MODEL_NAMES = (
     "B0_static_issue_time",
@@ -170,31 +172,6 @@ def git_value(*args: str) -> str | None:
         return None
 
 
-def validate_corpus(payload: dict[str, Any]) -> None:
-    if payload.get("study_id") != "PAA-RS-001":
-        raise ValueError("Unexpected study_id")
-    scenarios = payload.get("scenarios")
-    if not isinstance(scenarios, list) or not scenarios:
-        raise ValueError("scenarios must be a non-empty list")
-    seen: set[str] = set()
-    for scenario in scenarios:
-        scenario_id = scenario.get("id")
-        if not isinstance(scenario_id, str) or not scenario_id or scenario_id in seen:
-            raise ValueError(f"Missing or duplicate scenario id: {scenario_id!r}")
-        seen.add(scenario_id)
-        if scenario.get("expected") not in EFFECTS:
-            raise ValueError(f"{scenario_id}: invalid overall expected outcome")
-        expected = scenario.get("expected_by_model")
-        if not isinstance(expected, dict) or set(expected) != set(MODEL_NAMES):
-            raise ValueError(
-                f"{scenario_id}: expected_by_model must define all five models"
-            )
-        if any(value not in EFFECTS for value in expected.values()):
-            raise ValueError(f"{scenario_id}: invalid model-specific expected outcome")
-        if not scenario.get("actions"):
-            raise ValueError(f"{scenario_id}: actions must not be empty")
-
-
 def main() -> int:
     scenario_path = STUDY / "scenarios.json"
     payload = json.loads(scenario_path.read_text(encoding="utf-8"))
@@ -268,6 +245,7 @@ def main() -> int:
         "study_id": payload["study_id"],
         "runner_version": RUNNER_VERSION,
         "schema_version": payload["schema_version"],
+        "protocol_version": payload["protocol_version"],
         "scenario_count": len(payload["scenarios"]),
         "model_count": len(models),
         "observation_count": len(rows),
@@ -287,6 +265,7 @@ def main() -> int:
         "timing_results_sha256": sha256(timing_output),
         "timing_warmup_repetitions": 5,
         "timing_measured_repetitions": 30,
+        "protocol_revision": "0.4.0; pre-results policy precedence expansion",
         "oracle": (
             "independent decision procedure plus manually reviewed "
             "model-specific expectations"
