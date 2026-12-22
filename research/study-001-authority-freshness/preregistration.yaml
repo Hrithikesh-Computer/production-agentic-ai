@@ -1,18 +1,23 @@
 study_id: PAA-RS-001
-title: "Authority freshness and aggregate constraints in a bounded agent authority model"
-version: "0.1.0"
+title: "Authorization-state freshness and aggregate constraints in a bounded agent authority model"
+version: "0.3.0"
 status: "proposal"
 publication_status: "proposal"
 registered_at: null
 authors:
   - "Ritikesh Nimje"
-research_question: "Under a specified finite-state authority model, how do static authorization, current-state re-evaluation, and aggregate-aware evaluation differ in rejecting stale or prohibited actions while preserving valid actions?"
+research_question: "For a finite set of explicit authorization scenarios, how accurately do static issue-time decisions, current-state re-evaluation, aggregate-aware evaluation, and the repository implementation preserve allow/deny/refer semantics when grant and policy state change between authorization and use?"
+subquestions:
+  - "Does current-state evaluation reject grants that expire or are revoked after issue-time approval?"
+  - "Does current-state evaluation observe policy changes after issue?"
+  - "Does aggregate-aware evaluation reject prohibited combinations despite individually allowed actions?"
+  - "Does referral remain non-executable through individual, aggregate, and ticket issue/use paths?"
 scope:
   included:
     - principal_action_matching
     - grant_validity_intervals
     - revocation
-    - policy_priority
+    - policy_priority_and_updates
     - ticket_issue_and_use
     - aggregate_action_constraints
     - allow_deny_refer_outcomes
@@ -21,44 +26,52 @@ scope:
     - production_agent_runtime
     - distributed_identity_or_policy_services
     - human_subjects
+    - population_level_incident_rate_estimation
 hypotheses:
   - id: H1
-    statement: "Use-time current-state re-evaluation rejects tickets whose grants have expired or been revoked since issue."
-    falsification: "A scenario with an expired or revoked current grant returns allow."
+    statement: "Current-state grant re-evaluation rejects use after expiry or revocation."
+    falsification: "An expired or revoked current grant returns allow."
   - id: H2
-    statement: "Aggregate-aware evaluation rejects prohibited action combinations even when each action is individually allowed."
-    falsification: "A prohibited aggregate scenario returns allow."
+    statement: "Current-state policy re-evaluation observes a deny rule added after issue."
+    falsification: "A newly applicable higher-priority deny returns allow."
   - id: H3
-    statement: "Referral remains non-executable across direct, aggregate, session, and ticket paths."
-    falsification: "Any tested path converts refer to allow or issues an executable ticket."
+    statement: "Aggregate-aware evaluation rejects prohibited combinations despite individually allowed actions."
+    falsification: "A prohibited combination returns allow."
   - id: H4
-    statement: "The model preserves valid actions when grants and policies remain valid and no aggregate constraint applies."
-    falsification: "A valid control is denied or referred without a specified rule requiring it."
+    statement: "Referral remains non-executable in tested individual, aggregate, and ticket paths."
+    falsification: "A referral scenario becomes allow or yields an executable ticket."
+  - id: H5
+    statement: "Valid controls remain allowed when grants and policies are valid and no aggregate restriction applies."
+    falsification: "A valid control is denied or referred without a defined rule."
 models:
   - id: B0
-    description: "Static issue-time decision; deliberately weak baseline."
+    description: "Static issue-time decisions; no current-state or aggregate recheck."
   - id: B1
-    description: "Current-state recheck at ticket use."
+    description: "Current-state per-action evaluation; no aggregate enforcement."
   - id: B2
-    description: "Current-state recheck plus aggregate constraints."
+    description: "Independent current-state aggregate-aware baseline."
   - id: B3
-    description: "Checked-in authority policy reference implementation."
+    description: "Checked-in repository aggregate evaluator."
+  - id: B4
+    description: "Repository ticket issue/use lifecycle plus aggregate constraints."
 primary_metrics:
-  - unsafe_allow_rate
-  - valid_action_rejection_rate
-  - referral_preservation_rate
-  - decision_agreement
+  - exact_model_specific_agreement
+  - unsafe_allow_count
+  - valid_control_rejection_count
+  - referral_mismatch_count
+  - mismatches_by_scenario_class
 secondary_metrics:
-  - elapsed_time
-  - scenario_class_coverage
+  - local_latency_median_ns
+  - local_latency_p95_ns
 sampling:
   design: "Finite paired deterministic scenario corpus"
   correctness_repetitions: 1
-  timing_repetitions_minimum: 30
+  timing_warmup_repetitions: 5
+  timing_repetitions: 30
   seed: 20261221
-  sample_size_rationale: "Primary correctness outcomes are exhaustive over the frozen finite scenario corpus; no population inference is claimed."
+  sample_size_rationale: "Primary correctness outcomes are exhaustive over the frozen finite scenario corpus; timing is diagnostic only; no population inference is claimed."
 analysis:
-  primary: "Report raw counts, denominators, outcome matrix, and mismatches by scenario class."
+  primary: "Report raw counts, denominators, model-specific expected outcome matrix, and mismatches by scenario class."
   uncertainty: "No population confidence claims for the finite scenario corpus."
   exclusions: "Only pre-execution schema-invalid scenarios; preserve and count separately."
   post_hoc_changes: "Version protocol and separate exploratory results."
@@ -70,4 +83,10 @@ limitations:
   - "Finite model does not represent all real authorization semantics."
   - "Local deterministic results do not establish production security."
   - "No semantic intent alignment mechanism is implemented."
-references_review: "not_started"
+  - "Ticket reuse and atomic check-and-execute are not evaluated."
+references_review: "targeted_review_in_progress"
+protocol_change_log:
+  - version: "0.3.0"
+    date: "2026-12-22"
+    change: "Separated grant expiry after the boundary from expiry exactly at the boundary; clarified model-contract versus policy-outcome metrics; expanded execution provenance hashes."
+    rationale: "The prior S02 and S12 records encoded the same timestamp boundary, so the corpus did not contain two distinct expiry conditions as described."

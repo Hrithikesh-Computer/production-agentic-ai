@@ -1,41 +1,48 @@
 # Study 001 protocol
 
-**Protocol version:** 0.1.0  
-**Status:** Draft for review; not externally preregistered
+**Protocol version:** 0.3.0  
+**Status:** Draft for review; not externally preregistered  
+**Study ID:** PAA-RS-001
 
 ## Experimental unit
 
-One scenario-model execution. Scenarios are paired across models. The corpus is finite and explicit; proportions are not population probabilities.
+One scenario-model execution. Thirteen scenarios are paired across five models. The corpus is finite and explicit; proportions are not population probabilities.
 
 ## Independent variables
 
-Model (B0–B3); scenario class (valid, expired, revoked, mismatch, aggregate, referral, policy conflict); boundary position (before/at/after expiry or revocation); policy state (unchanged/changed between issue and use).
+Model (B0–B4); scenario class; grant state (valid, expired, revoked, missing, principal mismatch); policy state (unchanged or changed between issue and use); aggregate constraint (absent, present); decision effect (allow, deny, refer).
 
 ## Dependent variables
 
-Returned effect (allow/deny/refer); exact oracle agreement; unsafe-allow indicator; valid-action rejection indicator; referral-preservation indicator; elapsed wall-clock time as a secondary diagnostic.
+Primary: model-contract agreement against `expected_by_model`; policy-outcome agreement against the scenario-level `expected`; unsafe allows (actual allow when scenario-level expected is deny); valid-control rejections (actual is not allow when scenario-level expected is allow); referral mismatches (actual is not refer when scenario-level expected is refer); and mismatch class. These two agreement measures answer different questions and must never be conflated.
+
+Secondary: local execution latency. Correctness and timing are separate measurements. Timing is diagnostic only and carries no production performance claim.
+
+## Models
+
+- **B0 — Static issue-time:** evaluates issue-time grant and policy snapshots; deliberately does not re-check current state or aggregate constraints.
+- **B1 — Current-state per-action:** evaluates each action against current grant and policy state; does not evaluate aggregate constraints.
+- **B2 — Independent aggregate-aware:** independently evaluates current state and applies explicit aggregate constraints.
+- **B3 — Repository aggregate evaluator:** invokes the checked-in aggregate evaluator.
+- **B4 — Repository ticket lifecycle:** issues a ticket using issue-time state, re-evaluates current grant and policy state at use, then applies aggregate constraints to the requested action set.
+
+B0 is intentionally weak and is not a recommended architecture. B1 and B2 are transparent baselines, not reproductions of external systems.
 
 ## Oracle
 
-Expected decisions must be derived from separately reviewed declarative scenario specifications. The oracle MUST NOT call evaluate_authority, use_ticket, evaluate_aggregate_authority, or wrappers around those functions. Each expected result includes a reason code.
-
-## Baselines
-
-B0 is a deliberately static issue-time ticket baseline. B1 rechecks current state at use. B2 adds aggregate constraints. B3 is the checked-in reference implementation. Baseline semantics must be documented and tested. B0 is not presented as production quality.
+Expected outcomes are explicitly stored per scenario and per model in `scenarios.json`. The model-specific matrix is a human-authored contract; the independent reference procedure is used to execute B0–B2, not to generate or certify the expected matrix. The runner's independent decision procedure must not call `evaluate_authority`, `use_ticket`, `evaluate_aggregate_authority`, or wrappers around those functions. The implementation under test is called only for B3 and B4. Oracle logic and all expected outcomes require independent review before confirmatory interpretation.
 
 ## Workload and repetitions
 
-Primary correctness is exact behavior over the frozen finite corpus; run each scenario once per model. If timing is reported, perform a separate repeated timing pass with warm-up and at least 30 repetitions per scenario/model. Report median, interquartile range, and sample counts. Do not treat timing repetitions as independent correctness samples.
+Primary correctness is exact behavior over the frozen finite corpus; run each scenario once per model. Timing uses five warm-up executions and 30 measured executions per scenario/model. Report median and 95th percentile as local diagnostic values. Timing repetitions are not independent correctness samples and are not used to infer production performance.
 
 ## Exclusions
 
-Exclude only malformed scenario records that fail schema validation before execution. Preserve them in a separate validation-error file and report counts. Model mismatches, exceptions, timeouts, and slow cases remain failures in the primary result.
+Exclude only malformed scenario records that fail schema validation before execution. Preserve validation errors separately and report counts. Model mismatches and exceptions remain failures in the primary result.
 
 ## Analysis
 
-For each model report scenario count, exact correct count, unsafe allows/prohibited scenarios, valid rejections/valid controls, referral preservation/referral scenarios, mismatches by class, and allow/deny/refer confusion matrix. Timing summaries are optional and secondary.
-
-If exact binomial intervals are reported, label them descriptive for the finite suite; do not claim population inference. Raw counts and coverage are primary.
+For each model report model-contract matches, scenario-level policy matches, scenario count, unsafe allows, valid-control rejections, referral mismatches, mismatches by class, and allow/deny/refer confusion counts. Safety metrics must use the scenario-level `expected` field, never the model-specific `expected_by_model` value; otherwise deliberately weak baselines would have their unsafe behavior scored as correct. Report timing separately with repetitions, median and p95. Do not calculate population accuracy or significance from this finite synthetic corpus.
 
 ## Deviations
 
@@ -43,4 +50,4 @@ Record every deviation with date, reason, author, affected outcomes, and whether
 
 ## Environment capture
 
-Record OS, architecture, Python version, package-lock hash, Git commit, command, seed, and runner version. Do not claim environment reproducibility without these fields.
+Record OS, architecture, Python version, dependency-lock hash, Git commit, working-tree state, command, scenario hash, runner and analyzer hashes, protocol and preregistration hashes, raw-results hash, and timing-results hash. Do not claim environment reproducibility without these fields.
