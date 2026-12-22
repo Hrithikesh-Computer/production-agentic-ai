@@ -4,7 +4,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "04-reference-implementation"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "04-reference-implementation")
+)
 
 from institutional_authority import (  # noqa: E402
     Evidence, EvidenceGateway, FilterRecord, Grant, IntakeRecord, PolicyChange,
@@ -25,7 +27,9 @@ def main() -> None:
     gateway = EvidenceGateway()
     for index in range(10):
         request_id = f"req-{index:02d}"
-        gateway.receive(IntakeRecord(request_id, "synthetic-api", f"sha256:{index:02d}"))
+        gateway.receive(
+            IntakeRecord(request_id, "synthetic-api", f"sha256:{index:02d}")
+        )
         gateway.filter(FilterRecord(
             request_id, index < 8,
             "forwarded for review" if index < 8 else "duplicate/noise rule",
@@ -61,7 +65,10 @@ def main() -> None:
         PolicyChange("change-1", "admin", "admin", "Remove independent review.")
     ))
     print("\\n8. Audit trust boundary:")
-    print("Local records are inspectable, but a privileged process owner can rewrite them.")
+    print(
+        "Local records are inspectable, but a privileged process owner "
+        "can rewrite them."
+    )
 
 
 if __name__ == "__main__":
