@@ -33,12 +33,27 @@ Use the [public showcase](docs/SHOWCASE.md) for a guided review of the approval-
 
 Requirements: Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
 
-Install uv, create the local environment, install the hash-locked development dependencies, then run the checks:
+Install uv, create the local environment, install the hash-locked development dependencies, activate the environment, then run the checks:
 
 ```bash
 python -m pip install uv
 uv venv
 uv pip install --require-hashes -r requirements-dev.lock
+```
+
+Activate it before running Python commands:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+```
+
+Then run:
+
+```bash
 python -m pytest -q
 python -m ruff check .
 ```
