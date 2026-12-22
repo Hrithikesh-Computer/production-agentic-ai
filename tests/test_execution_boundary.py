@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "04-reference-implementation"))
 
 from authority_policy import Decision
-from execution_boundary import ExecutionGate, ExecutionApproval, canonical_request_digest
+from execution_boundary import ExecutionGate, canonical_request_digest
 
 
 REQUEST = {"principal": "agent-1", "action": "transfer", "amount": 25, "currency": "USD"}
