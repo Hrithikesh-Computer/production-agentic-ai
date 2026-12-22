@@ -1,20 +1,20 @@
 # Study 001 protocol
 
-**Protocol version:** 0.3.0  
+**Protocol version:** 0.4.0  
 **Status:** Draft for review; not externally preregistered  
 **Study ID:** PAA-RS-001
 
 ## Experimental unit
 
-One scenario-model execution. Thirteen scenarios are paired across five models. The corpus is finite and explicit; proportions are not population probabilities.
+One scenario-model execution. Eighteen scenarios are paired across five models. The corpus is finite and explicit; proportions are not population probabilities.
 
 ## Independent variables
 
-Model (B0–B4); scenario class; grant state (valid, expired, revoked, missing, principal mismatch); policy state (unchanged or changed between issue and use); aggregate constraint (absent, present); decision effect (allow, deny, refer).
+Model (B0–B4); scenario class; grant state (valid, expired, revoked, missing, principal mismatch); policy state (unchanged or changed between issue and use); aggregate constraint (absent, present); decision effect (allow, deny, refer); policy priority and equal-priority conflicts.
 
 ## Dependent variables
 
-Primary: model-contract agreement against `expected_by_model`; policy-outcome agreement against the scenario-level `expected`; unsafe allows (actual allow when scenario-level expected is deny); valid-control rejections (actual is not allow when scenario-level expected is allow); referral mismatches (actual is not refer when scenario-level expected is refer); and mismatch class. These two agreement measures answer different questions and must never be conflated.
+Primary: model-contract agreement against `expected_by_model`; scenario-level policy agreement against `expected`; unsafe allows (actual allow when scenario-level expected is deny); valid-control rejections (actual is not allow when scenario-level expected is allow); referral mismatches (actual is not refer when scenario-level expected is refer); and mismatch class. These agreement measures answer different questions and must never be conflated.
 
 Secondary: local execution latency. Correctness and timing are separate measurements. Timing is diagnostic only and carries no production performance claim.
 
@@ -51,3 +51,7 @@ Record every deviation with date, reason, author, affected outcomes, and whether
 ## Environment capture
 
 Record OS, architecture, Python version, dependency-lock hash, Git commit, working-tree state, command, scenario hash, runner and analyzer hashes, protocol and preregistration hashes, raw-results hash, and timing-results hash. Do not claim environment reproducibility without these fields.
+
+## Version 0.4.0 protocol revision (pre-results)
+
+Before inspecting study outcomes, the corpus was expanded from 13 to 18 scenarios to directly test the reference policy's documented precedence rules. S14–S16 exercise equal-priority effects on the same action (deny over refer, refer over allow, deny over allow). S17–S18 exercise priority ordering (higher-priority allow over lower-priority deny, and higher-priority deny over lower-priority allow). The previous S09 remains a cross-action aggregate decision case and is not treated as a same-action tie-break test. This revision changes the frozen protocol version to 0.4.0. It is a dated pre-results change, not a post-hoc adjustment based on observed outcomes.
