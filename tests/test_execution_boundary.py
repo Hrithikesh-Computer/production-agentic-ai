@@ -6,13 +6,20 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "04-reference-implementation"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "04-reference-implementation")
+)
 
 from authority_policy import Decision
 from execution_boundary import ExecutionGate, canonical_request_digest
 
 
-REQUEST = {"principal": "agent-1", "action": "transfer", "amount": 25, "currency": "USD"}
+REQUEST = {
+    "principal": "agent-1",
+    "action": "transfer",
+    "amount": 25,
+    "currency": "USD",
+}
 
 
 def _approval(gate: ExecutionGate):
@@ -24,7 +31,9 @@ def _approval(gate: ExecutionGate):
 
 
 def test_canonical_digest_is_order_independent_for_object_keys():
-    assert canonical_request_digest({"a": 1, "b": 2}) == canonical_request_digest({"b": 2, "a": 1})
+    assert canonical_request_digest({"a": 1, "b": 2}) == canonical_request_digest(
+        {"b": 2, "a": 1}
+    )
 
 
 def test_non_json_request_is_rejected():
@@ -62,7 +71,17 @@ def test_request_bound_approval_executes_once():
     ("changes", "reason"),
     [
         ({"principal": "agent-2"}, "approval principal mismatch"),
-        ({"request": {"principal": "agent-1", "action": "transfer", "amount": 250, "currency": "USD"}}, "request digest mismatch"),
+        (
+            {
+                "request": {
+                    "principal": "agent-1",
+                    "action": "transfer",
+                    "amount": 250,
+                    "currency": "USD",
+                }
+            },
+            "request digest mismatch",
+        ),
         ({"policy_version": "policy-v4"}, "policy version mismatch"),
         ({"evidence_digest": "sha256:evidence-v3"}, "evidence digest mismatch"),
     ],
