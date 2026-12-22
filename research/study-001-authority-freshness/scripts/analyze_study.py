@@ -144,7 +144,24 @@ def main() -> int:
         timing_rows = read_jsonl(timing_path)
         timing_seen: set[tuple[str, str]] = set()
         for row in timing_rows:
-            key = (row.get("scenario_id"), row.get("model"))
+            required_timing_fields = {
+                "scenario_id",
+                "model",
+                "warmup_repetitions",
+                "measured_repetitions",
+                "median_ns",
+                "p95_ns",
+            }
+            missing_timing_fields = required_timing_fields - row.keys()
+            if missing_timing_fields:
+                raise SystemExit(
+                    f"Timing observation missing fields: {sorted(missing_timing_fields)}"
+                )
+            if not isinstance(row["scenario_id"], str) or not isinstance(
+                row["model"], str
+            ):
+                raise SystemExit("Timing scenario_id and model must be strings.")
+            key = (row["scenario_id"], row["model"])
             if key in timing_seen:
                 raise SystemExit(f"Duplicate timing observation: {key}")
             timing_seen.add(key)
@@ -158,12 +175,26 @@ def main() -> int:
             }
             if required_timing - row.keys():
                 raise SystemExit(f"Incomplete timing observation: {key}")
-            if row["warmup_repetitions"] != 5:
-                raise SystemExit(f"Unexpected timing warm-up count: {key}")
-            if row["measured_repetitions"] != 30:
-                raise SystemExit(f"Unexpected timing repetition count: {key}")
-            if row["median_ns"] < 0 or row["p95_ns"] < 0:
-                raise SystemExit(f"Negative timing value: {key}")
+            for field, expected_count in (
+                ("warmup_repetitions", 5),
+                ("measured_repetitions", 30),
+            ):
+                value = row[field]
+                if (
+                    not isinstance(value, int)
+                    or isinstance(value, bool)
+                    or value != expected_count
+                ):
+                    raise SystemExit(f"Invalid {field}: {key}")
+            for field in ("median_ns", "p95_ns"):
+                value = row[field]
+                if (
+                    not isinstance(value, (int, float))
+                    or isinstance(value, bool)
+                    or not statistics.isfinite(value)
+                    or value < 0
+                ):
+                    raise SystemExit(f"Invalid {field}: {key}")
         if timing_seen != expected_pairs or len(timing_rows) != len(expected_pairs):
             raise SystemExit("Incomplete timing scenario/model matrix.")
 
