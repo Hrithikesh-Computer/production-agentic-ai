@@ -56,7 +56,18 @@ jobs:
         run: python research/study-001-authority-freshness/scripts/run_study.py
 
       - name: Analyze Study 001 conformance outputs
-        run: python research/study-001-authority-freshness/scripts/analyze_study.py
+        run: python research/study-001-authority-freshness/scripts/analyze_study.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Study 001 reproducibility artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: study-001-python-${{ matrix.python-version }}
+          path: |
+            research/study-001-authority-freshness/results/latest.jsonl
+            research/study-001-authority-freshness/results/latest-timing.jsonl
+            research/study-001-authority-freshness/results/latest-manifest.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Audit locked dependencies
         if: matrix.python-version == '3.14'
