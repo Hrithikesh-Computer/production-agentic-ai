@@ -1,19 +1,19 @@
 cff-version: 1.2.0
-message: "If you use this software or the Study 001 research materials, please cite the repository and the specific study version you used."
-title: "Production Agentic AI — Research and Reference Implementations"
+message: "If you use this repository in your research, software, or other work, please cite it using this metadata."
 type: software
+title: "Production Agentic AI: Agentic AI Reliability Research"
 authors:
   - family-names: Nimje
     given-names: Ritikesh
 repository-code: "https://github.com/Hrithikesh-Computer/production-agentic-ai"
 license: MIT
-version: "0.1.0"
-abstract: >-
-  Research and reference implementations for reliable, observable, and
-  controllable agentic AI systems. Study 001 is a pre-results, bounded
-  conformance study of authorization-state freshness and aggregate constraints.
 keywords:
   - agentic AI
-  - authorization
-  - access control
-  - reproducible research
+  - AI systems reliability
+  - authority and approval
+  - reproducibility
+  - software engineering research
+abstract: >-
+  Research and bounded reference implementations for authority, approval,
+  recovery, and failure semantics in agentic systems. The repository includes
+  local tests and synthetic experiments with explicit evidence boundaries.
