@@ -1,6 +1,6 @@
 study_id: PAA-RS-001
 title: "Authorization-state freshness and aggregate constraints in a bounded agent authority model"
-version: "0.3.0"
+version: "0.4.0"
 status: "proposal"
 publication_status: "proposal"
 registered_at: null
@@ -49,7 +49,7 @@ models:
   - id: B1
     description: "Current-state per-action evaluation; no aggregate enforcement."
   - id: B2
-    description: "Independent current-state aggregate-aware baseline."
+    description: "Independent current-state aggregate-aware evaluation."
   - id: B3
     description: "Checked-in repository aggregate evaluator."
   - id: B4
@@ -86,7 +86,7 @@ limitations:
   - "Ticket reuse and atomic check-and-execute are not evaluated."
 references_review: "targeted_review_in_progress"
 protocol_change_log:
-  - version: "0.3.0"
+  - version: "0.4.0"
     date: "2026-12-22"
-    change: "Separated grant expiry after the boundary from expiry exactly at the boundary; clarified model-contract versus policy-outcome metrics; expanded execution provenance hashes."
-    rationale: "The prior S02 and S12 records encoded the same timestamp boundary, so the corpus did not contain two distinct expiry conditions as described."
+    change: "Added five direct policy-precedence controls: same-action equal-priority deny/refer, refer/allow, deny/allow, and opposite-priority allow/deny ordering cases. Strengthened corpus and result-matrix validation."
+    rationale: "The earlier corpus contained a cross-action deny/referral case but did not directly exercise same-action tie-breaking or priority ordering. This revision was made before result inspection and is a protocol revision, not a post-hoc outcome change."
