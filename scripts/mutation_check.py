@@ -517,7 +517,7 @@ def run_module(
             shutil.copytree(
                 tests,
                 work / "tests",
-                ignore=shutil.ignore_patterns("test_study001_oracle.py"),
+                ignore=shutil.ignore_patterns("test_study001_oracle.py", "test_study001_analyzer.py"),
             )
             repo_root = Path.cwd()
             benchmark_dir = repo_root / "benchmarks" / "response-delivery"
