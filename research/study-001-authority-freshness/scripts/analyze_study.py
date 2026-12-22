@@ -19,9 +19,39 @@ def main() -> int:
         for line in RAW.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    if not rows:
+        raise SystemExit("No observations found in results/latest.jsonl.")
+    seen: set[tuple[str, str]] = set()
     grouped: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
+        required = {"scenario_id", "scenario_class", "model", "expected",
+                    "policy_expected", "actual", "correct", "error", "elapsed_ns"}
+        missing = required - row.keys()
+        if missing:
+            raise SystemExit(f"Observation missing fields: {sorted(missing)}")
+        key = (row["scenario_id"], row["model"])
+        if key in seen:
+            raise SystemExit(f"Duplicate observation: {key}")
+        seen.add(key)
+        if row["expected"] not in {"allow", "deny", "refer"}:
+            raise SystemExit(f"Invalid model expectation: {key}")
+        if row["policy_expected"] not in {"allow", "deny", "refer"}:
+            raise SystemExit(f"Invalid policy expectation: {key}")
+        if row["correct"] != (row["actual"] == row["expected"]):
+            raise SystemExit(f"Inconsistent correctness flag: {key}")
         grouped[row["model"]].append(row)
+    expected_models = {
+        "B0_static_issue_time",
+        "B1_current_per_action",
+        "B2_independent_aggregate",
+        "B3_repository_aggregate",
+        "B4_repository_ticket_lifecycle",
+    }
+    if set(grouped) != expected_models:
+        raise SystemExit(f"Unexpected model set: {sorted(grouped)}")
+    scenario_ids = {row["scenario_id"] for row in rows}
+    if len(rows) != len(scenario_ids) * len(expected_models):
+        raise SystemExit("Incomplete scenario/model matrix in raw results.")
     print(
         "| Model | Model-contract matches | Policy matches | Total | Unsafe allows "
         "| Valid-control rejections | Referral mismatches |"
