@@ -8,7 +8,7 @@
 | Key | Verification | Primary source |
 |---|---|---|
 | `lilienthal2025mindthegap` | Title and authors match the PDF. The paper is hosted in the NeurIPS 2025 Machine Learning for Systems workshop proceedings. | https://mlforsystems.org/assets/papers/neurips2025/paper25.pdf |
-| `shi2025progent` | Title, author list, year, and arXiv identifier match the arXiv record. | https://arxiv.org/abs/2504.11703 |
+| `shi2025progent` | Current title, author list, version history, and arXiv identifier match the arXiv record (v3, revised 14 May 2026). | https://arxiv.org/abs/2504.11703 |
 | `syros2026saga` | Title and author list match the NDSS 2026 paper page; DOI matches the proceedings PDF. | https://www.ndss-symposium.org/ndss-paper/saga-a-security-architecture-for-governing-ai-agentic-systems/ |
 | `south2025authenticateddelegation` | Title, author list, and date match the MIT Media Lab publication page; arXiv record also matches. | https://www-prod.media.mit.edu/publications/authenticated-delegation-and-authorized-ai-agents/ |
 | `park2004uconabc` | DOI and journal metadata correspond to the established UCONABC article. | https://doi.org/10.1145/984334.984339 |
