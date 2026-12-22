@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import statistics
 import sys
 from collections import defaultdict
@@ -79,7 +80,7 @@ def validate_timing_rows(
             if (
                 not isinstance(value, (int, float))
                 or isinstance(value, bool)
-                or not statistics.isfinite(value)
+                or not math.isfinite(value)
                 or value < 0
             ):
                 raise SystemExit(f"Invalid {field}: {key}")
