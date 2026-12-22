@@ -2,7 +2,7 @@
 
 **Title:** Authorization-State Freshness and Aggregate Constraints in a Bounded Agent Authority Model  
 **Authors:** Ritikesh Nimje  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Proposal / pre-results manuscript draft  
 **Publication status:** Proposal; not submitted, accepted, published, or peer reviewed  
 **Study ID:** PAA-RS-001
@@ -97,13 +97,13 @@ B0 is intentionally weak, not a recommended architecture. B1 and B2 are transpar
 
 ### 5.2 Scenario corpus
 
-The current corpus contains 13 hand-authored cases: valid control, grant expiry, revocation, policy change, prohibited and permitted aggregates, direct and aggregate referral, deny/referral conflict, missing current grant, principal mismatch, expiry boundary, and ticket expiry.
+The current corpus contains 13 hand-authored cases: valid control, grant expiry after the boundary, grant expiry exactly at the boundary, revocation, policy change, prohibited and permitted aggregates, direct and aggregate referral, deny/referral conflict, missing current grant, principal mismatch, and ticket expiry.
 
-Expected outcomes are model-specific. This is important: a static baseline is expected to differ from a current-state model in stale-state cases. Such a difference is an architectural behavior, not a test failure. The reference implementation is evaluated against the same per-model contract, not against a single normative outcome for every model.
+Expected outcomes are specified twice for distinct purposes: `expected_by_model` records each model’s declared behavior, while `expected` records the normative scenario-level policy outcome. A static baseline can conform to its declared behavior while violating the normative policy outcome in stale-state cases. Such a difference is not a model-contract failure, but it is a policy-safety mismatch. B3 and B4 are evaluated against manually specified model contracts; neither contract is derived from the implementation under test.
 
 ### 5.3 Oracle and measurements
 
-The runner implements an independent single-action decision procedure and uses manually specified per-model expected outcomes. It records actual effect, expected effect, exact agreement, exception, elapsed nanoseconds, scenario class, and model. The primary analysis reports exact counts and denominators. Time is a secondary local diagnostic only.
+The runner contains a separately coded reference decision procedure for B0–B2; it does not import or call the repository authorization functions. The expected outcome matrix for all five models is authored explicitly in `scenarios.json` and is not generated from the implementation under test. B3 and B4 call the repository aggregate evaluator and ticket lifecycle, respectively. This separation reduces direct implementation coupling but does not make the oracle self-validating: an independent reviewer must still inspect the normative outcomes, the reference procedure, and the implementation. The runner records actual effect, model-specific expected effect, scenario-level policy expectation, exact agreement, exceptions, elapsed nanoseconds, scenario class, and model. The primary analysis reports exact counts and denominators. Time is a secondary local diagnostic only.
 
 ### 5.4 Reproducibility
 
