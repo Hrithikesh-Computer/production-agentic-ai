@@ -5,9 +5,9 @@ durable replay store, cryptographic identity system, or transactional executor.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from hashlib import sha256
-import json
 from threading import RLock
 from typing import Any, Callable, Mapping
 from uuid import uuid4
