@@ -145,3 +145,7 @@ test, or local-reference scope. Read `ROADMAP.md` and
 the relevant evidence artifact before proposing a change. The issue should
 identify whether work is conceptual, local, measured, or deployed and name
 the command that verifies it.
+
+## Research publication standard
+
+Research proposals, literature reviews, empirical studies, and research-derived claims must follow [RESEARCH_STANDARD.md](./RESEARCH_STANDARD.md). The [research program](./research/README.md) records active studies and their status. A protocol scaffold is not a result; do not describe it as completed, validated, or peer reviewed. Use [the research paper template](./templates/research-paper-template.md) and preserve the evidence boundaries required by the standard.

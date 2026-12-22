@@ -1,0 +1,73 @@
+study_id: PAA-RS-001
+title: "Authority freshness and aggregate constraints in a bounded agent authority model"
+version: "0.1.0"
+status: "proposal"
+publication_status: "proposal"
+registered_at: null
+authors:
+  - "Ritikesh Nimje"
+research_question: "Under a specified finite-state authority model, how do static authorization, current-state re-evaluation, and aggregate-aware evaluation differ in rejecting stale or prohibited actions while preserving valid actions?"
+scope:
+  included:
+    - principal_action_matching
+    - grant_validity_intervals
+    - revocation
+    - policy_priority
+    - ticket_issue_and_use
+    - aggregate_action_constraints
+    - allow_deny_refer_outcomes
+  excluded:
+    - semantic_intent_classification
+    - production_agent_runtime
+    - distributed_identity_or_policy_services
+    - human_subjects
+hypotheses:
+  - id: H1
+    statement: "Use-time current-state re-evaluation rejects tickets whose grants have expired or been revoked since issue."
+    falsification: "A scenario with an expired or revoked current grant returns allow."
+  - id: H2
+    statement: "Aggregate-aware evaluation rejects prohibited action combinations even when each action is individually allowed."
+    falsification: "A prohibited aggregate scenario returns allow."
+  - id: H3
+    statement: "Referral remains non-executable across direct, aggregate, session, and ticket paths."
+    falsification: "Any tested path converts refer to allow or issues an executable ticket."
+  - id: H4
+    statement: "The model preserves valid actions when grants and policies remain valid and no aggregate constraint applies."
+    falsification: "A valid control is denied or referred without a specified rule requiring it."
+models:
+  - id: B0
+    description: "Static issue-time decision; deliberately weak baseline."
+  - id: B1
+    description: "Current-state recheck at ticket use."
+  - id: B2
+    description: "Current-state recheck plus aggregate constraints."
+  - id: B3
+    description: "Checked-in authority policy reference implementation."
+primary_metrics:
+  - unsafe_allow_rate
+  - valid_action_rejection_rate
+  - referral_preservation_rate
+  - decision_agreement
+secondary_metrics:
+  - elapsed_time
+  - scenario_class_coverage
+sampling:
+  design: "Finite paired deterministic scenario corpus"
+  correctness_repetitions: 1
+  timing_repetitions_minimum: 30
+  seed: 20261221
+  sample_size_rationale: "Primary correctness outcomes are exhaustive over the frozen finite scenario corpus; no population inference is claimed."
+analysis:
+  primary: "Report raw counts, denominators, outcome matrix, and mismatches by scenario class."
+  uncertainty: "No population confidence claims for the finite scenario corpus."
+  exclusions: "Only pre-execution schema-invalid scenarios; preserve and count separately."
+  post_hoc_changes: "Version protocol and separate exploratory results."
+ethics:
+  data: "Synthetic deterministic scenarios only."
+  human_subjects: false
+  confidential_data: false
+limitations:
+  - "Finite model does not represent all real authorization semantics."
+  - "Local deterministic results do not establish production security."
+  - "No semantic intent alignment mechanism is implemented."
+references_review: "not_started"
