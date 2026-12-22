@@ -22,7 +22,7 @@ This study evaluates a bounded authorization model for stateful agent workflows.
 
 ## Scope and prior work
 
-This is not a general agent-TOCTOU study. Lilienthal and Hong's TOCTOU-Bench studies changes to external state between agent tool operations. Here, the bounded variable is authorization state: grants, revocation, policy rules, and aggregate constraints. Progent: Securing AI Agents with Privilege Control studies programmable least-privilege policies for agent tool calls; SAGA studies user-governed agent lifecycle and cryptographic inter-agent access tokens; authenticated delegation work studies agent identity and delegated authority. UCON and ABAC standards provide established foundations for dynamic authorization and enforcement.
+This is not a general agent-TOCTOU study. Lilienthal and Hong's TOCTOU-Bench studies changes to external state between agent tool operations. Here, the bounded variable is authorization state: grants, revocation, policy rules, and aggregate constraints. Progent: Programmable Privilege Control for LLM Agents studies programmable least-privilege policies for agent tool calls; SAGA studies user-governed agent lifecycle and cryptographic inter-agent access tokens; authenticated delegation work studies agent identity and delegated authority. UCON and ABAC standards provide established foundations for dynamic authorization and enforcement.
 
 The candidate contribution is a transparent conformance/evaluation artifact for this specific semantics slice. Its distinctiveness remains unconfirmed pending broader literature review and external review. See [related work](related-work.md) and [references](references.bib).
 
