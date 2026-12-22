@@ -1,6 +1,6 @@
 # Study 001 protocol
 
-**Protocol version:** 0.2.0  
+**Protocol version:** 0.3.0  
 **Status:** Draft for review; not externally preregistered  
 **Study ID:** PAA-RS-001
 
@@ -30,7 +30,7 @@ B0 is intentionally weak and is not a recommended architecture. B1 and B2 are tr
 
 ## Oracle
 
-Expected outcomes are explicitly stored per scenario and per model in `scenarios.json`. The runner's independent decision procedure must not call `evaluate_authority`, `use_ticket`, `evaluate_aggregate_authority`, or wrappers around those functions. The implementation under test is called only for B3 and B4. Oracle logic and all expected outcomes require independent review before confirmatory interpretation.
+Expected outcomes are explicitly stored per scenario and per model in `scenarios.json`. The model-specific matrix is a human-authored contract; the independent reference procedure is used to execute B0–B2, not to generate or certify the expected matrix. The runner's independent decision procedure must not call `evaluate_authority`, `use_ticket`, `evaluate_aggregate_authority`, or wrappers around those functions. The implementation under test is called only for B3 and B4. Oracle logic and all expected outcomes require independent review before confirmatory interpretation.
 
 ## Workload and repetitions
 
@@ -50,4 +50,4 @@ Record every deviation with date, reason, author, affected outcomes, and whether
 
 ## Environment capture
 
-Record OS, architecture, Python version, package-lock hash where available, Git commit, working-tree state, command, scenario hash, raw-results hash, and runner version. Do not claim environment reproducibility without these fields.
+Record OS, architecture, Python version, dependency-lock hash, Git commit, working-tree state, command, scenario hash, runner and analyzer hashes, protocol and preregistration hashes, raw-results hash, and timing-results hash. Do not claim environment reproducibility without these fields.
