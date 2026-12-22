@@ -163,7 +163,8 @@ class EvidenceGateway:
         if missing or orphaned:
             return Decision(
                 Effect.REFER,
-                f"intake/filter mismatch: missing={len(missing)}, orphaned={len(orphaned)}",
+                f"intake/filter mismatch: missing={len(missing)}, "
+                f"orphaned={len(orphaned)}",
             )
         return Decision(Effect.ALLOW, "all intake records have filter decisions")
 
