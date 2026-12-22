@@ -23,6 +23,7 @@ from authority_policy import (  # noqa: E402
     use_ticket,
 )
 
+RUNNER_VERSION = "0.3.0"
 EFFECTS = {"allow", "deny", "refer"}
 MODEL_NAMES = (
     "B0_static_issue_time",
@@ -265,6 +266,7 @@ def main() -> int:
 
     manifest = {
         "study_id": payload["study_id"],
+        "runner_version": RUNNER_VERSION,
         "schema_version": payload["schema_version"],
         "scenario_count": len(payload["scenarios"]),
         "model_count": len(models),
@@ -276,6 +278,11 @@ def main() -> int:
         "working_tree": git_value("status", "--porcelain"),
         "command": "python research/study-001-authority-freshness/scripts/run_study.py",
         "scenario_sha256": sha256(scenario_path),
+        "runner_sha256": sha256(Path(__file__)),
+        "analyzer_sha256": sha256(STUDY / "scripts" / "analyze_study.py"),
+        "protocol_sha256": sha256(STUDY / "protocol.md"),
+        "preregistration_sha256": sha256(STUDY / "preregistration.yaml"),
+        "dependency_lock_sha256": sha256(ROOT / "requirements-dev.lock"),
         "raw_results_sha256": sha256(output),
         "timing_results_sha256": sha256(timing_output),
         "timing_warmup_repetitions": 5,
