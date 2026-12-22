@@ -1,93 +1,39 @@
-# Literature matrix: authority, agency, legitimacy, and epistemic limits
 
-> **Research ID:** PAA-RN-003-LM  
-> **Status:** Curated starting matrix; not a systematic review  
-> **Last updated:** 2026-12-22  
-> **Purpose:** Track what each source can support, its evidence class, and what it cannot establish.
 
-## Screening and citation policy
 
-This matrix is a curated, question-led starting bibliography. It does not report a database search protocol, exhaustive screening, duplicate removal, risk-of-bias assessment, or meta-analysis. Do not call it a systematic review. For publication-grade use, record database, exact query, date, inclusion/exclusion criteria, screening decisions, and a source-specific claim-to-page map.
+## G. Recent human–AI oversight, automation bias, and procedural fairness (2024–2026)
 
-Evidence classes:
-- **Primary philosophical text:** supports interpretation of the author's argument; it is not empirical evidence.
-- **Scholarly reference overview:** useful for orientation, debate, and bibliography; not a substitute for primary-text analysis.
-- **Review / synthesis:** summarizes a field; conclusions depend on the review's search and inclusion method.
-- **Theoretical / computational model:** formalizes a proposed mechanism; not automatically a complete explanation.
-- **Empirical experiment:** supports conclusions within its design, sample, task, and measures.
-
-## A. Political authority, autonomy, legitimacy, and power
-
-| Source | Type | Contribution to this programme | Caution / counter-reading |
+| Source | Type | Contribution | Caution / counter-reading |
 |---|---|---|---|
-| Hobbes, T. (1651), *Leviathan*, especially Parts I–II | Primary philosophical text | Authorization, sovereignty, security, covenant, political obligation | Do not reduce Hobbes to “security justifies any control”; interpret the argument in its historical and textual context. |
-| Locke, J. (1689/1690), *Two Treatises of Government*, especially Second Treatise | Primary philosophical text | Consent, fiduciary government, limited power, resistance | “Consent” is difficult to map directly onto click-through terms or organizational employment. |
-| Rousseau, J.-J. (1762), *The Social Contract* | Primary philosophical text | Collective self-rule, general will, law, freedom | Do not equate majority preference or model aggregation with the general will; minority rights remain a central challenge. |
-| Kant, I. (1785), *Groundwork of the Metaphysics of Morals*; (1797), *The Metaphysics of Morals* | Primary philosophical text | Autonomy, dignity, duties, persons as ends | Kantian autonomy is not simply personal preference or an interface setting. |
-| Weber, M. (1922), *Economy and Society* | Primary sociological text | Traditional, charismatic, and legal-rational forms of legitimate domination | Weber's typology is descriptive/sociological, not a moral endorsement of each form. |
-| Raz, J. (1986), *The Morality of Freedom*, ch. 3 | Primary philosophical text | Normal justification thesis, dependence thesis, pre-emption thesis; service conception | Whether authority helps subjects conform better to reasons is a substantive, context-dependent test. |
-| Arendt, H. (1958), *The Human Condition*; (1970), *On Violence* | Primary philosophical text | Plural action, public power, violence, authority, responsibility | Arendt's distinctions should not be collapsed into generic “power is bad” slogans. |
-| Foucault, M. (1975), *Discipline and Punish*; (1976), *The History of Sexuality, Vol. 1* | Primary philosophical / historical works | Discipline, normalization, knowledge, institutional visibility | Broad genealogical analysis does not automatically produce a formal policy test. |
-| Pettit, P. (1997), *Republicanism: A Theory of Freedom and Government* | Primary philosophical text | Non-domination, arbitrary interference, contestability | A contestability mechanism must be effective and resourced, not merely nominal. |
-| Wolff, R. P. (1970), *In Defense of Anarchism* | Primary philosophical text | Autonomy and the problem of political obligation | A demanding critique of authority; do not assume it resolves coordination or collective-action problems. |
-| Stanford Encyclopedia of Philosophy, “Authority” | Scholarly reference overview | Distinguishes de facto authority, normative powers, and right to rule | Entry is a living reference; record access/version date when citing in a publication. |
-| Stanford Encyclopedia of Philosophy, “Political Legitimacy” | Scholarly reference overview | Maps competing accounts of political legitimacy | Use it to locate disagreements, not as a substitute for the original arguments. |
+| Romeo, G. & Conti, D. (2025 online; 2026 issue), “Exploring automation bias in human–AI collaboration: a review and implications for explainable AI,” *AI & Society*. https://doi.org/10.1007/s00146-025-02422-7 | Systematic review of 35 peer-reviewed studies (2015–April 2025) | Synthesizes automation bias in newer AI work settings; highlights expertise, AI literacy, verification demands, trust development, and explanation complexity | Authors report explanations may raise acceptability without reliably improving accuracy; review corpus and search scope bound conclusions. |
+| Decker, M. C., Wegner, L. & Leicht-Scholten, C. (2024 online; 2025 issue), “Procedural fairness in algorithmic decision-making: the role of public engagement,” *Ethics and Information Technology*. https://doi.org/10.1007/s10676-024-09811-4 | Research article | Connects procedural fairness in algorithmic decisions with public engagement and participation | Normative and conceptual claims should not be treated as proof that participation alone yields fair outcomes. |
+| Ruschemeier, H. & Hondrich, L. J. (2024), “Automation bias in public administration – an interdisciplinary perspective from law and psychology,” *Government Information Quarterly*, 41(3), 101953. https://doi.org/10.1016/j.giq.2024.101953 | Interdisciplinary research article | Challenges a simplistic legal distinction between human and automated decisions by considering automation bias | Public-administration context; do not assume identical effects in every agentic workflow. |
+| Dowding, K. & Taylor, B. R. (2024), “Algorithmic Decision-Making, Agency Costs, and Institution-Based Trust,” *Philosophy & Technology*, 37, 68. https://doi.org/10.1007/s13347-024-00757-5 | Conceptual / theoretical research article | Uses principal–agent reasoning to analyze alignment and institution-based trust in algorithmic decision-making | Theoretical framing; not an empirical estimate of trust or legitimacy. |
+| Li, Y. et al. (2024), “Developing trustworthy artificial intelligence: insights from research on interpersonal, human-automation, and human-AI trust,” *Frontiers in Psychology*. https://doi.org/10.3389/fpsyg.2024.1382693 | Review | Compares trust concepts across interpersonal, automation, and AI contexts | Trustworthiness is multi-dimensional; a review does not establish a universal trust metric. |
+| Dharanikota, H. et al. (2024 online), “Debiasing Judgements Using a Distributed Cognition Approach: A Scoping Review of Technological Strategies,” *Human Factors*. https://doi.org/10.1177/00187208241292897 | Scoping review: 80 articles, 100 debiasing investigations | Classifies technological debiasing through group structure, information design, and procedural strategies | Reported effectiveness is heterogeneous; strategy counts are not equivalent to pooled effect sizes. |
+| Sebastian, G., Ravy, D. K. & Sahadevan, J. (2026), “Is a human in the loop all you need? A systematic review of trust, oversight, and accountability in AI-assisted decision making,” *Acta Psychologica*, 271, 108146. https://doi.org/10.1016/j.actpsy.2026.108146 | Systematic review of 99 studies; searches in July and October 2026 | Recent synthesis links AI/human/task/organizational antecedents to trust calibration, cognitive offloading, reliance, responsibility diffusion, oversight, and accountability | Published in November 2026; inspect the full methods, study-level table, screening workbook, and conflicts before relying on specific conclusions. One author is employed by Google; the paper reports internal review and no company role in research design or analysis. |
+| Wang, Y. (2025), “Algorithmic decision-making in organizations: a systematic review toward an integrated tension alignment framework,” *Organization Management Journal*, 23(1), 115–131. https://doi.org/10.1108/OMJ-11-2024-2342 | Systematic review | Maps organizational tensions such as transparency/opacity, autonomy/control, and human/algorithmic agency | Framework is a synthesis proposal, not an established causal model. |
+| Laine, J., Minkkinen, M. & Mäntymäki, M. (2024), “Ethics-based AI auditing: A systematic literature review on conceptualizations of ethical principles and knowledge contributions to stakeholders,” *Information & Management*, 61(5), 103969. https://doi.org/10.1016/j.im.2024.103969 | Systematic review of 93 articles | Maps how fairness, transparency, responsibility, trust, autonomy, and stakeholders are conceptualized in AI auditing | Heterogeneous concepts limit claims of a single standardized audit method. |
 
-## B. Neuroscience and human agency
+## H. Updated source-to-claim map
 
-| Source | Type | Contribution | Caution |
-|---|---|---|---|
-| Haggard, P. (2017), “Sense of agency in the human brain,” *Nature Reviews Neuroscience*. https://doi.org/10.1038/nrn.2017.14 | Review | Neural and cognitive accounts of sense of agency | Neural correlates do not settle free will or moral responsibility. |
-| Wen, W. & Imamizu, H. (2022), “The sense of agency in perception, behaviour and human–machine interactions,” *Nature Reviews Psychology*, 1, 211–222. https://doi.org/10.1038/s44159-022-00030-6 | Review | Agency measures and joint control in human–machine interaction | Subjective agency is not identical to effective veto or control. |
-| Botvinick, M. M. et al. (2001), “Conflict monitoring and cognitive control,” *Psychological Review*, 108(3), 624–652. https://doi.org/10.1037/0033-295X.108.3.624 | Theoretical / computational model | Influential account of conflict monitoring and control adjustment | Model is influential, not a complete or uncontested account of cognitive control. |
-| Miller, E. K. & Cohen, J. D. (2001), “An integrative theory of prefrontal cortex function,” *Annual Review of Neuroscience*, 24, 167–202. https://doi.org/10.1146/annurev.neuro.24.1.167 | Theoretical review | Goal representation and cognitive control | Avoid reverse inference from brain region to complex mental state. |
-| Schurger, A., Sitt, J. D. & Dehaene, S. (2012), “An accumulator model for spontaneous neural activity prior to self-initiated movement,” *PNAS*, 109(42), E2904–E2913. https://doi.org/10.1073/pnas.1210467109 | Computational model with empirical data | Alternative interpretation of readiness-potential build-up | Does not prove that free will is absent; it challenges a simple interpretation of premovement signals. |
-
-## C. Psychology, authority, procedural justice, and human–automation interaction
-
-| Source | Type | Contribution | Caution |
-|---|---|---|---|
-| Tyler, T. R. (1997), “The Psychology of Legitimacy: A Relational Perspective on Voluntary Deference to Authorities,” *Personality and Social Psychology Review*, 1(4), 323–345. https://doi.org/10.1207/s15327957pspr0104_4 | Review / theory | Voluntary deference and relational legitimacy | Perceived legitimacy is descriptive, not proof of normative legitimacy. |
-| Tyler, T. R. (2000), “Social Justice: Outcome and Procedure,” *International Journal of Psychology*, 35(2), 117–125. https://doi.org/10.1080/002075900399411 | Review | Participation, neutrality, trust, dignity, and respectful treatment | Fair procedure can improve acceptance without guaranteeing correct outcomes. |
-| Tyler, T. R. (2006), “Psychological Perspectives on Legitimacy and Legitimation,” *Annual Review of Psychology*, 57, 375–400. https://doi.org/10.1146/annurev.psych.57.102904.190038 | Review | Integrates psychological approaches to legitimacy | Distinguish acceptance, compliance, and justified authority. |
-| Reicher, S., Haslam, S. A. & Smith, J. R. (2012), “Working Toward the Experimenter: Reconceptualizing Obedience Within the Milgram Paradigm as Identification-Based Followership,” *Perspectives on Psychological Science*, 7(4), 315–324. https://doi.org/10.1177/1745691612448482 | Theoretical reinterpretation / review | Social identity and active followership interpretations | Not a universal explanation of obedience; preserve alternative mechanisms. |
-| Burger, J. M. (2009), “Replicating Milgram: Would people still obey today?” *American Psychologist*, 64(1), 1–11. https://doi.org/10.1037/a0010932 | Partial replication | Tests a bounded, ethically modified portion of the Milgram paradigm | Not a full replication of the original procedure; stopping rule matters. |
-| Chugunova, M. & Sele, D. (2022), “We and It: An interdisciplinary review of the experimental evidence on how humans interact with machines,” *Journal of Behavioral and Experimental Economics*, 99, 101897. https://doi.org/10.1016/j.socec.2022.101897 | Interdisciplinary review of 138 experiments | Task context, performance expectations, and distribution of agency in human–automation interaction | Review scope and included studies bound its conclusions; it is not a universal law of human–AI trust. |
-
-## D. Quantum foundations and philosophy of physics
-
-| Source | Type | Contribution | Caution |
-|---|---|---|---|
-| Stanford Encyclopedia of Philosophy, “Philosophical Issues in Quantum Theory” | Scholarly reference overview | Measurement problem and interpretational questions | A conceptual overview; not a new experimental result. |
-| Stanford Encyclopedia of Philosophy, “The Role of Decoherence in Quantum Mechanics” | Scholarly reference overview | Explains decoherence and its explanatory limits | Decoherence alone does not settle all versions of the measurement problem. |
-| Stanford Encyclopedia of Philosophy, “Everettian Quantum Mechanics” | Scholarly reference overview | Many-worlds / Everettian family of interpretations | Interpretive account, not evidence for multiple personal identities or choices. |
-| Stanford Encyclopedia of Philosophy, “Bohmian Mechanics” | Scholarly reference overview | Pilot-wave theory and its commitments | No analogy to hidden software control should be treated as a physical derivation. |
-| Stanford Encyclopedia of Philosophy, “Quantum-Bayesian and Pragmatist Views” | Scholarly reference overview | QBist and pragmatist approaches to quantum states and probabilities | “Agent” in QBism is a technical role in a physical theory, not evidence about AI agency or consciousness. |
-| Budroni, C. et al. (2022), “The Kochen–Specker theorem,” *Reviews of Modern Physics*, 94, 045007. https://doi.org/10.1103/RevModPhys.94.045007 | Review | Formal contextuality results and experimental tests | Contextuality has a precise technical meaning; ordinary context-sensitive judgments are not thereby quantum contextual. |
-
-## E. Cross-cutting source-to-claim map
-
-| Claim used in this repository | Minimum supporting source(s) | Claim boundary |
+| Claim | Supporting source(s) | Boundary |
 |---|---|---|
-| Sense of agency is a subjective experience and is relevant to human–machine joint control | Haggard (2017); Wen & Imamizu (2022) | Does not equate felt control with actual veto power. |
-| Conflict monitoring is one influential account of control adjustment | Botvinick et al. (2001); Miller & Cohen (2001) | Does not imply a direct brain-to-interface mapping. |
-| Procedural fairness perceptions involve voice, neutrality, trust, and respectful treatment | Tyler (2000, 2006) | Does not prove the procedure is morally justified or factually correct. |
-| Obedience can involve identification and active followership | Reicher et al. (2012); compare Burger (2009) | Does not eliminate other explanations or contexts. |
-| Human responses to automated agents depend on task and decision-authority distribution | Chugunova & Sele (2022) | Review-level conclusion, not a universal effect. |
-| Readiness-potential findings admit accumulator-model interpretations | Schurger et al. (2012) | Does not settle free-will metaphysics. |
-| Decoherence does not by itself solve every measurement problem | SEP, “The Role of Decoherence in Quantum Mechanics” | Do not infer a consciousness-collapse thesis. |
-| Quantum contextuality is a technical constraint on non-contextual hidden-variable models | Budroni et al. (2022) | Do not transfer the term loosely to psychology or software. |
-| Normative authority is distinct from de facto power or perceived acceptance | SEP, “Authority”; “Political Legitimacy”; primary works listed above | A reference entry does not settle the normative dispute. |
+| Explanation alone may not prevent automation bias; verification and engagement matter | Romeo & Conti (2025/2026); Ruschemeier & Hondrich (2024) | Do not generalize beyond review populations and public-administration settings without testing. |
+| Human presence in a decision process does not guarantee meaningful oversight | Sebastian et al. (2026); Romeo & Conti (2025/2026) | The review synthesizes existing studies; it does not prove every human-in-loop arrangement fails. |
+| Trust and oversight are shaped by human, system, task, and organizational conditions | Sebastian et al. (2026); Li et al. (2024); Dowding & Taylor (2024) | Separate empirical synthesis from theoretical explanation. |
+| Procedural fairness can require participation beyond a narrow interface-level explanation | Decker et al. (2024/2025) | Participation is not by itself sufficient for legitimacy or distributive justice. |
+| Technological debiasing includes information design, procedural design, and group structure | Dharanikota et al. (2024) | Review-level categorization; individual strategy effectiveness remains context-sensitive. |
+| AI auditing concepts vary across literature and stakeholders | Laine et al. (2024) | Do not treat the principles list as an operationally validated checklist. |
 
-## F. Source audit queue
+## I. Audit notes for the 2026 review
 
-Before a public research-paper submission:
-- Verify each primary-text edition, translator, publication year, and page reference used.
-- Read the relevant chapters rather than relying only on abstracts or encyclopedia summaries.
-- Verify journal metadata, DOI resolution, corrections, and version of record.
-- Add opposing and null findings for each empirical hypothesis.
-- Conduct a reproducible database search for the precise research question.
-- Build a claim-to-source table with page/section locations.
-- Record screening decisions and a risk-of-bias assessment appropriate to the study designs.
-- Have a subject-matter reviewer check each discipline's interpretation.
-- Do not present this curated matrix as exhaustive or systematic.
+The Sebastian et al. (2026) review is highly relevant and post-dates the earlier note. It should be read as a priority source, not treated as a substitute for the review this repository has yet to conduct. The abstract reports 99 studies, database searches in July 2026 and an October 2026 update, and a narrative/descriptive/thematic synthesis. Before extracting findings, inspect its full text, inclusion criteria, supplementary study table, retrieval log, and conflicts statement. The repository's own search log and screening work remain uncompleted.
+
+## J. Source hygiene
+
+- Metadata and DOI links in this matrix are bibliographic leads; verify the version of record before final submission.
+- Distinguish online-first year from issue year where they differ.
+- Avoid interpreting citation counts, access counts, or journal metrics as evidence quality.
+- Do not infer a pooled effect from a scoping review's count of studies.
+- Treat employer disclosures as context for appraisal, not as grounds to dismiss a paper automatically.
