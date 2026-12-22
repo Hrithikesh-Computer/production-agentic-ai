@@ -46,10 +46,10 @@ def approved_review(**overrides: object) -> Review:
 def test_delegation_is_attributable_and_attenuated() -> None:
     parent = root_grant()
     assert delegate_grant(parent, child_grant(), 20).effect is Effect.ALLOW
-    assert delegate_grant(parent, child_grant(expires_at=101), 20).effect is Effect.DENY
-    assert delegate_grant(parent, child_grant(issuer="unrelated"), 20).effect is Effect.DENY
-    assert delegate_grant(root_grant(delegation_allowed=False), child_grant(), 20).effect is Effect.DENY
-    assert delegate_grant(parent, child_grant(action="delete-account"), 20).effect is Effect.DENY
+    assert delegate_grant(\n        parent, child_grant(expires_at=101), 20\n    ).effect is Effect.DENY
+    assert delegate_grant(\n        parent, child_grant(issuer="unrelated"), 20\n    ).effect is Effect.DENY
+    assert delegate_grant(\n        root_grant(delegation_allowed=False), child_grant(), 20\n    ).effect is Effect.DENY
+    assert delegate_grant(\n        parent, child_grant(action="delete-account"), 20\n    ).effect is Effect.DENY
 
 
 def test_parent_revocation_invalidates_child_at_execution() -> None:
@@ -107,8 +107,8 @@ def test_gateway_rejects_untraceable_filtering() -> None:
 def test_review_requires_independent_meaningful_review() -> None:
     assert evaluate_review(approved_review()).effect is Effect.ALLOW
     assert evaluate_review(approved_review(reviewer="agent")).effect is Effect.DENY
-    assert evaluate_review(approved_review(evidence_accessed=False)).effect is Effect.REFER
-    assert evaluate_review(approved_review(conflict_declared=True)).effect is Effect.REFER
+    assert evaluate_review(\n        approved_review(evidence_accessed=False)\n    ).effect is Effect.REFER
+    assert evaluate_review(\n        approved_review(conflict_declared=True)\n    ).effect is Effect.REFER
     assert evaluate_review(approved_review(reason="")).effect is Effect.REFER
 
 
