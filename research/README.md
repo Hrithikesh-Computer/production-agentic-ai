@@ -24,7 +24,7 @@ Start with [Study 001: Authority freshness and aggregate constraints](study-001-
 
 ## Interdisciplinary authority research
 
-Read [Agency, legitimacy, and epistemic limits in delegated agentic systems](agency-legitimacy-epistemic-limits.md) for a bounded literature synthesis connecting philosophical authority with neuroscience of agency and cognitive control, psychology of legitimacy and followership, and quantum foundations as a carefully limited study of measurement and inference. It is a conceptual research note, not an empirical study or implementation. The note explicitly prohibits treating quantum uncertainty as evidence for free will or using psychological acceptance as proof of normative legitimacy.
+Read [Agency, legitimacy, and epistemic limits in delegated agentic systems](agency-legitimacy-epistemic-limits.md) and its companion [literature matrix](literature-matrix-authority-agency.md) for a bounded literature synthesis connecting philosophical authority with neuroscience of agency and cognitive control, psychology of legitimacy and followership, and quantum foundations as a carefully limited study of measurement and inference. It is a conceptual research note, not an empirical study or implementation. The note explicitly prohibits treating quantum uncertainty as evidence for free will or using psychological acceptance as proof of normative legitimacy.
 
 ## Research standard
 
