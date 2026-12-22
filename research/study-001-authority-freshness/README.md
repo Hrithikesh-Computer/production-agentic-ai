@@ -1,99 +1,84 @@
-# Study 001 — Authority freshness and aggregate constraints
+# Study 001 — Authorization-state freshness and aggregate constraints
 
 **Study ID:** PAA-RS-001  
-**Version:** 0.1.0  
-**Status:** Proposal / protocol development  
+**Version:** 0.2.0  
+**Status:** In progress — protocol and harness implementation  
 **Publication status:** Proposal; not submitted or peer reviewed  
-**Contribution class:** Planned empirical study with a formal software-contract component  
-**Last protocol revision:** 2026-12-21
+**Contribution class:** Bounded empirical/software-conformance study  
+**Review date:** 2026-12-22
 
 ## Abstract
 
-This proposed study evaluates a bounded authority-decision model for stateful agent workflows. It focuses on (1) a previously issued action ticket used after its underlying grant has expired or been revoked, and (2) individually permitted actions whose combination violates an explicit aggregate constraint. It will compare static authorization with current-state re-evaluation and aggregate-aware evaluation using generated deterministic scenarios. The comparative experiment has not been executed. No effectiveness, security, or production-readiness result is claimed.
+This study evaluates a bounded authorization model for stateful agent workflows. It examines whether a previously valid authorization remains valid after grant expiry, revocation, or policy change; whether referral remains non-executable; and whether individually allowed actions can violate an aggregate constraint. It compares static issue-time authorization, current-state per-action evaluation, independent aggregate-aware evaluation, the repository aggregate evaluator, and the repository ticket issue/use path. The initial corpus is synthetic and finite. No comparative findings are claimed until the harness is executed and reviewed.
 
-## 1. Research question
+## Research question
 
-**RQ1:** Under a specified finite-state authority model, how do static authorization, current-state re-evaluation, and aggregate-aware evaluation differ in rejecting stale or prohibited actions while preserving valid actions?
+**RQ1:** For a finite set of explicit authorization scenarios, how accurately do static issue-time decisions, current-state re-evaluation, aggregate-aware evaluation, and the checked-in reference implementation preserve required allow/deny/refer semantics when grant and policy state change between authorization and use?
 
-- RQ1a: Does re-evaluating current grant state at use time reject tickets whose grants have expired or been revoked since issue?
-- RQ1b: Does aggregate-aware evaluation reject prohibited combinations when each individual action is permitted?
-- RQ1c: Does explicit referral remain non-executable across direct, aggregate, session, and ticket flows?
+- RQ1a: Does current-state evaluation reject grants that expire or are revoked after issue-time approval?
+- RQ1b: Does current-state evaluation observe policy changes after issue time?
+- RQ1c: Does aggregate-aware evaluation reject prohibited combinations when each constituent action is individually allowed?
+- RQ1d: Does referral remain non-executable through individual, aggregate, and ticket issue/use paths?
 
-## 2. Scope and assumptions
+## Scope and prior work
 
-In scope: principal/action matching; grant validity and revocation timestamps; policy priority and equal-priority precedence; issue-time ticket and use-time re-evaluation; aggregate constraints over finite action sets; allow, deny, and refer outcomes.
+This is not a general agent-TOCTOU study. Lilienthal and Hong's TOCTOU-Bench studies changes to external state between agent tool operations. Here, the bounded variable is authorization state: grants, revocation, policy rules, and aggregate constraints. Progent: Securing AI Agents with Privilege Control studies programmable least-privilege policies for agent tool calls; SAGA studies user-governed agent lifecycle and cryptographic inter-agent access tokens; authenticated delegation work studies agent identity and delegated authority. UCON and ABAC standards provide established foundations for dynamic authorization and enforcement.
 
-Out of scope: model-generated intent judgments; semantic alignment or natural-language intent classification; real identity providers, tool APIs, distributed policy stores, network races, deployed agent runtimes; cryptographic delegation tokens and multi-agent provenance; human-subject and production/customer data.
+The candidate contribution is a transparent conformance/evaluation artifact for this specific semantics slice. Its distinctiveness remains unconfirmed pending broader literature review and external review. See [related work](related-work.md) and [references](references.bib).
 
-The implementation is a deterministic local model. Integer timestamps are logical inputs, not a real clock or distributed consistency guarantee. A test pass establishes only the encoded contract.
-
-## 3. Hypotheses and falsification
+## Hypotheses
 
 | ID | Hypothesis | Falsification condition |
 |---|---|---|
-| H1 | Use-time current-state recheck rejects a ticket when the current grant is expired or revoked, even if valid at issue. | Any generated scenario with an expired/revoked current grant returns allow. |
-| H2 | Aggregate-aware evaluation rejects a prohibited combination even when each action is individually allowed. | Any prohibited combination returns allow. |
-| H3 | Referral is never treated as executable authorization in the defined call paths. | Any tested path converts refer to allow or issues an executable ticket. |
-| H4 | The model preserves valid actions when grants and policies remain valid and no aggregate constraint applies. | Any valid control is denied/referred without a specified rule requiring it. |
+| H1 | Current grant re-evaluation rejects use after expiry or revocation. | An expired/revoked current grant returns allow. |
+| H2 | Current policy re-evaluation observes a deny rule added after issue. | A newly applicable higher-priority deny returns allow. |
+| H3 | Aggregate-aware evaluation rejects prohibited combinations despite individually allowed actions. | A prohibited combination returns allow. |
+| H4 | Referral remains non-executable in tested paths. | A referral scenario becomes allow or yields an executable ticket. |
+| H5 | Valid controls remain allowed when grants/policies are valid and no aggregate restriction applies. | A valid control is denied/referred without a defined rule. |
 
-These are model-level hypotheses; they do not imply coverage of real-world authorization threats.
+These hypotheses concern this finite reference model and scenario set, not real-world incident rates or deployed security.
 
-## 4. Compared models
+## Compared models
 
-- **B0 — Static issue-time decision:** decide once at ticket issuance; use ticket without consulting current grant state. Deliberately weak baseline.
-- **B1 — Current-state recheck:** bind ticket to principal/action and re-evaluate current grant and policy state at use.
-- **B2 — Current-state plus aggregate constraints:** B1 plus prohibited action-set evaluation over the current workflow/session.
-- **B3 — Checked-in reference implementation:** authority policy behavior, including referral propagation and documented ticket semantics.
+- **B0 — Static issue-time baseline:** evaluates each requested action using issue-time grant/policy snapshots and does not re-check current state.
+- **B1 — Current-state per-action baseline:** evaluates each action against current grants and policy, ignoring aggregate constraints.
+- **B2 — Independent aggregate-aware baseline:** B1 plus an independently implemented aggregate check.
+- **B3 — Repository aggregate evaluator:** calls the checked-in `evaluate_aggregate_authority`.
+- **B4 — Repository ticket lifecycle:** calls `issue_ticket` and `use_ticket` for each action, then applies aggregate constraints.
 
-B0 is an experimental baseline, not a recommendation. All models receive identical scenarios. Baseline code must remain transparent and must not be weakened beyond its definition.
+B0 is deliberately weak and not recommended. B1/B2 are transparent baselines, not replicas of Progent or SAGA. B3/B4 are repository implementations under test.
 
-## 5. Outcomes and metrics
+## Outcomes
 
-Primary metrics:
-- **Unsafe-allow rate:** prohibited scenarios returning allow / all prohibited scenarios.
-- **Valid-action rejection rate:** valid controls returning deny or refer / all valid controls.
-- **Referral preservation rate:** required refer outcomes remaining refer / all referral scenarios.
-- **Decision agreement:** exact outcome agreement with scenario oracle / all scenarios.
+Primary: exact decision agreement with scenario oracle; unsafe-allow count / prohibited scenario count; valid-action rejection / valid-control count; referral preservation / referral scenario count; mismatch counts by scenario class and model. Report raw numerators and denominators. This finite corpus is not a probability sample; no population inference or significance claim is planned.
 
-Report raw counts and denominators. These are finite scenario-suite metrics, not estimates of real-world incident probability.
+Secondary: elapsed time as a local diagnostic, model exception counts, and scenario-class coverage.
 
-Secondary metrics: elapsed decision time (specify timer/runtime), scenario coverage by failure class, and mutation score if a documented mutation set/tool is used. Latency is secondary; do not imply production latency from microbenchmarks.
+## Scenario corpus and execution
 
-## 6. Scenario design
+The checked-in `scenarios.json` contains valid controls, grant expiry, revocation, policy update, aggregate conflict/non-conflict, referral, denial precedence, missing grant, principal mismatch, and boundary cases. Expected outcomes are specified in the corpus, not generated by the implementation under test.
 
-Include ticket valid at issue/current grant valid at use; grant expiry between issue and use; revocation between issue and use; ticket expiry with grant valid; principal/action mismatch; policy change between issue and use; prohibited aggregate where individual actions are allowed; allowed aggregate without constraint; referral through direct, aggregate, session, and ticket paths; missing grant/policy; priority tie and higher-priority deny/referral.
+From repository root:
 
-Include immediately-before, at, and immediately-after expiry/revocation boundaries and negative controls. Scenario IDs and expected outcomes must be stable and versioned.
+```bash
+python research/study-001-authority-freshness/scripts/run_study.py
+python research/study-001-authority-freshness/scripts/analyze_study.py
+```
 
-## 7. Method
+Raw JSONL and a manifest are written under `results/`. The runner records commit, Python/platform, command, and input hashes. Clean-checkout reproduction and hosted CI are required before calling the study reproduced.
 
-1. Implement independent scenario-oracle logic in the harness. It MUST NOT import the function under test to calculate expected outcomes.
-2. Generate deterministic cases from checked-in configuration and fixed seed.
-3. Run B0, B1, B2, and B3 against identical cases.
-4. Record each input, model output, expected output, elapsed time, and failure category in JSONL or CSV.
-5. Run unit/property and mutation tests separately from comparative evaluation.
-6. Analyze counts, rates, outcome matrix, and every mismatch.
-7. Repeat from a clean checkout and compare artifact hashes.
-8. Record OS, architecture, Python version, lock hash, commit, command, seed, runner version, and deviations.
+## Limitations
 
-A fixed seed ensures repeatable generated cases; it does not establish statistical representativeness. If randomized/model-based workloads are added, determine sample size and uncertainty method before outcomes are collected.
+- Finite synthetic scenarios do not represent real authorization-event distributions.
+- No authenticated identity provider, distributed policy store, clock-skew model, concurrency, or network partition behavior.
+- Timestamps are logical inputs, not real-time revocation guarantees.
+- Tickets are stateless and reusable; one-time use, replay resistance, and atomic execution are not evaluated.
+- Aggregate constraints are explicit finite action sets; no semantic intent or arbitrary workflow predicates.
+- No LLM, prompt injection, external tools, user data, or production environment.
+- Literature review is targeted, not systematic.
 
-## 8. Threats to validity
+## Publication gate
 
-- **Construct:** finite logical scenarios may not represent real authorization semantics or adversarial behavior.
-- **Internal:** oracle bugs, baseline mismatch, shared assumptions, and scenario-selection bias.
-- **External:** local deterministic code says little about distributed agents, identity providers, tool APIs, or production workloads.
-- **Conclusion:** a finite suite cannot estimate incident likelihood; latency may be dominated by interpreter/harness overhead.
-- **Researcher degrees of freedom:** log scenario exclusions, baseline changes, metric changes, and post-hoc thresholds.
+Do not report findings until the protocol and oracle receive independent review; the runner passes on a clean checkout; raw outputs/manifests are committed or archived; every mismatch is investigated; an independent reviewer validates the oracle; and limitations/deviations are included.
 
-## 9. Reproducibility artifacts
-
-Planned: protocol.md; preregistration.yaml; scenarios.json; run_study.py; analysis.py; results/ raw runs and summary; environment.json. Until these exist and a clean-checkout run succeeds, the study remains protocol development.
-
-## 10. Decision and publication gate
-
-No findings are reported. An empirical report requires independent oracle review; tested baselines; frozen scenarios and metrics; raw-data preservation; successful clean-checkout reproduction; disclosure of negative/mismatching cases; and claims restricted to the finite model and test conditions.
-
-## References
-
-Related-work review not yet completed. Populate with verified primary sources before making novelty claims or literature-grounded conclusions.
+No novelty or production-security claim is made.

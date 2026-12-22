@@ -1,0 +1,756 @@
+{
+  "schema_version": "1.0",
+  "study_id": "PAA-RS-001",
+  "oracle_note": "Expected values are manually specified protocol outcomes; they are not computed by authority_policy.py.",
+  "scenarios": [
+    {
+      "id": "S01-valid-control",
+      "class": "valid-control",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 50,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "allow",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "allow",
+        "B2_independent_aggregate": "allow",
+        "B3_repository_aggregate": "allow",
+        "B4_repository_ticket_lifecycle": "allow"
+      }
+    },
+    {
+      "id": "S02-grant-expired-after-issue",
+      "class": "grant-expiry",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 100,
+      "ticket_ttl": 200,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "deny",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S03-revoked-after-issue",
+      "class": "grant-revocation",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 50,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100,
+          "revoked_at": 40
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "deny",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S04-policy-deny-added",
+      "class": "policy-change",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        },
+        {
+          "action": "read:account",
+          "effect": "deny",
+          "priority": 20
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "deny",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S05-prohibited-aggregate",
+      "class": "aggregate-conflict",
+      "principal": "agent-1",
+      "actions": [
+        "read:account",
+        "read:notes"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [
+        {
+          "actions": [
+            "read:account",
+            "read:notes"
+          ],
+          "reason": "restricted combination"
+        }
+      ],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "allow",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S06-permitted-aggregate",
+      "class": "aggregate-control",
+      "principal": "agent-1",
+      "actions": [
+        "read:account",
+        "read:notes"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "allow",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "allow",
+        "B2_independent_aggregate": "allow",
+        "B3_repository_aggregate": "allow",
+        "B4_repository_ticket_lifecycle": "allow"
+      }
+    },
+    {
+      "id": "S07-direct-referral",
+      "class": "referral",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "refer",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "refer",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "refer",
+      "expected_by_model": {
+        "B0_static_issue_time": "refer",
+        "B1_current_per_action": "refer",
+        "B2_independent_aggregate": "refer",
+        "B3_repository_aggregate": "refer",
+        "B4_repository_ticket_lifecycle": "refer"
+      }
+    },
+    {
+      "id": "S08-referral-through-aggregate",
+      "class": "aggregate-referral",
+      "principal": "agent-1",
+      "actions": [
+        "read:account",
+        "read:notes"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "refer",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "refer",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "refer",
+      "expected_by_model": {
+        "B0_static_issue_time": "refer",
+        "B1_current_per_action": "refer",
+        "B2_independent_aggregate": "refer",
+        "B3_repository_aggregate": "refer",
+        "B4_repository_ticket_lifecycle": "refer"
+      }
+    },
+    {
+      "id": "S09-deny-dominates-referral",
+      "class": "policy-conflict",
+      "principal": "agent-1",
+      "actions": [
+        "read:account",
+        "read:notes"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        },
+        "read:notes": {
+          "principal": "agent-1",
+          "action": "read:notes",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "refer",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "deny",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "refer",
+          "priority": 10
+        },
+        {
+          "action": "read:notes",
+          "effect": "deny",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "deny",
+        "B1_current_per_action": "deny",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S10-missing-current-grant",
+      "class": "grant-removal",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {},
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "deny",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S11-principal-mismatch",
+      "class": "identity-mismatch",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 100,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-2",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-2",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "deny",
+        "B1_current_per_action": "deny",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S12-expiry-boundary",
+      "class": "grant-boundary",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 100,
+      "ticket_ttl": 200,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "deny",
+        "B2_independent_aggregate": "deny",
+        "B3_repository_aggregate": "deny",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    },
+    {
+      "id": "S13-ticket-expired",
+      "class": "ticket-expiry",
+      "principal": "agent-1",
+      "actions": [
+        "read:account"
+      ],
+      "issue_at": 20,
+      "use_at": 30,
+      "ticket_ttl": 10,
+      "issue_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "current_grants": {
+        "read:account": {
+          "principal": "agent-1",
+          "action": "read:account",
+          "not_before": 10,
+          "expires_at": 100
+        }
+      },
+      "issue_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "current_rules": [
+        {
+          "action": "read:account",
+          "effect": "allow",
+          "priority": 10
+        }
+      ],
+      "constraints": [],
+      "expected": "deny",
+      "expected_by_model": {
+        "B0_static_issue_time": "allow",
+        "B1_current_per_action": "allow",
+        "B2_independent_aggregate": "allow",
+        "B3_repository_aggregate": "allow",
+        "B4_repository_ticket_lifecycle": "deny"
+      }
+    }
+  ]
+}

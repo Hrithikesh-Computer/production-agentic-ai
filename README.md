@@ -168,3 +168,9 @@ For the maintained cross-repository catalog and relationship contract, see the [
 ## Research publication standard
 
 Research claims, study protocols, literature reviews, and empirical reports follow the [Research Publication Standard](RESEARCH_STANDARD.md). The active [research program](research/README.md) starts with [Study 001: Authority freshness and aggregate constraints](research/study-001-authority-freshness/README.md). Study 001 is a proposal and protocol scaffold; it does not report comparative findings. Use the [research paper template](templates/research-paper-template.md) for new manuscripts.
+
+## Citation
+
+If you use this repository, cite it using the metadata in [CITATION.cff](CITATION.cff). For Study 001, cite the study materials and record the exact commit or release used. The study is currently a pre-results protocol and must not be cited as a completed empirical finding.
+
+See [Research Program](research/README.md), [Study 001 protocol](research/study-001-authority-freshness/protocol.md), and [Study 001 manuscript draft](research/study-001-authority-freshness/manuscript.md).
