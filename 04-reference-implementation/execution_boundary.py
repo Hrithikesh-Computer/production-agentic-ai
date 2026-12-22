@@ -12,7 +12,7 @@ from threading import RLock
 from typing import Callable, Mapping, Any
 from uuid import uuid4
 
-from authority_policy import Decision, Effect
+from authority_policy import Decision
 
 
 def canonical_request_digest(request: Mapping[str, Any]) -> str:
