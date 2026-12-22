@@ -4,7 +4,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "04-reference-implementation"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "04-reference-implementation")
+)
 
 from contestability import (
     AppealStatus, assign_reviewer, close_appeal, decide_appeal, open_appeal,
