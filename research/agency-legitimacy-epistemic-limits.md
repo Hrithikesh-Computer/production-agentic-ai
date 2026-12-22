@@ -528,3 +528,30 @@ Citation rules:
 ## 16. Research status after expansion
 
 The expanded note now provides a broader conceptual map, operational constructs, competing theoretical explanations, testable propositions, and a more explicit experimental design. It remains a **narrative interdisciplinary synthesis and research proposal**. It is not a systematic review, a completed formal proof, a neuroscience experiment, a human-subject study, a quantum-physics contribution, or production validation. The next gate is a source-by-source screening and citation audit, followed by construct validation and preregistration before any human study.
+
+### Additional neuroscience, human–automation, and methodological sources
+
+- [Schurger, Sitt, and Dehaene (2012), An accumulator model for spontaneous neural activity prior to self-initiated movement, PNAS](https://doi.org/10.1073/pnas.1210467109) — alternative accumulator account of the readiness potential; it does not settle free will.
+- [Chugunova and Sele (2022), We and It: An interdisciplinary review of the experimental evidence on how humans interact with machines, Journal of Behavioral and Experimental Economics, 99, 101897](https://doi.org/10.1016/j.socec.2022.101897) — review of 138 experiments on human interaction with automated agents.
+
+### Primary philosophical works to consult alongside the SEP surveys
+
+- Hobbes, T. (1651). *Leviathan*. Especially Parts I–II on human nature, authorization, and sovereignty.
+- Locke, J. (1689/1988). *Two Treatises of Government*. Edited by Peter Laslett. Cambridge University Press.
+- Rousseau, J.-J. (1762/1997). *The Social Contract and Other Later Political Writings*. Edited and translated by Victor Gourevitch. Cambridge University Press.
+- Kant, I. (1797/1996). *The Metaphysics of Morals*. In *Practical Philosophy*, translated and edited by Mary J. Gregor. Cambridge University Press.
+- Weber, M. (1922/1978). *Economy and Society: An Outline of Interpretive Sociology*. Edited by Guenther Roth and Claus Wittich. University of California Press.
+- Raz, J. (1986). *The Morality of Freedom*. Oxford University Press.
+- Arendt, H. (1958). *The Human Condition*. University of Chicago Press; and Arendt (1970), *On Violence*. Harcourt.
+- Foucault, M. (1975/1977). *Discipline and Punish: The Birth of the Prison*. Translated by Alan Sheridan. Pantheon.
+- Pettit, P. (1997). *Republicanism: A Theory of Freedom and Government*. Oxford University Press.
+- Wolff, R. P. (1970). *In Defense of Anarchism*. University of California Press.
+
+### Additional authoritative quantum-foundations references
+
+- [SEP — Everettian Quantum Mechanics](https://plato.stanford.edu/entries/qm-everett/) — survey of Everettian interpretations and open interpretive questions.
+- [SEP — Quantum-Bayesian and Pragmatist Views](https://plato.stanford.edu/entries/quantum-bayesian/) — QBist and related pragmatist approaches.
+
+### Citation verification note
+
+DOI and publisher records were checked for the listed peer-reviewed sources where available. SEP entries are living reference works and may be revised; record the access date and version when conducting a formal review. Primary book editions above are recommended bibliographic starting points; page-level claims must be checked against the exact edition used. This repository has not yet completed a systematic search, duplicate removal, screening, risk-of-bias assessment, or evidence grading. The source list is therefore a verified starting bibliography, not a systematic-review corpus.
