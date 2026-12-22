@@ -22,6 +22,26 @@ Investigate how authority decisions should be represented and evaluated when age
 
 Start with [Study 001: Authority freshness and aggregate constraints](study-001-authority-freshness/README.md). This is a protocol scaffold, not a completed experiment. Existing tests are software-contract evidence; they do not demonstrate superiority over alternative architectures or production security.
 
+## Interdisciplinary authority research
+
+The interdisciplinary workstream now has a connected set of research artifacts:
+
+- [Agency, legitimacy, and epistemic limits](agency-legitimacy-epistemic-limits.md): philosophical synthesis, neuroscience and psychology constructs, quantum-foundations boundaries, propositions, and design implications.
+- [Literature matrix](literature-matrix-authority-agency.md): source classes, claim-to-source mapping, counter-readings, and 2024–2026 additions.
+- [Literature review protocol](literature-review-protocol-authority-agency.md): search sources, queries, eligibility, extraction, appraisal, and reporting requirements. The review itself has not yet been executed.
+- [Formal model](formal-model-delegated-authority.md): definitions, operational invariants, counterexamples, and limitations.
+- [Meaningful oversight experiment protocol](experiment-protocol-meaningful-oversight.md): C0/C1/C2 synthetic design, outcomes, hypotheses, power/analysis requirements, ethics, and stop criteria. No participants have been recruited and no study has run.
+- [Implementation traceability and gap register](authority-implementation-traceability.md): static mapping from the formal invariants to the current evaluator, institutional-authority model, tests, limitations, and prioritized engineering gaps.
+
+## Executable reference additions
+
+- [Request-bound execution boundary](../04-reference-implementation/execution_boundary.py): canonical request digest, policy/evidence version binding, execution-time revalidation, and in-process one-shot approval consumption. Tests: [test_execution_boundary.py](../tests/test_execution_boundary.py).
+- [Contestability state machine](../04-reference-implementation/contestability.py): appeal opening, reviewer assignment, reasoned disposition, remedy recording, and explicit rule that appeal resolution never itself grants execution authority. Tests: [test_contestability.py](../tests/test_contestability.py).
+
+These are local, in-process teaching references. The execution gate is not durable or distributed; the appeal module does not authenticate reviewers, persist appeals, or implement notifications/legal remedies. Neither module proves institutional legitimacy or production security. Test execution and CI status must be checked independently.
+
+The work connects political philosophy with neuroscience of agency and cognitive control, psychology of legitimacy and followership, human–AI oversight, and quantum foundations as a limited study of measurement and inference. It does not treat quantum uncertainty as evidence for free will or psychological acceptance as proof of normative legitimacy.
+
 ## Research standard
 
 All studies follow [Research Publication Standard](../RESEARCH_STANDARD.md). Use the templates under [templates](../templates/).

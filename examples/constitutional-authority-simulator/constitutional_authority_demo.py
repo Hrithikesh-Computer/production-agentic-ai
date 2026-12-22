@@ -119,7 +119,10 @@ def main() -> None:
         ),
     )
     print("\n8. Audit trust boundary:")
-    print("Local records are inspectable, but a privileged process owner can rewrite them.")
+    print(
+        "Local records are inspectable, but a privileged process owner "
+        "can rewrite them."
+    )
 
 
 if __name__ == "__main__":
