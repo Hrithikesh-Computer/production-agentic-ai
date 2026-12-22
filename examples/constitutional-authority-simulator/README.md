@@ -1,0 +1,40 @@
+# Constitutional Authority Simulator
+
+**Contribution class:** Software artifact + design demonstration  
+**Status:** In progress  
+**Evidence level:** Local executable reference; CI/clean-checkout validation pending.
+
+This synthetic walkthrough maps institutional-authority concerns to bounded agent-action controls. It is a compact conformance model for delegation attenuation, evidence provenance, reviewer independence, policy-change separation, and execution-time revalidation.
+
+## Run
+
+~~~bash
+python examples/constitutional-authority-simulator/demo.py
+python -m pytest -q tests/test_institutional_authority.py
+~~~
+
+No third-party dependency is required by the reference module or demo.
+
+## Demonstrated sequence
+
+1. An organization issues a scoped grant to an agent.
+2. The agent attenuates that grant to a subordinate worker.
+3. Ten synthetic requests are recorded at intake; filtering decisions preserve a reason and rule identifier.
+4. A separate reviewer examines evidence and approves one request.
+5. The execution gate checks evidence, review identity, request binding, and the complete current delegation chain.
+6. Self-approval is rejected.
+7. Conflicting or missing evidence is referred rather than treated as permission.
+8. Revocation of an ancestor grant invalidates the child grant at execution.
+9. A policy-boundary change cannot be approved by its proposer.
+
+## Model limits
+
+- Identity strings are fixtures, not authenticated identities.
+- Grants are in-memory records, not signed capabilities or a cryptographic delegation protocol.
+- The evidence gateway is append-only by convention only. It does not provide immutable storage, signatures, or independent custody.
+- Reviewer separation is a procedural check, not proof of competence, independence, or good faith.
+- Filtering visibility requires an independently trustworthy intake source. If the same privileged actor can rewrite intake and filter records, omissions can be hidden.
+- The model does not prove political legitimacy, moral correctness, or organizational constitutional legitimacy.
+- No real CRM, identity provider, agent runtime, external audit service, or distributed consistency guarantee is integrated.
+
+A successful local test run establishes only the tested behavior of this finite model.
