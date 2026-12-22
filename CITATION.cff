@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this repository in your research, software, or other work, please cite it using this metadata."
+type: software
+title: "Production Agentic AI: Agentic AI Reliability Research"
+authors:
+  - family-names: Nimje
+    given-names: Ritikesh
+repository-code: "https://github.com/Hrithikesh-Computer/production-agentic-ai"
+license: MIT
+keywords:
+  - agentic AI
+  - AI systems reliability
+  - authority and approval
+  - reproducibility
+  - software engineering research
+abstract: >-
+  Research and bounded reference implementations for authority, approval,
+  recovery, and failure semantics in agentic systems. The repository includes
+  local tests and synthetic experiments with explicit evidence boundaries.
