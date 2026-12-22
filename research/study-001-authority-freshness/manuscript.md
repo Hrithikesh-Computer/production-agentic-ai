@@ -2,7 +2,7 @@
 
 **Title:** Authorization-State Freshness and Aggregate Constraints in a Bounded Agent Authority Model  
 **Authors:** Ritikesh Nimje  
-**Version:** 0.2.0  
+**Version:** 0.4.0  
 **Status:** Proposal / pre-results manuscript draft  
 **Publication status:** Proposal; not submitted, accepted, published, or peer reviewed  
 **Study ID:** PAA-RS-001
@@ -97,7 +97,7 @@ B0 is intentionally weak, not a recommended architecture. B1 and B2 are transpar
 
 ### 5.2 Scenario corpus
 
-The current corpus contains 13 hand-authored cases: valid control, grant expiry after the boundary, grant expiry exactly at the boundary, revocation, policy change, prohibited and permitted aggregates, direct and aggregate referral, deny/referral conflict, missing current grant, principal mismatch, and ticket expiry.
+The version 0.4.0 corpus contains 18 hand-authored cases: valid control, grant expiry after the boundary, grant expiry exactly at the boundary, revocation, policy change, prohibited and permitted aggregates, direct and aggregate referral, cross-action deny/referral, missing current grant, principal mismatch, ticket expiry, same-action equal-priority deny/refer, refer/allow and deny/allow, plus higher-priority allow/deny controls.
 
 Expected outcomes are specified twice for distinct purposes: `expected_by_model` records each model’s declared behavior, while `expected` records the normative scenario-level policy outcome. A static baseline can conform to its declared behavior while violating the normative policy outcome in stale-state cases. Such a difference is not a model-contract failure, but it is a policy-safety mismatch. B3 and B4 are evaluated against manually specified model contracts; neither contract is derived from the implementation under test.
 
