@@ -514,7 +514,11 @@ def run_module(
             continue
         work = Path(tempfile.mkdtemp())
         try:
-            shutil.copytree(tests, work / "tests")
+            shutil.copytree(
+                tests,
+                work / "tests",
+                ignore=shutil.ignore_patterns("test_study001_oracle.py"),
+            )
             repo_root = Path.cwd()
             benchmark_dir = repo_root / "benchmarks" / "response-delivery"
             copied_benchmark_dir = work / "benchmarks" / "response-delivery"
