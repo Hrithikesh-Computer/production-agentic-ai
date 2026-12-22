@@ -42,7 +42,9 @@ class AppealDecision:
     reason: str
 
 
-def open_appeal(*, appeal_id: str, request_id: str, appellant: str, reason: str) -> Appeal:
+def open_appeal(
+    *, appeal_id: str, request_id: str, appellant: str, reason: str
+) -> Appeal:
     """Open a challenge; callers must place the associated action on hold."""
     return Appeal(appeal_id, request_id, appellant, reason)
 
@@ -54,28 +56,46 @@ def assign_reviewer(appeal: Appeal, reviewer: str) -> AppealDecision:
         return AppealDecision(False, appeal, "reviewer identity is required")
     if reviewer == appeal.appellant:
         return AppealDecision(False, appeal, "appellant cannot review own appeal")
-    updated = replace(appeal, status=AppealStatus.UNDER_REVIEW, assigned_reviewer=reviewer)
-    return AppealDecision(False, updated, "appeal assigned; execution remains on hold")
+    updated = replace(
+        appeal,
+        status=AppealStatus.UNDER_REVIEW,
+        assigned_reviewer=reviewer,
+    )
+    return AppealDecision(
+        False, updated, "appeal assigned; execution remains on hold"
+    )
 
 
 def decide_appeal(
-    appeal: Appeal, *, reviewer: str, uphold: bool, reason: str, remedy: str | None = None
+    appeal: Appeal,
+    *,
+    reviewer: str,
+    uphold: bool,
+    reason: str,
+    remedy: str | None = None,
 ) -> AppealDecision:
     if appeal.status is not AppealStatus.UNDER_REVIEW:
         return AppealDecision(False, appeal, "appeal is not under review")
     if reviewer != appeal.assigned_reviewer:
-        return AppealDecision(False, appeal, "decision-maker does not match assigned reviewer")
+        return AppealDecision(
+            False, appeal, "decision-maker does not match assigned reviewer"
+        )
     if not isinstance(reason, str) or not reason.strip():
         return AppealDecision(False, appeal, "reasoned disposition is required")
     if remedy is not None and (not isinstance(remedy, str) or not remedy.strip()):
-        return AppealDecision(False, appeal, "remedy must be non-empty when provided")
+        return AppealDecision(
+            False, appeal, "remedy must be non-empty when provided"
+        )
     status = AppealStatus.UPHELD if uphold else AppealStatus.REVERSED
     updated = replace(
-        appeal, status=status, disposition_reason=reason, remedy=remedy
+        appeal,
+        status=status,
+        disposition_reason=reason,
+        remedy=remedy,
     )
-    # An upheld appeal does not mean the original action should execute.
-    # A reversed decision returns it for fresh authorization, never auto-execution.
-    return AppealDecision(False, updated, "appeal resolved; fresh authorization required")
+    return AppealDecision(
+        False, updated, "appeal resolved; fresh authorization required"
+    )
 
 
 def close_appeal(appeal: Appeal, *, closure_reason: str) -> AppealDecision:
@@ -84,4 +104,6 @@ def close_appeal(appeal: Appeal, *, closure_reason: str) -> AppealDecision:
     if not isinstance(closure_reason, str) or not closure_reason.strip():
         return AppealDecision(False, appeal, "closure reason is required")
     updated = replace(appeal, status=AppealStatus.CLOSED)
-    return AppealDecision(False, updated, "appeal closed; no execution authority is created")
+    return AppealDecision(
+        False, updated, "appeal closed; no execution authority is created"
+    )
