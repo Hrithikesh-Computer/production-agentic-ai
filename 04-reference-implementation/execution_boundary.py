@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 from threading import RLock
-from typing import Callable, Mapping, Any
+from typing import Any, Callable, Mapping
 from uuid import uuid4
 
 from authority_policy import Decision
@@ -19,7 +19,10 @@ def canonical_request_digest(request: Mapping[str, Any]) -> str:
     """Hash a JSON-compatible request using deterministic serialization."""
     try:
         encoded = json.dumps(
-            request, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+            request,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
             allow_nan=False,
         ).encode("utf-8")
     except (TypeError, ValueError) as exc:
@@ -61,13 +64,21 @@ class ExecutionGate:
         self._consumed: set[str] = set()
 
     def issue(
-        self, *, decision: Decision, principal: str, request: Mapping[str, Any],
-        policy_version: str, evidence_digest: str, issued_at: int, ttl: int,
+        self,
+        *,
+        decision: Decision,
+        principal: str,
+        request: Mapping[str, Any],
+        policy_version: str,
+        evidence_digest: str,
+        issued_at: int,
+        ttl: int,
     ) -> ExecutionApproval | Decision:
         if decision.effect != "allow":
             return decision
         for name, value in (
-            ("principal", principal), ("policy_version", policy_version),
+            ("principal", principal),
+            ("policy_version", policy_version),
             ("evidence_digest", evidence_digest),
         ):
             if not isinstance(value, str) or not value.strip():
@@ -77,16 +88,25 @@ class ExecutionGate:
         if isinstance(ttl, bool) or not isinstance(ttl, int) or ttl <= 0:
             raise ValueError("ttl must be a positive integer")
         return ExecutionApproval(
-            approval_id=str(uuid4()), principal=principal,
+            approval_id=str(uuid4()),
+            principal=principal,
             request_digest=canonical_request_digest(request),
-            policy_version=policy_version, evidence_digest=evidence_digest,
-            issued_at=issued_at, expires_at=issued_at + ttl,
+            policy_version=policy_version,
+            evidence_digest=evidence_digest,
+            issued_at=issued_at,
+            expires_at=issued_at + ttl,
         )
 
     def execute(
-        self, *, approval: ExecutionApproval, principal: str,
-        request: Mapping[str, Any], policy_version: str, evidence_digest: str,
-        at: int, revalidate: Callable[[], Decision],
+        self,
+        *,
+        approval: ExecutionApproval,
+        principal: str,
+        request: Mapping[str, Any],
+        policy_version: str,
+        evidence_digest: str,
+        at: int,
+        revalidate: Callable[[], Decision],
         operation: Callable[[], Any],
     ) -> ExecutionResult:
         """Revalidate and invoke operation only for a matching current ALLOW."""
@@ -95,32 +115,38 @@ class ExecutionGate:
         with self._lock:
             if approval.approval_id in self._consumed:
                 return ExecutionResult(
-                    Decision("deny", "approval already consumed"), False,
+                    Decision("deny", "approval already consumed"),
+                    False,
                     approval.approval_id,
                 )
             if approval.principal != principal:
                 return ExecutionResult(
-                    Decision("deny", "approval principal mismatch"), False,
+                    Decision("deny", "approval principal mismatch"),
+                    False,
                     approval.approval_id,
                 )
             if approval.request_digest != canonical_request_digest(request):
                 return ExecutionResult(
-                    Decision("deny", "request digest mismatch"), False,
+                    Decision("deny", "request digest mismatch"),
+                    False,
                     approval.approval_id,
                 )
             if approval.policy_version != policy_version:
                 return ExecutionResult(
-                    Decision("deny", "policy version mismatch"), False,
+                    Decision("deny", "policy version mismatch"),
+                    False,
                     approval.approval_id,
                 )
             if approval.evidence_digest != evidence_digest:
                 return ExecutionResult(
-                    Decision("deny", "evidence digest mismatch"), False,
+                    Decision("deny", "evidence digest mismatch"),
+                    False,
                     approval.approval_id,
                 )
             if at < approval.issued_at or at >= approval.expires_at:
                 return ExecutionResult(
-                    Decision("deny", "approval outside validity interval"), False,
+                    Decision("deny", "approval outside validity interval"),
+                    False,
                     approval.approval_id,
                 )
 
