@@ -24,11 +24,14 @@ from institutional_authority import (  # noqa: E402
     evaluate_policy_change,
 )
 
-st.set_page_config(page_title="Agentic AI Control Centre", page_icon="🧭", layout="wide")
+st.set_page_config(
+    page_title="Agentic AI Control Centre", page_icon="🧭", layout="wide"
+)
 st.title("Agentic AI Control Centre")
 st.caption(
     "A deterministic, synthetic demonstration of delegation, evidence, review, "
-    "policy-change and execution-time authority controls. No external systems are called."
+    "policy-change and execution-time authority controls. "
+    "No external systems are called."
 )
 
 scenario = st.selectbox(
@@ -50,7 +53,11 @@ parent = Grant(
     "grant-root", "organization-admin", "agent", "update-record",
     "customer-42", 0, 100, delegation_allowed=True,
 )
-child_action = "delete-record" if scenario == "Delegation scope escalation" else "update-record"
+child_action = (
+    "delete-record"
+    if scenario == "Delegation scope escalation"
+    else "update-record"
+)
 parent_for_scenario = parent
 if scenario == "Revoked ancestor grant":
     parent_for_scenario = Grant(
@@ -65,7 +72,11 @@ grants = {"grant-root": parent_for_scenario, "grant-child": child}
 
 reviewer = "agent" if scenario == "Self-approval attempt" else "independent-reviewer"
 approved = scenario != "Reviewer rejects request"
-review_request = "req-other" if scenario == "Review bound to another request" else "req-01"
+review_request = (
+    "req-other"
+    if scenario == "Review bound to another request"
+    else "req-01"
+)
 review = Review(
     request_id=review_request,
     requester="customer",
@@ -107,19 +118,29 @@ else:
 with st.expander("Decision trace", expanded=True):
     st.write("**Scenario:**", scenario)
     st.write("**Reason:**", decision.reason)
-    st.write("**Review identity:**", f"{review.reviewer} reviewing for {review.requester}")
-    st.write("**Grant validity:**", f"{child.not_before} ≤ {execution_time} < {child.expires_at}")
+    st.write(
+        "**Review identity:**",
+        f"{review.reviewer} reviewing for {review.requester}",
+    )
+    st.write(
+        "**Grant validity:**",
+        f"{child.not_before} ≤ {execution_time} < {child.expires_at}",
+    )
     st.write("**Evidence:**", evidence.state.value)
     st.write("**Parent grant active:**", parent_for_scenario.active_at(execution_time))
     st.write("**Child action:**", child.action)
 
 st.divider()
 st.subheader("Intake and filtering audit")
-st.caption("Ten synthetic requests are received. Each gets an explicit, reasoned filter decision.")
+st.caption(
+    "Ten synthetic requests are received. Each gets an explicit, reasoned filter decision."
+)
 gateway = EvidenceGateway()
 for index in range(10):
     request_id = f"req-{index:02d}"
-    gateway.receive(IntakeRecord(request_id, "synthetic-demo", f"sha256-demo-{index:02d}"))
+    gateway.receive(
+        IntakeRecord(request_id, "synthetic-demo", f"sha256-demo-{index:02d}")
+    )
     forwarded = index < 8
     gateway.filter(
         FilterRecord(
@@ -137,8 +158,12 @@ m3.metric("Filtered", summary["filtered_out"])
 m4.metric("Ledger completeness", summary["completeness"].upper())
 st.dataframe(
     [
-        {"request_id": request_id, "decision": "forwarded" if item.forwarded else "filtered",
-         "reason": item.reason, "rule": item.rule_id}
+        {
+            "request_id": request_id,
+            "decision": "forwarded" if item.forwarded else "filtered",
+            "reason": item.reason,
+            "rule": item.rule_id,
+        }
         for request_id, item in sorted(gateway.filters.items())
     ],
     use_container_width=True,
@@ -162,7 +187,7 @@ else:
 
 st.info(
     "Model boundary: identities are fixture strings; grants and evidence are in-memory; "
-    "the ledger is not tamper-evident; this is not an authenticated authorization service "
-    "or proof of organizational legitimacy. Use the core tests for the finite model's "
-    "verified behaviour."
+    "the ledger is not tamper-evident; this is not an authenticated authorization "
+    "service or proof of organizational legitimacy. Use the core tests for the finite "
+    "model's verified behaviour."
 )
