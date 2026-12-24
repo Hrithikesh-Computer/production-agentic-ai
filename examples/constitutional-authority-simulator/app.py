@@ -33,13 +33,28 @@ st.set_page_config(
     page_title="Agentic AI Control Centre", page_icon="🧭", layout="wide"
 )
 st.title("Agentic AI Authority Simulator")
-st.caption("See how an agent request moves through delegated authority, evidence review, and a final execution check.")
+st.caption(
+    "See how an agent request moves through delegated authority, evidence review, "
+    "and a final execution check."
+)
 
 journey = st.columns(3)
-journey[0].markdown("**1 · Check the authority** — Is the action within the delegated grant and its time window?")
-journey[1].markdown("**2 · Check the evidence and review** — Is the evidence usable, and did a separate reviewer approve this request?")
-journey[2].markdown("**3 · Recheck before execution** — Are the grant, reviewer, request, and evidence still valid?")
-st.info("The rule engine makes the decision. Optional Groq output can only explain that result; it cannot approve, reject, or change an action.")
+journey[0].markdown(
+    "**1 · Check the authority** — Is the action within the delegated grant "
+    "and its time window?"
+)
+journey[1].markdown(
+    "**2 · Check the evidence and review** — Is the evidence usable, and did "
+    "a separate reviewer approve this request?"
+)
+journey[2].markdown(
+    "**3 · Recheck before execution** — Are the grant, reviewer, request, "
+    "and evidence still valid?"
+)
+st.info(
+    "The rule engine makes the decision. Optional Groq output can only explain "
+    "that result; it cannot approve, reject, or change an action."
+)
 
 def configured_secret(name: str, default: str = "") -> str:
     """Read deployment secrets without exposing their values in the UI."""
@@ -150,7 +165,10 @@ scenario = st.selectbox(
 execution_time = st.slider(
     "Simulated execution time",
     0, 110, 20,
-    help="Move time forward to test grant validity, expiry, and revoked ancestor authority.",
+    help=(
+        "Move time forward to test grant validity, expiry, and revoked "
+        "ancestor authority."
+    ),
 )
 
 parent = Grant(
@@ -211,7 +229,11 @@ c1, c2, c3 = st.columns(3)
 c1.metric("Execution decision", decision.effect.value.upper())
 c2.metric("Evidence state", evidence.state.value.upper())
 c3.metric("Delegation check", delegation.effect.value.upper())
-st.caption("ALLOW means the configured rules permit this synthetic request. REFER means evidence needs further review. DENY means a required control failed.")
+st.caption(
+    "ALLOW means the configured rules permit this synthetic request. "
+    "REFER means evidence needs further review. DENY means a required "
+    "control failed."
+)
 
 if decision.effect is Effect.ALLOW:
     st.success(decision.reason)
@@ -261,7 +283,11 @@ with st.expander("Decision trace", expanded=True):
 
 st.divider()
 st.subheader("Intake and filtering audit")
-st.caption("Follow ten synthetic requests from receipt to filtering. Each filter decision records whether the request moved forward, why, and which rule was applied.")
+st.caption(
+    "Follow ten synthetic requests from receipt to filtering. Each filter "
+    "decision records whether the request moved forward, why, and which "
+    "rule was applied."
+)
 gateway = EvidenceGateway()
 for index in range(10):
     request_id = f"req-{index:02d}"
@@ -299,7 +325,10 @@ st.dataframe(
 
 st.divider()
 st.subheader("Policy-change separation")
-st.caption("A policy change needs a different approver from its proposer. Toggle the control to compare the two outcomes.")
+st.caption(
+    "A policy change needs a different approver from its proposer. Toggle "
+    "the control to compare the two outcomes."
+)
 same_actor = st.checkbox("The proposer is also the approver", value=True)
 policy = PolicyChange(
     "policy-change-demo",
