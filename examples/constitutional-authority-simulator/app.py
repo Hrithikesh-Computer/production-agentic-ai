@@ -1,8 +1,12 @@
 """Interactive, local-only authority and evidence-gate simulator."""
 from __future__ import annotations
 
+import json
+import os
 import sys
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 import streamlit as st  # type: ignore[import-not-found]
 
@@ -30,9 +34,78 @@ st.set_page_config(
 st.title("Agentic AI Control Centre")
 st.caption(
     "A deterministic, synthetic demonstration of delegation, evidence, review, "
-    "policy-change and execution-time authority controls. "
-    "No external systems are called."
+    "policy-change and execution-time authority controls. The optional Groq "
+    "explanation describes the rule-based result; it never makes or changes a decision."
 )
+
+def configured_secret(name: str, default: str = "") -> str:
+    """Read deployment secrets without exposing their values in the UI."""
+    try:
+        value = st.secrets.get(name, default)
+    except Exception:
+        value = default
+    return str(value or os.getenv(name, default)).strip()
+
+
+def explain_with_groq(*, scenario_name: str, effect: str, reason: str,
+                      evidence_state: str, reviewer: str, action: str) -> str:
+    api_key = configured_secret("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "GROQ_API_KEY is not configured. Add it in Streamlit Cloud → "
+            "App settings → Secrets."
+        )
+    model = configured_secret("GROQ_MODEL", "openai/gpt-oss-120b")
+    payload = {
+        "model": model,
+        "temperature": 0.2,
+        "max_tokens": 350,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "Explain a deterministic authority simulator result in plain "
+                    "language. The supplied rule-engine decision is authoritative. "
+                    "Do not reinterpret, override, or recommend bypassing it. "
+                    "Clearly distinguish synthetic demonstration data from real "
+                    "authorization evidence. Keep the explanation concise."
+                ),
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"Scenario: {scenario_name}\\n"
+                    f"Rule-engine decision: {effect}\\n"
+                    f"Rule-engine reason: {reason}\\n"
+                    f"Evidence state: {evidence_state}\\n"
+                    f"Reviewer: {reviewer}\\n"
+                    f"Requested action: {action}\\n"
+                    "Explain why the existing rule-engine result occurred."
+                ),
+            },
+        ],
+    }
+    request = Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=25) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        # Do not include response bodies or credentials in UI error messages.
+        raise RuntimeError(f"Groq request failed (HTTP {exc.code}).") from None
+    except (URLError, TimeoutError):
+        raise RuntimeError("Could not reach Groq. Check connectivity and try again.") from None
+    choices = result.get("choices", [])
+    if not choices:
+        raise RuntimeError("Groq returned no explanation.")
+    return str(choices[0].get("message", {}).get("content", "")).strip()
 
 scenario = st.selectbox(
     "Execution scenario",
@@ -114,6 +187,29 @@ elif decision.effect is Effect.REFER:
     st.warning(decision.reason)
 else:
     st.error(decision.reason)
+
+with st.expander("AI explanation (Groq)", expanded=False):
+    st.caption(
+        "Optional, read-only explanation. The deterministic decision above remains "
+        "authoritative; Groq cannot approve, reject, or modify any action."
+    )
+    if st.button("Explain this result with Groq", key="explain_with_groq"):
+        try:
+            with st.spinner("Generating explanation…"):
+                explanation = explain_with_groq(
+                    scenario_name=scenario,
+                    effect=decision.effect.value,
+                    reason=decision.reason,
+                    evidence_state=evidence.state.value,
+                    reviewer=review.reviewer,
+                    action=child.action,
+                )
+            if explanation:
+                st.markdown(explanation)
+            else:
+                st.warning("Groq returned an empty explanation.")
+        except RuntimeError as exc:
+            st.error(str(exc))
 
 with st.expander("Decision trace", expanded=True):
     st.write("**Scenario:**", scenario)
