@@ -74,12 +74,12 @@ def explain_with_groq(*, scenario_name: str, effect: str, reason: str,
             {
                 "role": "user",
                 "content": (
-                    f"Scenario: {scenario_name}\\n"
-                    f"Rule-engine decision: {effect}\\n"
-                    f"Rule-engine reason: {reason}\\n"
-                    f"Evidence state: {evidence_state}\\n"
-                    f"Reviewer: {reviewer}\\n"
-                    f"Requested action: {action}\\n"
+                    f"Scenario: {scenario_name}\n"
+                    f"Rule-engine decision: {effect}\n"
+                    f"Rule-engine reason: {reason}\n"
+                    f"Evidence state: {evidence_state}\n"
+                    f"Reviewer: {reviewer}\n"
+                    f"Requested action: {action}\n"
                     "Explain why the existing rule-engine result occurred."
                 ),
             },
