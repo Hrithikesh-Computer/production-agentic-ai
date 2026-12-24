@@ -98,7 +98,7 @@ def test_delegation_is_attributable_and_attenuated() -> None:
 def test_parent_revocation_invalidates_child_at_execution() -> None:
     parent, child = root_grant(revoked_at=30), child_grant()
     result = validate_delegation_chain(child, {"root": parent, "child": child}, 31)
-    assert result == Decision(Effect.DENY, "grant is not active")
+    assert result == Decision(Effect.DENY, "parent grant is not active")
 
 
 def test_missing_ancestor_and_cycle_fail_closed() -> None:
