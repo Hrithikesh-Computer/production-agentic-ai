@@ -1,7 +1,7 @@
 # Constitutional Authority Simulator
 
 **Contribution class:** Software artifact + design demonstration  
-**Status:** Local interactive UI added; hosted validation pending  
+**Status:** Local interface updated; hosted title and access configuration must be verified after deployment  
 **Evidence level:** Local executable reference; CI/clean-checkout validation pending.
 
 This synthetic walkthrough maps institutional-authority concerns to bounded agent-action controls. It is a compact conformance model for delegation attenuation, evidence provenance, reviewer independence, policy-change separation, and execution-time revalidation.
@@ -52,3 +52,17 @@ streamlit run examples/constitutional-authority-simulator/app.py
 ```
 
 To enable the optional explanation, configure both `GROQ_API_KEY` and a strong `APP_ACCESS_PASSWORD` in Streamlit Community Cloud → App settings → Secrets. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-120b`. The deterministic simulator remains public, but the paid Groq explanation is locked when `APP_ACCESS_PASSWORD` is absent and requires that shared password when configured. This is a casual-access gate, not per-user identity or production authentication. Never commit API keys or passwords. The UI is not an authenticated authorization service. It does not authenticate identities, persist grants, or provide tamper-evident audit storage. The model-level scenario tests are in `tests/test_authority_simulator_scenarios.py`.
+
+
+## Hosted deployment verification
+
+Use the following Streamlit Community Cloud settings:
+
+- Repository: `Hrithikesh-Computer/production-agentic-ai`
+- Branch: `main`
+- Main file: `examples/constitutional-authority-simulator/app.py`
+- Dependencies: root `requirements.txt`
+
+The current source title is **Agentic AI Authority Simulator**. If the hosted page still shows the older **Agentic AI Control Centre** title, confirm the app points to `main` and the main-file path above, then reboot/redeploy it from the Community Cloud app settings. Verify the updated title and three-step explanation in an incognito browser.
+
+The deterministic simulator requires no secrets. Only the optional Groq explanation requires both `GROQ_API_KEY` and `APP_ACCESS_PASSWORD`; it remains read-only. The shared password is not named-user authentication and must never be committed to Git.

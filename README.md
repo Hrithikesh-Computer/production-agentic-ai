@@ -212,21 +212,30 @@ working branch as a versioned research release.
 
 ## Interactive authority simulator
 
-The Streamlit interface at [`examples/constitutional-authority-simulator/app.py`](examples/constitutional-authority-simulator/app.py) runs synthetic delegation, evidence, reviewer-separation, revocation, filtering, and policy-change scenarios against the repository's deterministic reference model. It also offers an optional Groq-generated explanation of the selected result.
+The **Agentic AI Authority Simulator** at [`examples/constitutional-authority-simulator/app.py`](examples/constitutional-authority-simulator/app.py) demonstrates synthetic delegation, evidence review, independent approval, execution-time authority rechecks, and audit/filter outcomes.
+
+Run locally from the repository root:
 
 ```bash
 python -m pip install -r examples/constitutional-authority-simulator/requirements-dashboard.txt
 streamlit run examples/constitutional-authority-simulator/app.py
 ```
 
-The decision engine uses fixture identities and in-memory records; its result is deterministic and does not depend on an LLM. The optional Groq explanation is read-only and cannot approve, reject, or alter a decision. Configure `GROQ_API_KEY` in Streamlit Community Cloud → App settings → Secrets; `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-120b`. Never commit API keys. This is not an authenticated authorization service, immutable audit store, or production agent runtime. Run the core tests separately with `python -m pytest -q tests/test_institutional_authority.py`.
+The rule engine uses fixture identities and in-memory records; its decision is deterministic and does not depend on an LLM. The optional Groq explanation is read-only and cannot approve, reject, or alter a decision. It requires both `GROQ_API_KEY` and `APP_ACCESS_PASSWORD` in Streamlit Community Cloud → App settings → Secrets. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-120b`. The simulator remains usable without these secrets; only the paid/live explanation is locked. Never commit credentials.
+
+This is not an authenticated authorization service, immutable audit store, or production agent runtime. Run the core tests separately with `python -m pytest -q tests/test_institutional_authority.py`.
 
 ## Deploy the authority simulator
 
-The simulator can be deployed as a Streamlit Community Cloud app with its deterministic decision engine and optional Groq explanation:
+The hosted simulator should use this exact Streamlit Community Cloud configuration:
 
-- Repository: `Hrithikesh-Computer/production-agentic-ai`
-- Main file: `examples/constitutional-authority-simulator/app.py`
-- Dependency file: root `requirements.txt`
+- **Repository:** `Hrithikesh-Computer/production-agentic-ai`
+- **Branch:** `main`
+- **Main file:** `examples/constitutional-authority-simulator/app.py`
+- **Dependency file:** root `requirements.txt`
 
-The deterministic simulator uses synthetic data and requires no secrets. To enable the optional Groq explanation, add `GROQ_API_KEY = "your_actual_groq_api_key"` under Streamlit Cloud → App settings → Secrets. Optionally set `GROQ_MODEL = "openai/gpt-oss-120b"`. Deploying it does not deploy the repository's CRM or agent runtime.
+If the hosted page still shows the retired **Agentic AI Control Centre** title, open the app in Streamlit Community Cloud, verify the repository, branch and main-file path above, then trigger a reboot/redeploy from the app management page. The updated source title is **Agentic AI Authority Simulator**. After deployment, verify that the title and the three-step authority/evidence/execution walkthrough are visible in an incognito browser.
+
+The deterministic simulator uses synthetic data and requires no secrets. The optional Groq explanation is locked unless both `GROQ_API_KEY` and `APP_ACCESS_PASSWORD` are set under Streamlit Cloud → App settings → Secrets. Optionally set `GROQ_MODEL = "openai/gpt-oss-120b"`. The password is a shared feature-access gate, not named-user authentication. Deploying this interface does not deploy the repository's CRM or agent runtime.
+
+Never commit API keys or passwords. For public sharing, keep only the deterministic synthetic simulator publicly accessible; do not put customer, employee, or operational data into the app.
