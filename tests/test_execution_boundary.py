@@ -10,7 +10,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "04-reference-implementation")
 )
 
-from authority_policy import Decision  # noqa: E402
+from authority_policy import Decision  # noqa: E402, I001
 from execution_boundary import ExecutionGate, canonical_request_digest  # noqa: E402
 
 
