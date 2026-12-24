@@ -1,7 +1,7 @@
 # Constitutional Authority Simulator
 
 **Contribution class:** Software artifact + design demonstration  
-**Status:** In progress  
+**Status:** Local interactive UI added; hosted validation pending  
 **Evidence level:** Local executable reference; CI/clean-checkout validation pending.
 
 This synthetic walkthrough maps institutional-authority concerns to bounded agent-action controls. It is a compact conformance model for delegation attenuation, evidence provenance, reviewer independence, policy-change separation, and execution-time revalidation.
@@ -38,3 +38,17 @@ No third-party dependency is required by the reference module or demo.
 - No real CRM, identity provider, agent runtime, external audit service, or distributed consistency guarantee is integrated.
 
 A successful local test run establishes only the tested behavior of this finite model.
+
+
+## Interactive Streamlit interface
+
+The optional local UI is in `app.py`. It provides selectable execution scenarios, a decision trace, an intake/filter ledger view, and a policy-boundary review check. It calls the repository's reference model directly and uses synthetic fixture identities only.
+
+Install and run it from the repository root:
+
+```bash
+python -m pip install -r examples/constitutional-authority-simulator/requirements-dashboard.txt
+streamlit run examples/constitutional-authority-simulator/app.py
+```
+
+The UI is not a deployed authorization service. It does not authenticate identities, persist grants, or provide tamper-evident audit storage. The model-level scenario tests are in `tests/test_authority_simulator_scenarios.py`.
