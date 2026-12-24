@@ -220,3 +220,13 @@ streamlit run examples/constitutional-authority-simulator/app.py
 ```
 
 The simulator is local-only and uses fixture identities and in-memory records. It is not an authenticated authorization service, immutable audit store, or production agent runtime. Run the core tests separately with `python -m pytest -q tests/test_institutional_authority.py`.
+
+## Deploy the authority simulator
+
+The offline simulator can be deployed as a Streamlit Community Cloud app after this change is merged:
+
+- Repository: `Hrithikesh-Computer/production-agentic-ai`
+- Main file: `examples/constitutional-authority-simulator/app.py`
+- Dependency file: root `requirements.txt`
+
+The app uses synthetic data and requires no secrets. Deploying it does not deploy the repository's CRM or agent runtime.
