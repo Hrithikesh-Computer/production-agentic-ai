@@ -575,6 +575,7 @@ class Handler(BaseHTTPRequestHandler):
                 rate = int(query["rate"][0])
                 mode = query["mode"][0]
                 request_id = query["request_id"][0]
+                request_id = request_id.replace("\r", "").replace("\n", "")
                 full_body, gzip_body, frames, gzip_framed_body = CASES[
                   (payload_kind, size)
                 ]
