@@ -133,7 +133,8 @@ with st.expander("Decision trace", expanded=True):
 st.divider()
 st.subheader("Intake and filtering audit")
 st.caption(
-    "Ten synthetic requests are received. Each gets an explicit, reasoned filter decision."
+    "Ten synthetic requests are received. Each gets an explicit, reasoned "
+    "filter decision."
 )
 gateway = EvidenceGateway()
 for index in range(10):
@@ -186,7 +187,8 @@ else:
     st.error(f"{policy_decision.effect.value.upper()}: {policy_decision.reason}")
 
 st.info(
-    "Model boundary: identities are fixture strings; grants and evidence are in-memory; "
+    "Model boundary: identities are fixture strings; grants and evidence are "
+    "in-memory; "
     "the ledger is not tamper-evident; this is not an authenticated authorization "
     "service or proof of organizational legitimacy. Use the core tests for the finite "
     "model's verified behaviour."
