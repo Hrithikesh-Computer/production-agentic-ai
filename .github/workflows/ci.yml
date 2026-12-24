@@ -104,6 +104,39 @@ jobs:
       - name: Execute Reference Demo
         run: python 04-reference-implementation/adaptive-response-filter/demo.py
 
-      - name: Run mutation checks
-        if: matrix.python-version == '3.14'
-        run: python scripts/mutation_check.py
+
+  mutation-checks:
+    name: Mutation checks (${{ matrix.group }})
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: authority
+            args: --core-module authority
+          - group: ndjson
+            args: --core-module ndjson
+          - group: protocol
+            args: --core-module protocol
+          - group: workflow
+            args: --core-module workflow
+          - group: crm-store-and-identity
+            args: --crm-module approvals_store.py --crm-module crm_store.py --crm-module identity_provider.py
+          - group: crm-policy-and-execution
+            args: --crm-module policy_snapshot.py --crm-module execution_service.py
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+
+      - name: Run selected mutation group
+        run: python scripts/mutation_check.py ${{ matrix.args }}
