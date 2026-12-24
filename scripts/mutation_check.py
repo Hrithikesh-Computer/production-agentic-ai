@@ -674,6 +674,12 @@ def main() -> None:
     parser.add_argument("--tests", type=Path, default=Path("tests"))
     parser.add_argument("--workflow-deselect", action="append", default=[])
     parser.add_argument(
+        "--core-module",
+        action="append",
+        choices=("authority", "ndjson", "protocol", "workflow"),
+        help="Run only selected core mutation groups (repeatable).",
+    )
+    parser.add_argument(
         "--crm-module",
         action="append",
         choices=tuple(CRM_MUTATION_GROUPS),
@@ -727,33 +733,48 @@ def main() -> None:
         raise SystemExit(2)
 
     failures = 0
-    if args.crm_module is None:
-        failures += run_module(args.impl, args.tests, "authority_policy.py", AUTH)
-        failures += run_module(args.impl, args.tests, "ndjson_stream.py", NDJSON)
-    protocol_dir = args.impl / "adaptive-response-filter"
-    protocol_tests = tuple(
-        Path(name)
-        for name in (
-            "test_chunker.py",
-            "test_envelope.py",
-            "test_reassembler.py",
-            "test_reassembly_session.py",
-            "test_receiver_observability.py",
+    if args.core_module is None and args.crm_module is None:
+        selected_core_modules = ("authority", "ndjson", "protocol", "workflow")
+    else:
+        selected_core_modules = args.core_module or ()
+
+    if "authority" in selected_core_modules:
+        failures += run_module(
+            args.impl, args.tests, "authority_policy.py", AUTH
         )
-    )
-    protocol_support = tuple(
-        Path(name)
-        for name in (
-            "chunker.py",
-            "filter.py",
-            "middleware.py",
-            "metrics.py",
-            "policy.py",
-            "reassembler.py",
-            "envelope.py",
+
+    if "ndjson" in selected_core_modules:
+        failures += run_module(
+            args.impl, args.tests, "ndjson_stream.py", NDJSON
         )
-    )
-    if args.crm_module is None:
+        failures += run_module(
+            args.impl, args.tests, "ndjson_stream.py", NDJSON_STRICT
+        )
+
+    if "protocol" in selected_core_modules:
+        protocol_dir = args.impl / "adaptive-response-filter"
+        protocol_tests = tuple(
+            Path(name)
+            for name in (
+                "test_chunker.py",
+                "test_envelope.py",
+                "test_reassembler.py",
+                "test_reassembly_session.py",
+                "test_receiver_observability.py",
+            )
+        )
+        protocol_support = tuple(
+            Path(name)
+            for name in (
+                "chunker.py",
+                "filter.py",
+                "middleware.py",
+                "metrics.py",
+                "policy.py",
+                "reassembler.py",
+                "envelope.py",
+            )
+        )
         failures += run_module(
             args.impl,
             args.tests,
@@ -792,17 +813,15 @@ def main() -> None:
         )
         failures += run_module(
             args.impl,
-            args.tests,
-            "ndjson_stream.py",
-            NDJSON_STRICT,
-        )
-        failures += run_module(
-            args.impl,
             protocol_dir,
             "receiver_outcomes.py",
             RECEIVER_OUTCOMES,
             pytest_args=("tests/test_receiver_observability.py",),
         )
+
+    if "workflow" in selected_core_modules:
+        workflow_dir = Path("prototypes/crm_operational_copilot")
+        workflow_test = Path("test_approval_workflow.py")
         failures += run_module(
             args.impl,
             args.tests,
@@ -827,7 +846,10 @@ def main() -> None:
         Path("test_identity_provider.py"),
         Path("test_policy_snapshot.py"),
     )
-    selected_crm_modules = args.crm_module or tuple(CRM_MUTATION_GROUPS)
+    if args.core_module is None and args.crm_module is None:
+        selected_crm_modules = tuple(CRM_MUTATION_GROUPS)
+    else:
+        selected_crm_modules = args.crm_module or ()
     for module_name in selected_crm_modules:
         failures += run_module(
             args.impl,
