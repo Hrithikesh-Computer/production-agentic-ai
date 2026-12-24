@@ -101,7 +101,8 @@ p, li { line-height: 1.65; }
   font-weight: 750;
   padding-inline: 1.2rem;
 }
-.stButton button[kind="primary"],\n[data-testid="stFormSubmitButton"] button[kind="primary"] {
+.stButton button[kind="primary"],
+[data-testid="stFormSubmitButton"] button[kind="primary"] {
   background: #2458c5;
   border-color: #2458c5;
 }
