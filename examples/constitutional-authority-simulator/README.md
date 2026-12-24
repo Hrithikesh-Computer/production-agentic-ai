@@ -42,7 +42,7 @@ A successful local test run establishes only the tested behavior of this finite 
 
 ## Interactive Streamlit interface
 
-The optional local UI is in `app.py`. It provides selectable execution scenarios, a decision trace, an intake/filter ledger view, and a policy-boundary review check. It calls the repository's reference model directly and uses synthetic fixture identities only.
+The Streamlit UI is in `app.py`. It provides selectable execution scenarios, a decision trace, an intake/filter ledger view, and a policy-boundary review check. The rule engine calls the repository's reference model directly and uses synthetic fixture identities only. An optional Groq explanation can describe the result; it is read-only and cannot alter the deterministic decision.
 
 Install and run it from the repository root:
 
@@ -51,4 +51,4 @@ python -m pip install -r examples/constitutional-authority-simulator/requirement
 streamlit run examples/constitutional-authority-simulator/app.py
 ```
 
-The UI is not a deployed authorization service. It does not authenticate identities, persist grants, or provide tamper-evident audit storage. The model-level scenario tests are in `tests/test_authority_simulator_scenarios.py`.
+To enable the optional explanation, configure `GROQ_API_KEY` in Streamlit Community Cloud → App settings → Secrets. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-120b`. Never commit API keys. The UI is not an authenticated authorization service. It does not authenticate identities, persist grants, or provide tamper-evident audit storage. The model-level scenario tests are in `tests/test_authority_simulator_scenarios.py`.
