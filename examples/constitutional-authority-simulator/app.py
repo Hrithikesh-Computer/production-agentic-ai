@@ -4,7 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import streamlit as st
+import streamlit as st  # type: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "04-reference-implementation"))
@@ -156,7 +156,7 @@ m1, m2, m3, m4 = st.columns(4)
 m1.metric("Received", summary["received"])
 m2.metric("Forwarded", summary["forwarded"])
 m3.metric("Filtered", summary["filtered_out"])
-m4.metric("Ledger completeness", summary["completeness"].upper())
+m4.metric("Ledger completeness", str(summary["completeness"]).upper())
 st.dataframe(
     [
         {
