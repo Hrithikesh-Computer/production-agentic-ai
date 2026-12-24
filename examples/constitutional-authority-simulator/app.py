@@ -124,7 +124,9 @@ def explain_with_groq(*, scenario_name: str, effect: str, reason: str,
         # Do not include response bodies or credentials in UI error messages.
         raise RuntimeError(f"Groq request failed (HTTP {exc.code}).") from None
     except (URLError, TimeoutError):
-        raise RuntimeError("Could not reach Groq. Check connectivity and try again.") from None
+        raise RuntimeError(
+            "Could not reach Groq. Check connectivity and try again."
+        ) from None
     choices = result.get("choices", [])
     if not choices:
         raise RuntimeError("Groq returned no explanation.")
