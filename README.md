@@ -215,7 +215,7 @@ working branch as a versioned research release.
 A local Streamlit interface is available at [`examples/constitutional-authority-simulator/app.py`](examples/constitutional-authority-simulator/app.py). It runs synthetic delegation, evidence, reviewer-separation, revocation, filtering, and policy-change scenarios against the repository's reference model.
 
 ```bash
-python -m pip install -e ".[dashboard]"
+python -m pip install -r examples/constitutional-authority-simulator/requirements-dashboard.txt
 streamlit run examples/constitutional-authority-simulator/app.py
 ```
 
