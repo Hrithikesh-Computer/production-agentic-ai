@@ -208,3 +208,15 @@ If you use this repository as a research or software artifact, cite it using
 GitHub can use the CFF metadata to display a formatted citation. Cite a
 specific release or commit when one is available; do not treat an untagged
 working branch as a versioned research release.
+
+
+## Interactive authority simulator
+
+A local Streamlit interface is available at [`examples/constitutional-authority-simulator/app.py`](examples/constitutional-authority-simulator/app.py). It runs synthetic delegation, evidence, reviewer-separation, revocation, filtering, and policy-change scenarios against the repository's reference model.
+
+```bash
+python -m pip install -e ".[dashboard]"
+streamlit run examples/constitutional-authority-simulator/app.py
+```
+
+The simulator is local-only and uses fixture identities and in-memory records. It is not an authenticated authorization service, immutable audit store, or production agent runtime. Run the core tests separately with `python -m pytest -q tests/test_institutional_authority.py`.
