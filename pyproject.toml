@@ -19,6 +19,7 @@ dev = [
     "pip-audit>=2.9.0",
     "setuptools>=83.0.0",
 ]
+dashboard = ["streamlit>=1.40"]
 
 [tool.setuptools]
 packages = []
