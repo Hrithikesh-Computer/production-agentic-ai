@@ -74,6 +74,8 @@ jobs:
         run: python -m pip_audit
 
       - name: Run tests with protocol coverage gate
+        env:
+          CRM_VARIANT: baseline
         run: >-
           python -m pytest -q
           --cov=envelope
