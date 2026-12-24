@@ -212,21 +212,21 @@ working branch as a versioned research release.
 
 ## Interactive authority simulator
 
-A local Streamlit interface is available at [`examples/constitutional-authority-simulator/app.py`](examples/constitutional-authority-simulator/app.py). It runs synthetic delegation, evidence, reviewer-separation, revocation, filtering, and policy-change scenarios against the repository's reference model.
+The Streamlit interface at [`examples/constitutional-authority-simulator/app.py`](examples/constitutional-authority-simulator/app.py) runs synthetic delegation, evidence, reviewer-separation, revocation, filtering, and policy-change scenarios against the repository's deterministic reference model. It also offers an optional Groq-generated explanation of the selected result.
 
 ```bash
 python -m pip install -r examples/constitutional-authority-simulator/requirements-dashboard.txt
 streamlit run examples/constitutional-authority-simulator/app.py
 ```
 
-The simulator is local-only and uses fixture identities and in-memory records. It is not an authenticated authorization service, immutable audit store, or production agent runtime. Run the core tests separately with `python -m pytest -q tests/test_institutional_authority.py`.
+The decision engine uses fixture identities and in-memory records; its result is deterministic and does not depend on an LLM. The optional Groq explanation is read-only and cannot approve, reject, or alter a decision. Configure `GROQ_API_KEY` in Streamlit Community Cloud → App settings → Secrets; `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-120b`. Never commit API keys. This is not an authenticated authorization service, immutable audit store, or production agent runtime. Run the core tests separately with `python -m pytest -q tests/test_institutional_authority.py`.
 
 ## Deploy the authority simulator
 
-The offline simulator can be deployed as a Streamlit Community Cloud app after this change is merged:
+The simulator can be deployed as a Streamlit Community Cloud app with its deterministic decision engine and optional Groq explanation:
 
 - Repository: `Hrithikesh-Computer/production-agentic-ai`
 - Main file: `examples/constitutional-authority-simulator/app.py`
 - Dependency file: root `requirements.txt`
 
-The app uses synthetic data and requires no secrets. Deploying it does not deploy the repository's CRM or agent runtime.
+The deterministic simulator uses synthetic data and requires no secrets. To enable the optional Groq explanation, add `GROQ_API_KEY = "your_actual_groq_api_key"` under Streamlit Cloud → App settings → Secrets. Optionally set `GROQ_MODEL = "openai/gpt-oss-120b"`. Deploying it does not deploy the repository's CRM or agent runtime.
