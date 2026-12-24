@@ -1,6 +1,7 @@
 """Deterministic authority simulator with optional Groq explanations."""
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import sys
@@ -45,6 +46,28 @@ def configured_secret(name: str, default: str = "") -> str:
     except Exception:
         value = default
     return str(value or os.getenv(name, default)).strip()
+
+
+def require_groq_explanation_access() -> bool:
+    """Require a server-side password before spending the Groq API key."""
+    expected = configured_secret("APP_ACCESS_PASSWORD")
+    if not expected:
+        st.info(
+            "Groq explanations are locked. Configure APP_ACCESS_PASSWORD in "
+            "Streamlit Secrets or the server environment to enable them."
+        )
+        return False
+    if st.session_state.get("groq_explanation_authenticated") is True:
+        return True
+    with st.form("groq-explanation-access"):
+        entered = st.text_input("Groq explanation access password", type="password")
+        submitted = st.form_submit_button("Unlock Groq explanations")
+    if submitted:
+        if hmac.compare_digest(entered, expected):
+            st.session_state["groq_explanation_authenticated"] = True
+            st.rerun()
+        st.error("Incorrect access password.")
+    return st.session_state.get("groq_explanation_authenticated") is True
 
 
 def explain_with_groq(*, scenario_name: str, effect: str, reason: str,
@@ -195,23 +218,24 @@ with st.expander("AI explanation (Groq)", expanded=False):
         "Optional, read-only explanation. The deterministic decision above remains "
         "authoritative; Groq cannot approve, reject, or modify any action."
     )
-    if st.button("Explain this result with Groq", key="explain_with_groq"):
-        try:
-            with st.spinner("Generating explanation…"):
-                explanation = explain_with_groq(
-                    scenario_name=scenario,
-                    effect=decision.effect.value,
-                    reason=decision.reason,
-                    evidence_state=evidence.state.value,
-                    reviewer=review.reviewer,
-                    action=child.action,
-                )
-            if explanation:
-                st.markdown(explanation)
-            else:
-                st.warning("Groq returned an empty explanation.")
-        except RuntimeError as exc:
-            st.error(str(exc))
+    if require_groq_explanation_access():
+        if st.button("Explain this result with Groq", key="explain_with_groq"):
+            try:
+                with st.spinner("Generating explanation…"):
+                    explanation = explain_with_groq(
+                        scenario_name=scenario,
+                        effect=decision.effect.value,
+                        reason=decision.reason,
+                        evidence_state=evidence.state.value,
+                        reviewer=review.reviewer,
+                        action=child.action,
+                    )
+                if explanation:
+                    st.markdown(explanation)
+                else:
+                    st.warning("Groq returned an empty explanation.")
+            except RuntimeError as exc:
+                st.error(str(exc))
 
 with st.expander("Decision trace", expanded=True):
     st.write("**Scenario:**", scenario)
