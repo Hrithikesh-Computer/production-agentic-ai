@@ -1,4 +1,4 @@
-"""Interactive, local-only authority and evidence-gate simulator."""
+"""Deterministic authority simulator with optional Groq explanations."""
 from __future__ import annotations
 
 import json
