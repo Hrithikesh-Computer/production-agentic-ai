@@ -733,10 +733,11 @@ def main() -> None:
         raise SystemExit(2)
 
     failures = 0
+    selected_core_modules: tuple[str, ...]
     if args.core_module is None and args.crm_module is None:
         selected_core_modules = ("authority", "ndjson", "protocol", "workflow")
     else:
-        selected_core_modules = args.core_module or ()
+        selected_core_modules = tuple(args.core_module or ())
 
     if "authority" in selected_core_modules:
         failures += run_module(
@@ -846,10 +847,11 @@ def main() -> None:
         Path("test_identity_provider.py"),
         Path("test_policy_snapshot.py"),
     )
+    selected_crm_modules: tuple[str, ...]
     if args.core_module is None and args.crm_module is None:
         selected_crm_modules = tuple(CRM_MUTATION_GROUPS)
     else:
-        selected_crm_modules = args.crm_module or ()
+        selected_crm_modules = tuple(args.crm_module or ())
     for module_name in selected_crm_modules:
         failures += run_module(
             args.impl,
