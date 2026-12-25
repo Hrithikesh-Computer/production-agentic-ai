@@ -1,4 +1,4 @@
-# Four-Pillar Production AI Systems Reference
+# Four-Pillar Local Reference Integration
 
 A small, runnable integration exercise connecting existing portfolio work across:
 
