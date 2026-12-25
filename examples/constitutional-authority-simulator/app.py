@@ -315,7 +315,15 @@ c2.metric("Evidence state", evidence.state.value.upper())
 c3.metric("Delegation check", delegation.effect.value.upper())
 flow_dot = """digraph authority_flow {
   graph [rankdir=LR, bgcolor="transparent", pad="0.25", nodesep="0.35", ranksep="0.65"];
-  node [shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#8aa7d6", fontname="Arial", fontsize=10, margin="0.14,0.09"];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#eef4ff",
+    color="#8aa7d6",
+    fontname="Arial",
+    fontsize=10,
+    margin="0.14,0.09"
+  ];
   edge [color="#91a4bf", arrowsize=0.7];
   request [label="Agent request"];
   grant [label="Delegated authority"];
