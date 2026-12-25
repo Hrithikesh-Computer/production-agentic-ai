@@ -141,7 +141,8 @@ st.caption(
     "and a final execution check."
 )
 st.markdown(
-    "[Source repository](https://github.com/Hrithikesh-Computer/production-agentic-ai) · "
+    "[Source repository]"
+    "(https://github.com/Hrithikesh-Computer/production-agentic-ai) · "
     "[GitHub profile](https://github.com/Hrithikesh-Computer) · "
     "[Portfolio](https://my-portfolio-a9ec7.web.app/)"
 )
