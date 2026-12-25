@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Documentation
+
+- Renamed the four-pillar example to **Four-Pillar Local Reference Integration** to distinguish a synthetic, offline demonstration from a production integration. Documentation only; runtime behavior is unchanged.
+
 ### Agent authority replay
 
 - Added a deterministic `--matrix` CLI replay for pending, approved, and revoked-after-approval outcomes. The matrix asserts that pending and revoked scenarios do not mutate the synthetic record, while an approved scenario does. The hosted replay workflow passed on Python 3.11, 3.12, 3.13, and 3.14. This is a local reference regression check, not a production authorization or reliability claim. ([PR #56](https://github.com/Hrithikesh-Computer/production-agentic-ai/pull/56), [run #51796987646](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/runs/51796987646))
