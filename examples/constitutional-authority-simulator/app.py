@@ -79,7 +79,10 @@ p, li { line-height: 1.65; }
   gap: .5rem;
   border-bottom: 1px solid var(--brand-border);
 }
-[data-testid="stTabs"] [role="tab"] { border-radius: .625rem .625rem 0 0; font-weight: 650; }
+[data-testid="stTabs"] [role="tab"] {
+  border-radius: .625rem .625rem 0 0;
+  font-weight: 650;
+}
 [data-testid="stTabs"] [aria-selected="true"] {
   color: var(--brand-accent);
   border-bottom-color: var(--brand-accent);
