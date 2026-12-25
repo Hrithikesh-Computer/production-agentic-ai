@@ -30,7 +30,7 @@ from institutional_authority import (  # noqa: E402
 )
 
 st.set_page_config(
-    page_title="Agentic AI Control Centre", page_icon="🧭", layout="wide"
+    page_title="Agentic AI Authority Simulator", page_icon="🧭", layout="wide"
 )
 
 st.markdown(
