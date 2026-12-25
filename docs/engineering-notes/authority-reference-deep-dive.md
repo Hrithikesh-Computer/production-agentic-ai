@@ -85,3 +85,10 @@ Revisit this design only when a real integration supplies authenticated principa
 
 - Portfolio case study: https://github.com/Hrithikesh-Computer/production-agentic-ai/blob/docs/authority-reference-deep-dive-20261225/docs/engineering-notes/authority-reference-deep-dive.md
 - Review-only distribution derivatives: [Technical evidence drafts](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/docs/verified-technical-writing-20261225/docs/distribution-drafts/TECHNICAL_EVIDENCE_DERIVATIVES.md). These are outlines, not published posts.
+
+
+---
+
+## Editorial provenance
+
+This note is part of the Ritikesh Nimje engineering portfolio. It documents inspected repository artifacts; implementation authorship and third-party attribution remain governed by Git history and the repository's `LICENSE`/`NOTICE` files. The writing convention is consistent across projects: shipped behavior, failure boundary, verification, and open evidence.
