@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Agent authority replay
+
+- Added a deterministic `--matrix` CLI replay for pending, approved, and revoked-after-approval outcomes. The matrix asserts that pending and revoked scenarios do not mutate the synthetic record, while an approved scenario does. The hosted replay workflow passed on Python 3.11, 3.12, 3.13, and 3.14. This is a local reference regression check, not a production authorization or reliability claim. ([PR #56](https://github.com/Hrithikesh-Computer/production-agentic-ai/pull/56), [run #51796987646](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/runs/51796987646))
+
+
 ### Simulator presentation
 
 - Updated the authority simulator page title and added the canonical light theme (`#F7F8FA` canvas, `#FFFFFF` surface, `#172033` text, `#3157D5` primary accent). This is a visual consistency change; it does not alter simulator semantics. ([PR #55](https://github.com/Hrithikesh-Computer/production-agentic-ai/pull/55), [commit](https://github.com/Hrithikesh-Computer/production-agentic-ai/commit/46d118c6ff859f3874682f1041756c25869803c5))
