@@ -122,7 +122,11 @@ p, li { line-height: 1.65; }
   [data-testid="stMetric"] { padding: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }
 </style>""",
     unsafe_allow_html=True,
