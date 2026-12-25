@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### User experience
+
+- Added source/profile/portfolio navigation and documented the hosted simulator URL, cold-start guidance, and the observed source-to-host title mismatch. The Streamlit deployment itself is not changed by this repository update.
+
 - Architecture, security, evaluation, observability, reliability, and
   engineering-principles documentation now links claims to the local evidence
   boundary.
