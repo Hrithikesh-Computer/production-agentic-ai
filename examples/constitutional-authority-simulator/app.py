@@ -140,6 +140,17 @@ st.caption(
     "See how an agent request moves through delegated authority, evidence review, "
     "and a final execution check."
 )
+st.markdown(
+    "[Source repository]"
+    "(https://github.com/Hrithikesh-Computer/production-agentic-ai) · "
+    "[GitHub profile](https://github.com/Hrithikesh-Computer) · "
+    "[Portfolio](https://my-portfolio-a9ec7.web.app/)"
+)
+st.caption(
+    "The hosted simulator may take time to start after inactivity. "
+    "Optional Groq explanations depend on configured credentials and provider quota; "
+    "temporary 429/503 responses do not change the deterministic rule-engine result."
+)
 
 journey = st.columns(3)
 journey[0].markdown(

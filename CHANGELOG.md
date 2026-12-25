@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### User experience
+
+- Added source/profile/portfolio navigation and documented the hosted simulator URL, cold-start guidance, and the observed source-to-host title mismatch. The Streamlit deployment itself is not changed by this repository update.
+
 ### Documentation
 
 - Renamed the four-pillar example to **Four-Pillar Local Reference Integration** to distinguish a synthetic, offline demonstration from a production integration. Documentation only; runtime behavior is unchanged.

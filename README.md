@@ -226,6 +226,10 @@ This is not an authenticated authorization service, immutable audit store, or pr
 
 ## Deploy the authority simulator
 
+**Hosted app:** [Agentic AI Authority Simulator](https://agentic-ai-simulator.streamlit.app/)
+
+> **Availability and deployment status:** The app may take time to start after inactivity. The connected browser still showed the retired “Agentic AI Control Centre” tab title on 2026-12-25, while the source title is “Agentic AI Authority Simulator”. Verify the repository, `main` branch, and main-file path below, then reboot/redeploy from Streamlit Community Cloud and inspect the rendered page before claiming parity. This repository change does not redeploy the hosted app.
+
 The hosted simulator should use this exact Streamlit Community Cloud configuration:
 
 - **Repository:** `Hrithikesh-Computer/production-agentic-ai`
