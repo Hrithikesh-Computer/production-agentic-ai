@@ -8,9 +8,6 @@
 [![CI](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml/badge.svg?job=codeql)](https://github.com/Hrithikesh-Computer/production-agentic-ai/actions/workflows/security.yml)
 
-A research repository for authority, approval, recovery, and failure semantics
-in agentic systems. It combines bounded local implementations with
-synthetic experiments and explicit evidence limits.
 
 ## What is implemented
 
@@ -239,3 +236,7 @@ If the hosted page still shows the retired **Agentic AI Control Centre** title, 
 The deterministic simulator uses synthetic data and requires no secrets. The optional Groq explanation is locked unless both `GROQ_API_KEY` and `APP_ACCESS_PASSWORD` are set under Streamlit Cloud → App settings → Secrets. Optionally set `GROQ_MODEL = "openai/gpt-oss-120b"`. The password is a shared feature-access gate, not named-user authentication. Deploying this interface does not deploy the repository's CRM or agent runtime.
 
 Never commit API keys or passwords. For public sharing, keep only the deterministic synthetic simulator publicly accessible; do not put customer, employee, or operational data into the app.
+
+## Portfolio presentation
+
+Public-facing portfolio copy follows the [canonical brand system](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/BRAND_SYSTEM.md). Repository-specific technical terminology, evidence boundaries, and operating instructions remain authoritative here.
