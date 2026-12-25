@@ -26,7 +26,7 @@ Most research slices remain independent. A new, explicitly bounded local referen
 The [four-pillar reference](examples/four-pillar-reference/README.md) now includes a deterministic `--matrix` replay for pending, approved, and revoked-after-approval outcomes. See its **How it breaks / non-goals** table before interpreting the result. This remains a synthetic local reference, not a production integration.
 
 
-Use the [public showcase](docs/SHOWCASE.md) for a guided review of the approval-gated CRM workflow, adaptive response delivery, reproduction commands, and evidence boundaries. For a cross-pillar runnable integration, see [Four-Pillar Production AI Systems Reference](examples/four-pillar-reference/README.md): it composes the provider adapter, synthetic authority recheck, approval gate, local tracing, and deterministic evaluation without contacting external services.
+Use the [public showcase](docs/SHOWCASE.md) for a guided review of the approval-gated CRM workflow, adaptive response delivery, reproduction commands, and evidence boundaries. For a cross-pillar runnable integration, see [Four-Pillar Local Reference Integration](examples/four-pillar-reference/README.md): it composes the provider adapter, synthetic authority recheck, approval gate, local tracing, and deterministic evaluation without contacting external services.
 
 ## Quick start
 
