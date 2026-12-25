@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Documentation
+
+- Renamed the four-pillar example to **Four-Pillar Local Reference Integration** to distinguish a synthetic, offline demonstration from a production integration. Documentation only; runtime behavior is unchanged.
+
 - Architecture, security, evaluation, observability, reliability, and
   engineering-principles documentation now links claims to the local evidence
   boundary.
