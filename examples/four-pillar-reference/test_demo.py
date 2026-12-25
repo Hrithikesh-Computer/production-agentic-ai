@@ -47,3 +47,17 @@ def test_telemetry_is_low_cardinality_and_does_not_record_prompt_content() -> No
 def test_revocation_scenario_requires_approval_flag() -> None:
     with pytest.raises(ValueError, match="--revoke requires --approve"):
         run_demo(revoke_before_execution=True)
+
+
+def test_review_matrix_replays_all_expected_authority_outcomes() -> None:
+    from four_pillar_demo import run_review_matrix
+
+    matrix = run_review_matrix()
+
+    assert set(matrix) == {"pending", "approved", "revoked_after_approval"}
+    assert matrix["pending"]["approval"] == "pending"
+    assert matrix["pending"]["mutation"] is None
+    assert matrix["approved"]["execution"] == "allow"
+    assert matrix["approved"]["mutation"] is not None
+    assert matrix["revoked_after_approval"]["execution"] == "deny"
+    assert matrix["revoked_after_approval"]["mutation"] is None
