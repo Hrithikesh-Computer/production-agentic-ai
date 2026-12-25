@@ -1,5 +1,7 @@
 # Constitutional Authority Simulator
 
+**Hosted app:** [Agentic AI Authority Simulator](https://agentic-ai-simulator.streamlit.app/). The hosted page's tab title was still the retired label at the last browser check; source-to-host parity requires a Streamlit Community Cloud reboot/redeploy and a fresh visual check.
+
 **Contribution class:** Software artifact + design demonstration  
 **Status:** Local interface updated; hosted title and access configuration must be verified after deployment  
 **Evidence level:** Local executable reference; CI/clean-checkout validation pending.
