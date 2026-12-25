@@ -83,5 +83,5 @@ Revisit this design only when a real integration supplies authenticated principa
 
 ## Portfolio and distribution links
 
-- Portfolio case study: https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/case-studies/agent-authority-and-recovery.md
-- Review-only distribution derivatives: [Technical evidence drafts](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/distribution-drafts/TECHNICAL_EVIDENCE_DERIVATIVES.md). These are outlines, not published posts.
+- Portfolio case study: https://github.com/Hrithikesh-Computer/production-agentic-ai/blob/docs/authority-reference-deep-dive-20261225/docs/engineering-notes/authority-reference-deep-dive.md
+- Review-only distribution derivatives: [Technical evidence drafts](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/docs/verified-technical-writing-20261225/docs/distribution-drafts/TECHNICAL_EVIDENCE_DERIVATIVES.md). These are outlines, not published posts.
