@@ -45,3 +45,6 @@ jobs:
         run: python examples/four-pillar-reference/four_pillar_demo.py --approve
       - name: Verify revocation blocks mutation
         run: python examples/four-pillar-reference/four_pillar_demo.py --approve --revoke
+
+      - name: Verify deterministic review matrix
+        run: python examples/four-pillar-reference/four_pillar_demo.py --matrix
