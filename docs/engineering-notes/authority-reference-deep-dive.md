@@ -79,3 +79,9 @@ The repository README also documents a merged replay workflow result; interpret 
 ## Revisit criteria
 
 Revisit this design only when a real integration supplies authenticated principal provenance, durable approval state, idempotent write semantics, a transactional or compensating execution boundary, and replayable integration tests. Add measured evidence before making deployment or performance claims.
+
+
+## Portfolio and distribution links
+
+- Portfolio case study: https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/case-studies/agent-authority-and-recovery.md
+- Review-only distribution derivatives: [Technical evidence drafts](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/distribution-drafts/TECHNICAL_EVIDENCE_DERIVATIVES.md). These are outlines, not published posts.
