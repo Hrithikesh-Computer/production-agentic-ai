@@ -20,6 +20,7 @@ python -m pip install -r requirements.txt
 python four_pillar_demo.py
 python four_pillar_demo.py --approve
 python four_pillar_demo.py --approve --revoke
+python four_pillar_demo.py --matrix
 python -m pytest -q
 ```
 
@@ -32,6 +33,7 @@ The first install needs Git access to retrieve the pinned provider-abstraction r
 | `python four_pillar_demo.py` | Model advisory is generated; approval remains pending; no mutation occurs. |
 | `python four_pillar_demo.py --approve` | Synthetic approval is supplied; current authority is rechecked; an in-memory synthetic mutation occurs. |
 | `python four_pillar_demo.py --approve --revoke` | Authority is revoked after approval; execution is denied; no mutation occurs. |
+| `python four_pillar_demo.py --matrix` | Replays pending, approved, and revoked-after-approval cases and exits non-zero if an invariant fails. |
 
 The action and target record are application-defined. Model output is advisory only: it cannot select the operation, grant authority, or bypass approval.
 
@@ -91,3 +93,25 @@ The authority evaluator is imported from this repository's `04-reference-impleme
 - [Four-pillar portfolio index](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/FOUR_PILLAR_PORTFOLIO.md)
 
 This integration demonstrates that selected interfaces can be composed in one local reference. It does not mean the source repositories have become a shared deployed runtime.
+
+
+## Failure replay
+
+The `--matrix` mode reuses the same deterministic transport and authority evaluator as the individual CLI paths. It checks three outcomes:
+
+- **Pending:** approval is not present; no synthetic mutation is recorded.
+- **Approved:** current authority allows execution; the synthetic in-memory mutation is recorded.
+- **Revoked after approval:** execution-time authority recheck denies the action; no mutation is recorded.
+
+This is a compact regression harness, not a load test, provider benchmark, or security proof.
+
+## How it breaks / non-goals
+
+| Failure or boundary | Expected behavior | What this reference does not establish |
+|---|---|---|
+| Approval is absent | Remain pending; do not mutate | No external approval service or authenticated reviewer |
+| Authority is revoked after approval | Deny at execution; do not mutate | No live identity provider or distributed policy propagation |
+| Provider is replaced by the deterministic fake | Exercise the canonical adapter contract offline | No live provider compatibility or model-quality claim |
+| Telemetry is inspected | Keep prompt/completion content out of recorded span attributes | No OTLP collector or production observability pipeline |
+| Synthetic action succeeds | Mutate only the in-memory example record | No CRM, customer data, or production write |
+

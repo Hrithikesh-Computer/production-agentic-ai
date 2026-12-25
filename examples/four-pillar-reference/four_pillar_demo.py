@@ -185,6 +185,36 @@ def run_demo(
     return record
 
 
+
+def run_review_matrix() -> dict[str, dict[str, Any]]:
+    """Replay pending, approved, and revoked-authority outcomes deterministically."""
+    scenarios = {
+        "pending": run_demo(),
+        "approved": run_demo(approved=True),
+        "revoked_after_approval": run_demo(
+            approved=True, revoke_before_execution=True
+        ),
+    }
+    checks = {
+        "pending": (
+            scenarios["pending"]["approval"] == "pending"
+            and scenarios["pending"]["mutation"] is None
+        ),
+        "approved": (
+            scenarios["approved"]["execution"] == "allow"
+            and scenarios["approved"]["mutation"] is not None
+        ),
+        "revoked_after_approval": (
+            scenarios["revoked_after_approval"]["execution"] == "deny"
+            and scenarios["revoked_after_approval"]["mutation"] is None
+        ),
+    }
+    failed = [name for name, passed in checks.items() if not passed]
+    if failed:
+        raise AssertionError(f"Review matrix invariant failed: {', '.join(failed)}")
+    return scenarios
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -193,11 +223,21 @@ def main() -> int:
         help="simulate an explicit human approval for this synthetic run",
     )
     parser.add_argument(
+        "--matrix",
+        action="store_true",
+        help="replay pending, approved, and revoked-authority scenarios",
+    )
+    parser.add_argument(
         "--revoke",
         action="store_true",
         help="revoke authority immediately before execution (requires --approve)",
     )
     args = parser.parse_args()
+    if args.matrix:
+        if args.approve or args.revoke:
+            parser.error("--matrix cannot be combined with --approve or --revoke")
+        print(json.dumps(run_review_matrix(), indent=2, sort_keys=True))
+        return 0
     try:
         result = run_demo(
             approved=args.approve, revoke_before_execution=args.revoke
