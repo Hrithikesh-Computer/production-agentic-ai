@@ -242,3 +242,8 @@ Never commit API keys or passwords. For public sharing, keep only the determinis
 ## Portfolio presentation
 
 Public-facing portfolio copy follows the [canonical brand system](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/BRAND_SYSTEM.md). Repository-specific technical terminology, evidence boundaries, and operating instructions remain authoritative here.
+
+
+## Verified technical note
+
+See [authority-reference-deep-dive.md](docs/engineering-notes/authority-reference-deep-dive.md) for the inspected architecture, replay/test anchors, failure boundaries, and open measurements.
