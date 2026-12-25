@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Simulator presentation
+
+- Updated the authority simulator page title and added the canonical light theme (`#F7F8FA` canvas, `#FFFFFF` surface, `#172033` text, `#3157D5` primary accent). This is a visual consistency change; it does not alter simulator semantics. ([PR #55](https://github.com/Hrithikesh-Computer/production-agentic-ai/pull/55), [commit](https://github.com/Hrithikesh-Computer/production-agentic-ai/commit/46d118c6ff859f3874682f1041756c25869803c5))
+
 - Architecture, security, evaluation, observability, reliability, and
   engineering-principles documentation now links claims to the local evidence
   boundary.
