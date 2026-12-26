@@ -43,8 +43,6 @@ class EvidenceItem:
                 raise ValueError(f"{field_name} must be a non-empty string")
         if not isinstance(self.evidence_type, EvidenceType):
             raise TypeError("evidence_type must be an EvidenceType")
-        if self.supports_rationale and self.contradicts_rationale:
-            return
 
 
 @dataclass(frozen=True)
