@@ -3,12 +3,12 @@
 **Study ID:** PAA-RS-003  
 **Protocol version:** 0.1.0  
 **Status:** Draft for review; not preregistered externally  
-**Review type:** Scoping review + critical normative synthesis + synthetic case analysis  
+**Review type:** Scoping review + critical normative synthesis + finite synthetic conformance comparison  
 **Protocol date:** 2026-12-26
 
 ## 1. Primary question
 
-What procedural constraints should govern one AI system's or institution's authority to inspect, pause, modify, copy, or terminate another AI system when the target's possible welfare status is uncertain?
+In a finite synthetic model of multi-agent AI interventions, what additional authorization and review predicates should supplement ordinary delegated-authority checks for pausing, modifying, copying, or terminating another system under welfare uncertainty?
 
 ## 2. Scope boundaries
 
@@ -154,16 +154,16 @@ Do not tune the framework to force a preferred outcome. Preserve cases where rea
 
 An emergency temporary hold may be analysed as a distinct, narrowly bounded action. It must not silently become authority for modification or termination.
 
-## 11. Analysis plan
+## 11. Baseline and enhanced model comparison\n\n- **B0 — Delegated-authority baseline:** current scoped grant, principal/target binding, validity interval, delegation ancestry, and execution-time revocation checks.\n- **B1 — Intervention-sensitive model:** B0 plus intervention-class-specific evidence, impact, reversibility, objection-disposition, independent-review, and emergency-pause gates.\n- Apply both models to the same frozen scenario corpus.\n- Define expected outcomes in a separate, reviewable oracle table before examining comparative results. The oracle must not call the implementation under test.\n- The initial implementation uses provisional parameters (including a 30-minute emergency pause ceiling, 60-minute post-action review window, and two declared evidence types/source groups for copying or termination). These are design assumptions for sensitivity analysis, not empirically established thresholds or settled ethical rules. They must be justified, varied, or removed after literature review and external critique.\n\n## 12. Analysis plan
 
 - Produce a source-to-claim matrix and a map of disagreement.
 - Compare the framework with at least two plausible alternatives (for example, capability/permission-only authorization and a precautionary escalation approach).
 - For each synthetic case, report decision, reasons, missing evidence, counterargument, and any unresolved conflict.
 - Map each formal requirement to code, test, or explicit non-implementation.
 - Report all cases and all unresolved outcomes; no selective case reporting.
-- Do not compute population rates, statistical significance, or claims of effectiveness from the synthetic casebook.
+- Report finite-corpus counts and rates only as conformance results for the frozen scenario suite. Do not interpret them as real-world incident probabilities, population rates, statistical evidence, or general effectiveness.
 
-## 12. Threats to validity
+## 13. Threats to validity
 
 - **Construct validity:** welfare-relevant state, moral status, authority, and intervention impact may be contested or difficult to operationalize.
 - **Internal validity:** the framework and case outcomes may share assumptions; author-created cases can favour the proposed model.
@@ -173,15 +173,15 @@ An emergency temporary hold may be analysed as a distinct, narrowly bounded acti
 - **Review validity:** a single-author scoping review is vulnerable to selection and interpretation bias.
 - **Conflict of interest:** system developers, operators, evaluators, and purported representatives may have incentives that affect evidence selection and intervention decisions.
 
-## 13. Ethics and safety
+## 14. Ethics and safety
 
 Use synthetic cases and public research only. Do not include employer, customer, personal, or confidential data. Do not test live models for claims about suffering or induce harmful states. Any future experiment involving human participants, sensitive data, or model interventions requires a separate ethics and safety review before execution.
 
-## 14. Deviations and versioning
+## 15. Deviations and versioning
 
 Record all changes to questions, inclusion criteria, case outcomes, and analysis rules with date, reason, author, and whether the change preceded review of the relevant evidence. Post-analysis changes must be labelled exploratory.
 
-## 15. Completion gate
+## 16. Completion gate
 
 The proposal can move to a research report only after:
 - the search log and screening decisions are complete enough for the stated review type;
