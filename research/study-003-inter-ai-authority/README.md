@@ -1,6 +1,6 @@
 # Study 003 — Authority over potential digital minds
 
-**Working title:** Inter-AI Authority Under Moral Uncertainty: Delegation, Contestability, and Intervention in Multi-Agent Systems  
+**Working title:** Intervention-Sensitive Delegated Authority for Multi-Agent AI: A Formal Governance Model Under Welfare Uncertainty  
 **Study ID:** PAA-RS-003  
 **Version:** 0.1.0  
 **Status:** Research proposal; literature review and protocol development not complete  
@@ -18,7 +18,7 @@ The project does not assume that current AI systems are conscious, sentient, or 
 
 ## 1. Primary research question
 
-**RQ:** What procedural constraints should govern one AI system's or institution's authority to inspect, pause, modify, copy, or terminate another AI system when the target's possible welfare status is uncertain?
+**RQ:** In a finite synthetic model of multi-agent AI interventions, what additional authorization and review predicates should supplement ordinary delegated-authority checks for pausing, modifying, copying, or terminating another system under welfare uncertainty?
 
 ### Subquestions
 
@@ -77,14 +77,14 @@ These are analytical categories, not conclusions about legal rights or the moral
 
 ## 4. Candidate contribution
 
-The proposed contribution is a **procedural authority framework for inter-AI intervention under moral uncertainty**, with:
+The proposed contribution is an **intervention-sensitive authorization model** that composes the repository's existing delegated-authority controls with intervention-specific safeguards, including:
 
 - a vocabulary separating capability, permission, evidence, legitimacy, and accountability;
 - an intervention-risk matrix based on reversibility, scope, duration, and potential welfare impact;
 - evidence-handling rules that distinguish reports, behaviour, mechanisms, and causal probes;
 - a decision pathway with explicit ALLOW, DENY, and REFER outcomes;
 - contestability and independent-review requirements for consequential or irreversible actions;
-- a synthetic casebook and a bounded executable model demonstrating which procedural properties can be encoded and tested.
+- a synthetic casebook, a baseline-versus-enhanced policy comparison, and a bounded executable model demonstrating which procedural properties can be encoded and tested.
 
 This is a candidate contribution, not a novelty claim. A documented related-work search and external critique are required before asserting that the framework is new.
 
@@ -108,7 +108,7 @@ Apply the cases in casebook.md. Record the decision, missing evidence, unresolve
 
 ### Phase E — Bounded implementation
 
-Map selected requirements to the existing authority reference code. Extend only where the framework yields precise, testable properties. Keep any implementation local and synthetic; do not connect to live model providers, external agents, or production systems for this study.
+Compare a permission-and-delegation baseline with an intervention-sensitive policy layer. Map each added predicate to code and tests. Use a finite synthetic scenario suite and an independently specified expected-outcome table. Keep implementation local and synthetic; do not connect to live model providers, external agents, or production systems.
 
 ## 6. Candidate design principles to test
 
@@ -143,11 +143,11 @@ These are hypotheses for critical examination, not pre-approved conclusions:
 4. An intervention-risk and authority matrix.
 5. A synthetic casebook with explicit decisions and unresolved questions.
 6. A bounded reference implementation and tests, if formal requirements are sufficiently clear.
-7. A limitations and future-work statement suitable for fellowship discussion.
+7. A baseline-versus-enhanced conformance report with finite-suite counts and explicit limits.\n8. A limitations and future-work statement suitable for fellowship discussion.
 
 ## 9. Status and next gate
 
-**Current status:** Proposal scaffold only. The literature review has not been completed; the framework has not been externally reviewed; no case analysis or empirical evaluation has been completed.
+**Current status:** Proposal plus first reference-model prototype and unit-test draft. The full repository CI has not yet been verified for this PR. The literature review is incomplete; no external review, finite-corpus evaluation, or empirical study has been completed.
 
 **Next gate:** Freeze the primary question after reviewing the closest work, especially the 2026 inter-AI morality agenda, current AI welfare research, and the existing delegated-authority literature. Narrow the project if the related-work review shows that the proposed contribution is already covered.
 
