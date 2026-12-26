@@ -42,6 +42,14 @@ These are local, in-process teaching references. The execution gate is not durab
 
 The work connects political philosophy with neuroscience of agency and cognitive control, psychology of legitimacy and followership, human–AI oversight, and quantum foundations as a limited study of measurement and inference. It does not treat quantum uncertainty as evidence for free will or psychological acceptance as proof of normative legitimacy.
 
+## Digital minds and inter-AI authority (adjacent workstream)
+
+- [Study 003 — Authority over potential digital minds](study-003-inter-ai-authority/README.md): a proposal to examine delegation, contestability, and interventions between AI systems under uncertainty about possible welfare status.
+- [Study 003 protocol](study-003-inter-ai-authority/protocol.md): scoping-review, conceptual-analysis, and synthetic-case methodology.
+- [Study 003 casebook](study-003-inter-ai-authority/casebook.md): twelve synthetic scenarios for testing the framework.
+
+This is an adjacent governance research proposal, not a completed study and not evidence that any current AI system is conscious or a moral patient. It is kept distinct from the core reliable-agent-authority studies. No novelty, empirical effectiveness, or legal conclusion is claimed.
+
 ## Research standard
 
 All studies follow [Research Publication Standard](../RESEARCH_STANDARD.md). Use the templates under [templates](../templates/).
