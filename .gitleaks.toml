@@ -1,0 +1,7 @@
+title = "Gitleaks configuration"
+
+[[allowlists]]
+description = "Documented synthetic HMAC example in the historical response-delivery article; not a credential"
+paths = ['''03-production-lessons/01-adaptive-response-delivery\.md''']
+regexTarget = "line"
+regexes = ['''"auth_tag": "9ac3d92f5f0f3a1117e7b5e7f1e4c0d3f37956d4c7d0d0c0b71e1d41f6fa2c3"''']
