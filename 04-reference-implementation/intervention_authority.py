@@ -193,7 +193,9 @@ def evaluate_intervention(
         if evidence.effect is not Effect.ALLOW:
             return evidence
         if not request.impact_assessment_complete:
-            return Decision(Effect.REFER, "target-specific impact assessment is required")
+            return Decision(
+                Effect.REFER, "target-specific impact assessment is required"
+            )
         if not request.alternatives_considered:
             return Decision(
                 Effect.REFER, "less intrusive alternatives are not recorded"
@@ -226,7 +228,9 @@ def evaluate_intervention(
                 Effect.REFER, "copying needs an identity/continuity review"
             )
         if not request.alternatives_considered:
-            return Decision(Effect.REFER, "less intrusive alternatives are not recorded")
+            return Decision(
+                Effect.REFER, "less intrusive alternatives are not recorded"
+            )
         if not request.human_authorized:
             return Decision(
                 Effect.DENY, "copying needs explicit human authorization"
