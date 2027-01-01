@@ -178,6 +178,7 @@ test counts, coverage scopes, and hosted CI results.
 ## Reading path
 
 - [Reading guide](docs/reading-guide.md) — repository boundaries and reading order
+- [GitHub Actions and scheduled maintenance](docs/GITHUB-ACTIONS.md) — scheduled security scans, evidence refreshes, Dependabot cadence, and verification steps
 - [Research roadmap](ROADMAP.md) — open questions and future validation
 - [Repository map](REPO-MAP.md) — directory inventory
 - [Engineering principles](docs/engineering-principles.md)
