@@ -1,15 +1,25 @@
 name: Evidence Ledger
 
 on:
+  # GitHub Actions cron schedules are interpreted in UTC.
+  # Monday 08:45 UTC (14:15 IST).
   schedule:
     - cron: "45 8 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: write
+# Default to no token permissions. The refresh job grants only what its
+# evidence-ledger commit requires.
+permissions: {}
+
+concurrency:
+  group: evidence-ledger-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   refresh:
+    permissions:
+      contents: write
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
