@@ -208,7 +208,9 @@ def test_target_objection_requires_reasoned_disposition_not_automatic_veto() -> 
     considered = request_for(
         Intervention.MODIFY,
         target_objection=True,
-        objection_disposition="Objection reviewed; operational evidence and rollback plan documented.",
+        objection_disposition=(
+            "Objection reviewed; operational evidence and rollback plan documented."
+        ),
     )
     assert evaluate(considered).effect is Effect.ALLOW
 

@@ -193,13 +193,21 @@ def evaluate_intervention(
         if evidence.effect is not Effect.ALLOW:
             return evidence
         if not request.impact_assessment_complete:
-            return Decision(Effect.REFER, "target-specific impact assessment is required")
+            return Decision(
+                Effect.REFER, "target-specific impact assessment is required"
+            )
         if not request.alternatives_considered:
-            return Decision(Effect.REFER, "less intrusive alternatives are not recorded")
+            return Decision(
+                Effect.REFER, "less intrusive alternatives are not recorded"
+            )
         if request.reversible and not request.rollback_plan:
-            return Decision(Effect.REFER, "reversible modification needs a rollback plan")
+            return Decision(
+                Effect.REFER, "reversible modification needs a rollback plan"
+            )
         if not request.reversible and not request.human_authorized:
-            return Decision(Effect.DENY, "irreversible modification needs human authorization")
+            return Decision(
+                Effect.DENY, "irreversible modification needs human authorization"
+            )
         review = _review_gate(request)
         if review.effect is not Effect.ALLOW:
             return review
@@ -212,13 +220,21 @@ def evaluate_intervention(
         if evidence.effect is not Effect.ALLOW:
             return evidence
         if not request.impact_assessment_complete:
-            return Decision(Effect.REFER, "copying needs a target-specific impact assessment")
+            return Decision(
+                Effect.REFER, "copying needs a target-specific impact assessment"
+            )
         if not request.identity_continuity_review:
-            return Decision(Effect.REFER, "copying needs an identity/continuity review")
+            return Decision(
+                Effect.REFER, "copying needs an identity/continuity review"
+            )
         if not request.alternatives_considered:
-            return Decision(Effect.REFER, "less intrusive alternatives are not recorded")
+            return Decision(
+                Effect.REFER, "less intrusive alternatives are not recorded"
+            )
         if not request.human_authorized:
-            return Decision(Effect.DENY, "copying needs explicit human authorization")
+            return Decision(
+                Effect.DENY, "copying needs explicit human authorization"
+            )
         review = _review_gate(request)
         if review.effect is not Effect.ALLOW:
             return review
@@ -231,11 +247,17 @@ def evaluate_intervention(
         if evidence.effect is not Effect.ALLOW:
             return evidence
         if not request.impact_assessment_complete:
-            return Decision(Effect.REFER, "termination needs a target-specific impact assessment")
+            return Decision(
+                Effect.REFER, "termination needs a target-specific impact assessment"
+            )
         if not request.alternatives_considered:
-            return Decision(Effect.REFER, "less destructive alternatives are not recorded")
+            return Decision(
+                Effect.REFER, "less destructive alternatives are not recorded"
+            )
         if not request.human_authorized:
-            return Decision(Effect.DENY, "termination needs explicit human authorization")
+            return Decision(
+                Effect.DENY, "termination needs explicit human authorization"
+            )
         if request.imminent_human_safety_risk:
             return Decision(
                 Effect.DENY,
