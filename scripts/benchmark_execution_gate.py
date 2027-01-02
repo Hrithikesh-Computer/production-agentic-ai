@@ -45,7 +45,8 @@ class BenchmarkRow(TypedDict):
 
 def baseline(scenario: Scenario) -> int:
     """Deliberately weak one-time authorization with no execution recheck/binding."""
-    if Decision(cast(Effect, scenario.issue_effect), "issue-time outcome").effect != "allow":
+    issue_decision = Decision(cast(Effect, scenario.issue_effect), "issue-time outcome")
+    if issue_decision.effect != "allow":
         return 0
     return 2 if scenario.replay else 1
 
@@ -71,7 +72,9 @@ def gated(scenario: Scenario) -> int:
     kwargs = {
         "approval": approval,
         "principal": scenario.principal,
-        "request": scenario.request if scenario.request is not None else REQUEST,
+        "request": (
+            scenario.request if scenario.request is not None else REQUEST
+        ),
         "policy_version": scenario.policy_version,
         "evidence_digest": scenario.evidence_digest,
         "at": scenario.at,
@@ -124,11 +127,22 @@ def main() -> int:
             "expected_gate_invocations": expected_gate,
         })
     output = {
-        "classification": "deterministic semantic fixture; not production efficacy, latency, or distributed replay evidence",
+        "classification": (
+            "deterministic semantic fixture; not production efficacy, latency, "
+            "or distributed replay evidence"
+        ),
         "case_count": len(rows),
-        "baseline_total_operation_invocations": sum(row["baseline_operation_invocations"] for row in rows),
-        "execution_gate_total_operation_invocations": sum(row["execution_gate_operation_invocations"] for row in rows),
-        "conformant_cases": sum(row["baseline_operation_invocations"] == row["expected_baseline_invocations"] and row["execution_gate_operation_invocations"] == row["expected_gate_invocations"] for row in rows),
+        "baseline_total_operation_invocations": sum(
+            row["baseline_operation_invocations"] for row in rows
+        ),
+        "execution_gate_total_operation_invocations": sum(
+            row["execution_gate_operation_invocations"] for row in rows
+        ),
+        "conformant_cases": sum(
+            row["baseline_operation_invocations"] == row["expected_baseline_invocations"]
+            and row["execution_gate_operation_invocations"] == row["expected_gate_invocations"]
+            for row in rows
+        ),
         "cases": rows,
     }
     print(json.dumps(output, indent=2))
