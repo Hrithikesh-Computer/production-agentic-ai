@@ -8,12 +8,19 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import TypedDict, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "04-reference-implementation"))
 
-from authority_policy import Decision  # noqa: E402
-from execution_boundary import ExecutionGate  # noqa: E402
+from authority_policy import Decision, Effect  # noqa: E402
+from execution_boundary import ExecutionApproval, ExecutionGate  # noqa: E402
+
+class BenchmarkRow(TypedDict):
+    id: str
+    baseline_operation_invoked: bool
+    execution_gate_operation_invoked: bool
+
 
 REQUEST = {"principal": "agent-1", "action": "transfer", "amount": 25}
 PRINCIPAL, POLICY, EVIDENCE = "agent-1", "policy-v1", "evidence-v1"
@@ -21,7 +28,7 @@ PRINCIPAL, POLICY, EVIDENCE = "agent-1", "policy-v1", "evidence-v1"
 
 def baseline(issue_effect: str, current_effect: str, revoked: bool) -> bool:
     """One-time authorization: deliberately does not re-check current state."""
-    if Decision(issue_effect, "issue-time outcome").effect != "allow":
+    if Decision(cast(Effect, issue_effect), "issue-time outcome").effect != "allow":
         return False
     _ = current_effect, revoked
     return True
@@ -30,7 +37,7 @@ def baseline(issue_effect: str, current_effect: str, revoked: bool) -> bool:
 def gated(issue_effect: str, current_effect: str, revoked: bool) -> bool:
     gate = ExecutionGate()
     approval = gate.issue(
-        decision=Decision(issue_effect, "issue-time outcome"),
+        decision=Decision(cast(Effect, issue_effect), "issue-time outcome"),
         principal=PRINCIPAL,
         request=REQUEST,
         policy_version=POLICY,
@@ -38,12 +45,12 @@ def gated(issue_effect: str, current_effect: str, revoked: bool) -> bool:
         issued_at=100,
         ttl=30,
     )
-    if not hasattr(approval, "approval_id"):
+    if not isinstance(approval, ExecutionApproval):
         return False
     if revoked:
         current = Decision("deny", "grant revoked before execution")
     else:
-        current = Decision(current_effect, "execution-time outcome")
+        current = Decision(cast(Effect, current_effect), "execution-time outcome")
     calls: list[str] = []
     result = gate.execute(
         approval=approval,
@@ -66,7 +73,7 @@ def main() -> int:
         ("policy-changed-to-refer", "allow", "refer", False),
         ("not-authorized-at-issue", "deny", "allow", False),
     ]
-    rows = [
+    rows: list[BenchmarkRow] = [
         {
             "id": name,
             "baseline_operation_invoked": baseline(issue, current, revoked),
