@@ -13,8 +13,8 @@ from typing import TypedDict, cast
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "04-reference-implementation"))
 
-from authority_policy import Decision, Effect  # noqa: E402
-from execution_boundary import ExecutionApproval, ExecutionGate  # noqa: E402
+from authority_policy import Decision, Effect  # noqa: E402, I001
+from execution_boundary import ExecutionApproval, ExecutionGate  # noqa: E402, I001
 
 class BenchmarkRow(TypedDict):
     id: str
