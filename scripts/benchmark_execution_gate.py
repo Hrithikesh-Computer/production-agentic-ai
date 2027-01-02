@@ -4,12 +4,14 @@ Run from the repository root: python scripts/benchmark_execution_gate.py
 This is a semantic fixture, not a latency or production benchmark.
 """
 from __future__ import annotations
+
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "04-reference-implementation"))
+
 from authority_policy import Decision  # noqa: E402
 from execution_boundary import ExecutionGate  # noqa: E402
 
@@ -29,18 +31,27 @@ def gated(issue_effect: str, current_effect: str, revoked: bool) -> bool:
     gate = ExecutionGate()
     approval = gate.issue(
         decision=Decision(issue_effect, "issue-time outcome"),
-        principal=PRINCIPAL, request=REQUEST, policy_version=POLICY,
-        evidence_digest=EVIDENCE, issued_at=100, ttl=30,
+        principal=PRINCIPAL,
+        request=REQUEST,
+        policy_version=POLICY,
+        evidence_digest=EVIDENCE,
+        issued_at=100,
+        ttl=30,
     )
     if not hasattr(approval, "approval_id"):
         return False
-    current = Decision("deny", "grant revoked before execution") if revoked else Decision(
-        current_effect, "execution-time outcome"
-    )
+    if revoked:
+        current = Decision("deny", "grant revoked before execution")
+    else:
+        current = Decision(current_effect, "execution-time outcome")
     calls: list[str] = []
     result = gate.execute(
-        approval=approval, principal=PRINCIPAL, request=REQUEST,
-        policy_version=POLICY, evidence_digest=EVIDENCE, at=110,
+        approval=approval,
+        principal=PRINCIPAL,
+        request=REQUEST,
+        policy_version=POLICY,
+        evidence_digest=EVIDENCE,
+        at=110,
         revalidate=lambda: current,
         operation=lambda: calls.append("executed"),
     )
@@ -55,16 +66,25 @@ def main() -> int:
         ("policy-changed-to-refer", "allow", "refer", False),
         ("not-authorized-at-issue", "deny", "allow", False),
     ]
-    rows = [{
-        "id": name,
-        "baseline_operation_invoked": baseline(issue, current, revoked),
-        "execution_gate_operation_invoked": gated(issue, current, revoked),
-    } for name, issue, current, revoked in cases]
+    rows = [
+        {
+            "id": name,
+            "baseline_operation_invoked": baseline(issue, current, revoked),
+            "execution_gate_operation_invoked": gated(issue, current, revoked),
+        }
+        for name, issue, current, revoked in cases
+    ]
     output = {
-        "classification": "deterministic semantic fixture; not production efficacy or latency",
+        "classification": (
+            "deterministic semantic fixture; not production efficacy or latency"
+        ),
         "case_count": len(rows),
-        "baseline_invocations": sum(r["baseline_operation_invoked"] for r in rows),
-        "gate_invocations": sum(r["execution_gate_operation_invoked"] for r in rows),
+        "baseline_invocations": sum(
+            row["baseline_operation_invoked"] for row in rows
+        ),
+        "gate_invocations": sum(
+            row["execution_gate_operation_invoked"] for row in rows
+        ),
         "cases": rows,
     }
     print(json.dumps(output, indent=2))
@@ -75,7 +95,13 @@ def main() -> int:
         "policy-changed-to-refer": (True, False),
         "not-authorized-at-issue": (False, False),
     }
-    actual = {r["id"]: (r["baseline_operation_invoked"], r["execution_gate_operation_invoked"]) for r in rows}
+    actual = {
+        row["id"]: (
+            row["baseline_operation_invoked"],
+            row["execution_gate_operation_invoked"],
+        )
+        for row in rows
+    }
     return 0 if actual == expected else 1
 
 
