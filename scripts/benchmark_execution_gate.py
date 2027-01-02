@@ -69,6 +69,7 @@ def gated(scenario: Scenario) -> int:
         "revoked before execution" if scenario.revoked else "execution-time outcome",
     )
     calls: list[str] = []
+
     def execute_once() -> None:
         gate.execute(
             approval=approval,
