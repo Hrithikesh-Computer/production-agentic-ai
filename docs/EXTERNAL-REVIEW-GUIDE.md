@@ -20,7 +20,7 @@ Please report the exact commit SHA, Python version, operating system, commands r
 ## Recommended 30–60 minute path
 
 1. Read the [root README](../README.md), especially **Evidence levels** and **Scope and limitations**.
-2. Run the [CRM approval simulator](../demos/crm-approval-simulator.html) to understand the scenario flow. It is an explanatory browser UI, not the Python implementation.
+2. Run the [CRM approval simulator](demos/crm-approval-simulator.html) to understand the scenario flow. It is an explanatory browser UI, not the Python implementation.
 3. Inspect the [SQLite validation contract](../prototypes/crm_operational_copilot/VALIDATION-CONTRACT.md), [execution service](../prototypes/crm_operational_copilot/execution_service.py), and [evaluation summary](./evaluations.md).
 4. Reproduce the persisted-state evaluation with `make eval`.
 5. Inspect the [authority evaluator](../04-reference-implementation/authority_policy.py) and focused tests.
