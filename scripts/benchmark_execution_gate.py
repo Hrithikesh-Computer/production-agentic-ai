@@ -69,21 +69,21 @@ def gated(scenario: Scenario) -> int:
         "revoked before execution" if scenario.revoked else "execution-time outcome",
     )
     calls: list[str] = []
-    kwargs = {
-        "approval": approval,
-        "principal": scenario.principal,
-        "request": (
-            scenario.request if scenario.request is not None else REQUEST
-        ),
-        "policy_version": scenario.policy_version,
-        "evidence_digest": scenario.evidence_digest,
-        "at": scenario.at,
-        "revalidate": lambda: current,
-        "operation": lambda: calls.append("executed"),
-    }
-    gate.execute(**kwargs)
+    def execute_once() -> None:
+        gate.execute(
+            approval=approval,
+            principal=scenario.principal,
+            request=scenario.request if scenario.request is not None else REQUEST,
+            policy_version=scenario.policy_version,
+            evidence_digest=scenario.evidence_digest,
+            at=scenario.at,
+            revalidate=lambda: current,
+            operation=lambda: calls.append("executed"),
+        )
+
+    execute_once()
     if scenario.replay:
-        gate.execute(**kwargs)
+        execute_once()
     return len(calls)
 
 
