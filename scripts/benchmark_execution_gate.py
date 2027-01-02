@@ -139,8 +139,10 @@ def main() -> int:
             row["execution_gate_operation_invocations"] for row in rows
         ),
         "conformant_cases": sum(
-            row["baseline_operation_invocations"] == row["expected_baseline_invocations"]
-            and row["execution_gate_operation_invocations"] == row["expected_gate_invocations"]
+            row["baseline_operation_invocations"]
+            == row["expected_baseline_invocations"]
+            and row["execution_gate_operation_invocations"]
+            == row["expected_gate_invocations"]
             for row in rows
         ),
         "cases": rows,
