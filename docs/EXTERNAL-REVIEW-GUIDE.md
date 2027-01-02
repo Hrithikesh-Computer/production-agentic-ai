@@ -44,7 +44,7 @@ python -m ruff check .
 
 ## Known open evaluation work
 
-[Issue #68](https://github.com/Hrithikesh-Computer/production-agentic-ai/issues/68) tracks a broader reproducible comparison of static checks, execution-time revalidation, revocation, replay, policy-service unavailability, approval expiry, and scope mismatch. That work is intentionally not represented as completed. The current execution-gate benchmark is a deterministic semantic comparison, not a wall-clock latency or production effectiveness study.
+[Issue #68](https://github.com/Hrithikesh-Computer/production-agentic-ai/issues/68) tracks a broader reproducible comparison of static checks, execution-time revalidation, revocation, replay, policy-service unavailability, approval expiry, and scope mismatch. That work is intentionally not represented as completed. The current 11-case execution-gate benchmark is a deterministic semantic comparison covering revocation, policy changes, expiry, request/principal/policy/evidence binding, and replay. It is not a wall-clock latency or production effectiveness study. The proposed scenario families, outcome definitions, counterexamples, oracle requirements, and completion gates are recorded in the [Issue #68 comparative evaluation plan](./issue-68-comparative-evaluation-plan.md).
 
 ## Feedback format
 
