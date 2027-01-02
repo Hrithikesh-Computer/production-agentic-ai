@@ -135,3 +135,7 @@ Full provenance is in the [documentation evidence ledger](docs/EVIDENCE.md) and 
 - [GitHub Actions and scheduled maintenance](docs/GITHUB-ACTIONS.md)
 - [Evidence ledger](docs/EVIDENCE.md)
 - [Issue #68 — broader comparative execution-control evaluation](https://github.com/Hrithikesh-Computer/production-agentic-ai/issues/68)
+
+## Reading path
+
+Start with the [external engineering review guide](docs/EXTERNAL-REVIEW-GUIDE.md), then use the [public showcase](docs/SHOWCASE.md), [repository reading guide](docs/reading-guide.md), and [evidence ledger](docs/EVIDENCE.md). The reading path is intentionally scoped to bounded local implementations and their evidence limits.
